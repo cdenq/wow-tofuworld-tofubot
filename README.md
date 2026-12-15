@@ -31,7 +31,7 @@ Quest menu (group 8, after Quest Status):
 
 | Button | Sends | To |
 |---|---|---|
-| Sync Quests | `qsync` | targeted bot, or party |
+| Sync Quests | `qsync` | targeted bot, or party; either way a read-only check of all your bots: for each of your quests a bot lacks, the Playerbots channel names the step it needs (an earlier chain quest to turn in or finish, or its giver and zone), then how many bots match your quest log |
 | Use Quest Item on Target | `qitem` | party; with a target, each bot picks the quest item that fits it; with no target, the bots find what their quest items are for within 8 yards of you and all use the same one |
 | Choose Quest Item | `qitem ?`, then `qitem <link>` | the targeted bot: a window of its usable quest items; a click uses that item on your current target |
 | Quest Giver | `qnpc` | party (every bot of yours in the group or raid), with the quest giver targeted: each bot walks to it, turns in what it has finished there, and picks up there the quests you have or have turned in; refuses with no target |
