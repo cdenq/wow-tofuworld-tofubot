@@ -35,6 +35,7 @@ UnBotCommandOrder = {
 [102] = 91.2,
 [103] = 21.3,
 [104] = 40.1,
+[105] = 21.4,
 };
 
 UnBotCommandToGroups = {
@@ -143,6 +144,7 @@ UnBotCommandToGroups = {
 [102] = 11,
 [103] = 8,
 [104] = 5,
+[105] = 8,
 };
 
 UnBotIconFiles = {
@@ -251,6 +253,7 @@ UnBotIconFiles = {
 [102] = 413,
 [103] = 4437,
 [104] = 134,
+[105] = 3730,
 };
 
 UnBotTooltipTitle = {
@@ -359,6 +362,7 @@ UnBotTooltipTitle = {
 [102] = "Vehicle Spells Window",
 [103] = "Choose Quest Item",
 [104] = "Bot Formation - Far",
+[105] = "Quest Giver",
 };
 
 UnBotTooltipHelp = {
@@ -467,6 +471,7 @@ UnBotTooltipHelp = {
 [102] = "Opens a window with one bot's vehicle spells as icons. How to use: target the bot and click. Then target the enemy and click a spell icon: that bot's vehicle casts it on your target. Click Refresh after the bot changes vehicle.",
 [103] = "Opens a window with one bot's usable quest items. How to use: target the bot and click. Then target the mob or NPC and click an item: that bot uses it on your target. Click Refresh after the bot's bags change.",
 [104] = "Bots stay where they are until you are more than about 20 yards away, then come back to about 20 yards from you, spread out (sends 'formation far'). Out of combat only: once a fight starts, each bot positions by its class. The shape forms when you stop moving; while you run, bots trail behind you.",
+[105] = "Bots turn in and pick up quests at a quest giver. How to use: target the NPC and click. Every bot of yours in your group (the whole raid, not just your subgroup) walks to it, turns in the quests it has finished there, and picks up the quests there that you have or have already turned in. Each bot says what it did in the Playerbots channel, then a count of how many are done. Works on creatures only, not on wanted posters or other objects. A bot that cannot reach the NPC within 45 seconds is listed as failed, and a bot in combat waits until the fight ends.",
 };
 
 UnBotExecuteCommand = {
@@ -574,6 +579,7 @@ UnBotExecuteCommand = {
 [102] = "vcast ",
 [103] = "qitem ",
 [104] = "formation far",--/p
+[105] = "qnpc",
 };
 
 --1 = No target required
@@ -686,4 +692,5 @@ UnBotCommandType = {
 [102] = 2,
 [103] = 2,
 [104] = 4,
+[105] = 3,
 };
