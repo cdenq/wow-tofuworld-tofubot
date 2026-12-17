@@ -57,7 +57,7 @@ end
 local function Train(id, profession, icon, target, why)
 	return {id = id, slot = "professions", icon = icon, type = 5,
 		title = "Train "..profession,
-		help = "The bot levels "..profession.." to "..target.." ("..why..") at the GM Island guild hub. It plans the cheapest way from what is in its bags and guild bank tabs 1 and 2, takes only the items and the gold that plan needs, trains only the ranks and recipes it uses, buys the rest from the hub vendors, crafts at the hub stations, and puts what it made, what it did not use, and the unused gold back into tabs 1 and 2. It says how far it got and why it stopped (level, recipes, gold, guild rank rights). The bot must be at the hub and in your guild. Whisper it 'train stop' to stop. Needs the server's profession training feature.",
+		help = "The bot levels "..profession.." to "..target.." ("..why..") at the GM Island guild hub. It plans the cheapest way from what is in its bags and guild bank tabs 1 and 2, takes only the items and the gold that plan needs, trains only the ranks and recipes it uses, all from the hub trainers (it never uses patterns, plans, or manuals), buys the rest from the hub vendors, crafts at the hub stations, and puts what it made, what it did not use, and the unused gold back into tabs 1 and 2. It says how far it got and why it stopped (level, recipes, gold, guild rank rights). The bot must be at the hub and in your guild. Whisper it 'train stop' to stop. Needs the server's profession training feature.",
 		send = "train "..string.lower(profession)};
 end
 
@@ -155,7 +155,7 @@ UnBotCommands = {
 	Train(137, "Leatherworking", 5995, 400, "the fur linings, then trained"),
 	Train(140, "Tailoring", 5997, 420, "the embroideries, then trained"),
 	Train(141, "Cooking", 3325, 350, "the Dalaran cooking dailies"),
-	Train(142, "First Aid", 5662, 400, "Heavy Frostweave Bandage; past 350 it needs Manual: Heavy Frostweave Bandage in its bags or the bank tabs"),
+	Train(142, "First Aid", 5662, 400, "no bonus; past 350 the trainer teaches only Frostweave Bandage, so it may stop a little short of 400"),
 
 	-- S10 Inventory
 	{id = 64, slot = "inventory", icon = 2888, type = 2, realize = "CommandUnBotItemList", title = "View Bot Inventory", help = "Opens a window with every item in the targeted bot's bags. Click Refresh to update it.", send = "c"},
