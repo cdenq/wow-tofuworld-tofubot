@@ -18,7 +18,7 @@ UnBotSlots = {
 	{key = "professions", name = "Professions"},
 	{key = "inventory", name = "Inventory"},
 	{key = "behavior", name = "Behavior"},
-	{key = "formation", name = "Formation", default = 44},
+	{key = "formation", name = "Formation", default = 42},
 	{key = "grouping", name = "Grouping"},
 	{key = "admin", name = "Admin"},
 };
@@ -182,15 +182,15 @@ UnBotCommands = {
 	{id = 84, slot = "behavior", icon = 615, type = 4, title = "Naxxramas Tactics", help = "Every bot in your group turns on the Naxxramas boss tactics.", send = "naxx"},
 
 	-- S12 Formation
-	{id = 38, slot = "formation", icon = 5089, type = 4, title = "Formation: Arrow", help = "Bots line up behind you in rows by role: tanks in front, then melee, then ranged, then healers last, one spacing between rows, turning as you turn (sends 'formation arrow'). The rows rebuild when bots join or leave. "..FORMATION_NOTE, send = "formation arrow"},
-	{id = 39, slot = "formation", icon = 4497, type = 4, title = "Formation: Single File", help = "Bots follow you in single file, each bot following the one in front of it (sends 'formation queue'). "..FORMATION_NOTE, send = "formation queue"},
-	{id = 40, slot = "formation", icon = 399, type = 4, title = "Formation: Tight", help = "Bots stand in a half circle behind you, one spacing from you and from each other, tanks on the ends (sends 'formation near'). "..FORMATION_NOTE, send = "formation near"},
-	{id = 104, slot = "formation", icon = 134, type = 4, title = "Formation: Far", help = "Bots stay where they are until you are more than the server's far distance away (20 yards by default), then come back to that distance from you, spread out (sends 'formation far'). "..FORMATION_NOTE, send = "formation far"},
-	{id = 41, slot = "formation", icon = 493, type = 4, title = "Formation: Melee", help = "Bots simply follow behind you, the plain follow with no shape (sends 'formation melee'). "..FORMATION_NOTE, send = "formation melee"},
-	{id = 42, slot = "formation", icon = 4659, type = 4, title = "Formation: Side by Side", help = "Bots stand in a row through you, with you in the middle, one spacing apart and two on each side; more rows of five form behind you; the rows turn as you turn (sends 'formation line'). "..FORMATION_NOTE, send = "formation line"},
-	{id = 43, slot = "formation", icon = 565, type = 4, title = "Formation: Circle Target", help = "Bots stand in a circle around your current target, or around you with nothing targeted: melee 2 yards out, casters and healers farther back (sends 'formation circle'). "..FORMATION_NOTE, send = "formation circle"},
-	{id = 44, slot = "formation", icon = 301, type = 4, title = "Formation: Scattered (default)", help = "The default formation: bots stand loosely in a half circle behind you and shift a little every few seconds, never closer than one spacing (sends 'formation chaos'). "..FORMATION_NOTE, send = "formation chaos"},
+	{id = 42, slot = "formation", icon = 4659, type = 4, title = "Formation: Phalanx (default)", help = "The default formation: bots stand in a row through you, you in the middle, one spacing apart, two on each side; more rows of five form behind you; the rows turn as you turn (sends 'formation line'). "..FORMATION_NOTE, send = "formation line"},
+	{id = 40, slot = "formation", icon = 399, type = 4, title = "Formation: Half Circle", help = "Bots stand in a half circle behind you, one spacing from you and from each other, tanks on the ends; while mounted the spot straight behind you stays free for your camera (sends 'formation near'). "..FORMATION_NOTE, send = "formation near"},
+	{id = 104, slot = "formation", icon = 134, type = 4, title = "Formation: Wide Half Circle", help = "The same half circle behind you, four times as far out (sends 'formation far'). "..FORMATION_NOTE, send = "formation far"},
+	{id = 39, slot = "formation", icon = 4497, type = 4, title = "Formation: Single File", help = "Bots stand in one straight line behind you, one spacing apart, turning as you turn (sends 'formation queue'). "..FORMATION_NOTE, send = "formation queue"},
+	{id = 38, slot = "formation", icon = 5089, type = 4, title = "Formation: Arrow", help = "Bots form a V with you at its point, tanks nearest you and healers at the tail, alternating left and right; the space straight behind you stays free (sends 'formation arrow'). "..FORMATION_NOTE, send = "formation arrow"},
+	{id = 123, slot = "formation", icon = 461, type = 4, title = "Formation: Ranks", help = "Rows by role: tanks beside you in your row, melee one row behind, ranged and healers in the last row; each row centred, at most five per row; the rows rebuild when bots join or leave and turn as you turn (sends 'formation ranks'). "..FORMATION_NOTE, send = "formation ranks"},
 	{id = 45, slot = "formation", icon = 372, type = 4, title = "Formation: Tanks Front", help = "Tanks stand in a row one spacing in front of you and every other bot in a row through you (or, when you tank, the tanks stand beside you and the rest one spacing behind); the rows turn as you turn (sends 'formation shield'). "..FORMATION_NOTE, send = "formation shield"},
+	{id = 43, slot = "formation", icon = 565, type = 4, title = "Formation: Melee Ring", help = "Bots stand in a ring around your current target, or around you with nothing targeted: melee one spacing out, casters and healers farther back (sends 'formation circle'). "..FORMATION_NOTE, send = "formation circle"},
+	{id = 44, slot = "formation", icon = 301, type = 4, title = "Formation: Scattered", help = "Bots stand loosely in a half circle behind you and shift a little every few seconds, never closer than one spacing (sends 'formation chaos'). "..FORMATION_NOTE, send = "formation chaos"},
 	{id = 46, slot = "formation", icon = 562, type = 4, title = "Show Formation", help = "Each bot in your group says which formation it is using.", send = "formation"},
 
 	-- S13 Grouping
