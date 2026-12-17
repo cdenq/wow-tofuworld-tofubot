@@ -103,7 +103,7 @@
           </Anchors>
           <TexCoords left="0.2" right="0.8" top="0" bottom="0.6" />
         </Texture>
-        <FontString name="$parentTitleString" font="Fonts\ZYHei.TTF" text="Select Bot Online">
+        <FontString name="$parentTitleString" font="Fonts\FRIZQT__.TTF" text="Select Bot Online">
           <Size>
             <AbsDimension x="140" y="0" />
           </Size>
@@ -167,7 +167,7 @@
         </Anchors>
         <Layers>
           <Layer>
-            <FontString name="$parentLabel" font="Fonts\ZYHei.TTF" text="Left click to bring bot online, right click to invite to party">
+            <FontString name="$parentLabel" font="Fonts\FRIZQT__.TTF" text="Left click to bring bot online, right click to invite to party">
               <Anchors>
                 <Anchor point="TOPLEFT" />
                 <Anchor point="BOTTOMRIGHT" />
@@ -262,7 +262,7 @@
         </Anchors>
         <Layers>
           <Layer>
-            <FontString name="$parentText" font="Fonts\ZYHei.TTF" text="Guild Warrior">
+            <FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="Guild Warrior">
               <Anchors>
                 <Anchor point="LEFT" relativePoint="RIGHT">
                   <Offset>
@@ -299,7 +299,7 @@
         </Anchors>
         <Layers>
           <Layer>
-            <FontString name="$parentText" font="Fonts\ZYHei.TTF" text="Friend List">
+            <FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="Friend List">
               <Anchors>
                 <Anchor point="LEFT" relativePoint="RIGHT">
                   <Offset>
@@ -336,7 +336,7 @@
         </Anchors>
         <Layers>
           <Layer>
-            <FontString name="$parentText" font="Fonts\ZYHei.TTF" text="Guild Paladin">
+            <FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="Guild Paladin">
               <Anchors>
                 <Anchor point="LEFT" relativePoint="RIGHT">
                   <Offset>
@@ -373,7 +373,7 @@
         </Anchors>
         <Layers>
           <Layer>
-            <FontString name="$parentText" font="Fonts\ZYHei.TTF" text="Guild Rogue">
+            <FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="Guild Rogue">
               <Anchors>
                 <Anchor point="LEFT" relativePoint="RIGHT">
                   <Offset>
@@ -410,7 +410,7 @@
         </Anchors>
         <Layers>
           <Layer>
-            <FontString name="$parentText" font="Fonts\ZYHei.TTF" text="Guild Druid">
+            <FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="Guild Druid">
               <Anchors>
                 <Anchor point="LEFT" relativePoint="RIGHT">
                   <Offset>
@@ -447,7 +447,7 @@
         </Anchors>
         <Layers>
           <Layer>
-            <FontString name="$parentText" font="Fonts\ZYHei.TTF" text="Guild Hunter">
+            <FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="Guild Hunter">
               <Anchors>
                 <Anchor point="LEFT" relativePoint="RIGHT">
                   <Offset>
@@ -484,7 +484,7 @@
         </Anchors>
         <Layers>
           <Layer>
-            <FontString name="$parentText" font="Fonts\ZYHei.TTF" text="Guild Shaman">
+            <FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="Guild Shaman">
               <Anchors>
                 <Anchor point="LEFT" relativePoint="RIGHT">
                   <Offset>
@@ -521,7 +521,7 @@
         </Anchors>
         <Layers>
           <Layer>
-            <FontString name="$parentText" font="Fonts\ZYHei.TTF" text="Guild Mage">
+            <FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="Guild Mage">
               <Anchors>
                 <Anchor point="LEFT" relativePoint="RIGHT">
                   <Offset>
@@ -558,7 +558,7 @@
         </Anchors>
         <Layers>
           <Layer>
-            <FontString name="$parentText" font="Fonts\ZYHei.TTF" text="Guild Warlock">
+            <FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="Guild Warlock">
               <Anchors>
                 <Anchor point="LEFT" relativePoint="RIGHT">
                   <Offset>
@@ -595,7 +595,7 @@
         </Anchors>
         <Layers>
           <Layer>
-            <FontString name="$parentText" font="Fonts\ZYHei.TTF" text="Guild Priest">
+            <FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="Guild Priest">
               <Anchors>
                 <Anchor point="LEFT" relativePoint="RIGHT">
                   <Offset>
@@ -622,7 +622,7 @@
 			</OnShow>
 		</Scripts>
       </CheckButton>
-      <CheckButton name="OnlineFrameDK" inherits="OptionsTypeTemplate" gameclasstype="DEATHKIGHT">
+      <CheckButton name="OnlineFrameDK" inherits="OptionsTypeTemplate" gameclasstype="DEATHKNIGHT">
         <Anchors>
           <Anchor point="TOPLEFT">
             <Offset>
@@ -632,7 +632,7 @@
         </Anchors>
         <Layers>
           <Layer>
-            <FontString name="$parentText" font="Fonts\ZYHei.TTF" text="Guild Death Knight">
+            <FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="Guild Death Knight">
               <Anchors>
                 <Anchor point="LEFT" relativePoint="RIGHT">
                   <Offset>
@@ -655,7 +655,7 @@
         </Layers>
 		<Scripts>
 			<OnShow>
-				self.gameclasstype = "DEATHKIGHT";
+				self.gameclasstype = "DEATHKNIGHT";
 			</OnShow>
 		</Scripts>
       </CheckButton>

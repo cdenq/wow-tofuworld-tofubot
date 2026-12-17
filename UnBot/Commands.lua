@@ -1,0 +1,252 @@
+-- Tofu Worldview: the bar's slots and every command button, in one place.
+-- UnBotSlots is the bar from left to right. UnBotCommands lists each button once: its row id (kept stable for /ubc <id> and the bag windows), its slot, its icon (index into UnBotCommandIconsPath in IconsFilename.lua), title, help text, what it sends, and how it sends it. A slot's flyout lists its buttons in the order they appear here.
+-- send: one chat line, or a list of lines sent one after the other.
+-- type: 1 say; 2 whisper the targeted bot (it must be in your group); 3 party chat, needs a target; 4 party chat to the whole group; 5 targeted bot, or Group (whisper the target when it is one of your bots, else party chat).
+-- realize: the name of a function in ExecuteCommand.lua that runs instead of sending.
+-- badge: short text printed on the icon's corner (vehicle slot numbers, roles).
+-- Party chat reaches every bot of the whole group, raid included: the playerbots fork's group chat hook runs the command for every bot in the group.
+
+UnBotSlots = {
+	{key = "travel", name = "Travel"},
+	{key = "stance", name = "Stance"},
+	{key = "passive", name = "Passive"},
+	{key = "follow", name = "Follow"},
+	{key = "stay", name = "Stay"},
+	{key = "attack", name = "Attack"},
+	{key = "quests", name = "Quests"},
+	{key = "vehicle", name = "Vehicle"},
+	{key = "professions", name = "Professions"},
+	{key = "inventory", name = "Inventory"},
+	{key = "behavior", name = "Behavior"},
+	{key = "formation", name = "Formation", default = 44},
+	{key = "grouping", name = "Grouping"},
+	{key = "admin", name = "Admin"},
+};
+
+local STANCE_NOTE = "Stance and movement are separate: Follow and Stay never change the stance, and a stance button never changes Follow or Stay.";
+local PASSIVE_NOTE = "While Passive, a bot ignores most other commands (attack, summon, quests, items, fishing, vehicles): only Follow, Stay, the stance buttons, and the strategy editor still reach it. Set Defensive or Aggressive first.";
+local FORMATION_NOTE = "Out of combat only: once a fight starts, each bot positions by its class. The shape forms when you stop moving; while you run, bots trail behind you. Spacing is the server's formation spacing, wider while mounted.";
+
+local function Passive(id, role, who, noun, badge)
+	return {id = id, slot = "passive", icon = 380, badge = badge, type = 4,
+		title = "Set "..who.." Passive",
+		help = "The "..noun.." in your group go passive: they stop attacking, healing, buffing, eating, and looting, and keep following or staying as they were. Your other bots keep their stance. "..PASSIVE_NOTE.." "..STANCE_NOTE,
+		send = {"@"..role.." co +passive", "@"..role.." nc +passive,-grind"}};
+end
+
+local function Attack(id, role, who, badge)
+	local send = "attack";
+	if (role ~= nil) then
+		send = "@"..role.." attack";
+	end
+	return {id = id, slot = "attack", icon = 86, badge = badge, type = 3,
+		title = who.." Attack Target",
+		help = who.." in your group attack your current target. Target the enemy first. Bots that are Passive ignore this.",
+		send = send};
+end
+
+local function VehicleSpell(id, n)
+	local help = "Every bot of yours in a vehicle casts its vehicle's spell in slot "..n.." on your target. How to use: target the enemy and click. Use Repeat Vehicle Spells to see what slot "..n.." is.";
+	if (n == 1) then
+		help = help.." While you drive the same kind of vehicle, your bots copy your vehicle spells without this button.";
+	end
+	return {id = id, slot = "vehicle", icon = 417, badge = tostring(n), type = 4,
+		title = "Vehicle Spell "..n, help = help, send = "vcast "..n};
+end
+
+local function Train(id, profession, icon)
+	return {id = id, slot = "professions", icon = icon, type = 5,
+		title = "Train "..profession,
+		help = "Planned, not built on the server yet, so bots do not answer it: the bot takes the gold it needs from the guild bank, goes to the nearest "..profession.." trainer, and trains "..profession.." to the next rank.",
+		send = "train "..string.lower(profession)};
+end
+
+UnBotCommands = {
+	-- S1 Travel
+	{id = 13, slot = "travel", icon = 5945, type = 5, title = "Summon to Me", help = "Bots teleport to you. Bots that are Passive ignore this.", send = "summon"},
+	{id = 18, slot = "travel", icon = 5650, type = 5, title = "Release Spirit", help = "A dead bot releases its spirit. Use Summon to Me afterwards.", send = "release"},
+
+	-- S2 Stance
+	{id = 120, slot = "stance", icon = 22, type = 5, title = "Set Group Defensive",
+		help = "Bots go defensive, the normal bot behavior: they fight what you and your group fight, defend themselves when attacked, heal, buff, eat, and loot, and never start a fight on their own. Undoes Passive and Aggressive. "..STANCE_NOTE,
+		send = {"co -passive", "nc -passive,-grind"}},
+	{id = 121, slot = "stance", icon = 326, type = 5, title = "Set Group Aggressive",
+		help = "Bots go aggressive: everything Defensive does, and when they have no target out of combat they attack the nearest enemy in sight (the playerbots grind strategy). Undoes Passive. "..STANCE_NOTE,
+		send = {"co -passive", "nc -passive,+grind"}},
+
+	-- S3 Passive
+	{id = 122, slot = "passive", icon = 380, type = 5, title = "Set Group Passive",
+		help = "Bots go passive: they stop attacking, healing, buffing, eating, and looting, and keep following or staying as they were (they still mount with you). "..PASSIVE_NOTE.." "..STANCE_NOTE,
+		send = {"co +passive", "nc +passive,-grind"}},
+	Passive(123, "tank", "Tanks", "tanks", "Tank"),
+	Passive(124, "dps", "DPS", "damage dealers (not tanks or healers)", "DPS"),
+	Passive(125, "heal", "Healers", "healers", "Heal"),
+	Passive(126, "melee", "Melee", "melee bots", "Mel"),
+	Passive(127, "ranged", "Ranged", "ranged bots", "Rng"),
+
+	-- S4 Follow, S5 Stay
+	{id = 15, slot = "follow", icon = 399, type = 5, title = "Follow",
+		help = "Bots follow you in their formation. Their stance (Passive, Defensive, or Aggressive) stays as it is. "..STANCE_NOTE,
+		send = {"nc +follow,-stay", "co -stay"}},
+	{id = 47, slot = "stay", icon = 5812, type = 5, title = "Stay",
+		help = "Bots stop where they are and stay there, in and out of combat; casters and healers still act from where they stand. After chasing something they do not walk back to the spot. Their stance stays as it is. Click Follow to bring them back. "..STANCE_NOTE,
+		send = {"nc +stay,-follow", "co +stay,-follow"}},
+
+	-- S6 Attack
+	Attack(32, nil, "Group", nil),
+	Attack(33, "tank", "Tanks", "Tank"),
+	Attack(34, "dps", "DPS", "DPS"),
+	Attack(35, "heal", "Healers", "Heal"),
+	Attack(36, "melee", "Melee", "Mel"),
+	Attack(37, "ranged", "Ranged", "Rng"),
+
+	-- S7 Quests
+	{id = 20, slot = "quests", icon = 928, type = 5, title = "Quest Status", help = "Bots list their quests, completed and not.", send = "quests"},
+	{id = 99, slot = "quests", icon = 926, type = 5, title = "Sync Quests",
+		help = "Checks your bots' quest logs against yours and changes nothing. For each of your quests a bot is missing, the Playerbots channel names the step it needs: the earlier quest of the chain to turn in or finish, where to pick it up (NPC and zone), or the level or quest log room it lacks. Then it lists quests a bot has that you do not, and how many bots match your log. Every bot of yours in your group is checked, whether or not you target one. To fix what it finds at a quest giver, use Quest Giver.",
+		send = "qsync"},
+	{id = 92, slot = "quests", icon = 1967, type = 4, title = "Use Quest Item on Target",
+		help = "Bots use a quest item. How to use: target the mob or NPC the quest item is for and click, or just stand next to it with no target and click: with no target the bots look within 8 yards of you for what their quest items are for and all use the same one. Each bot picks the quest item in its bags that fits, walks into range, and uses it (it says 'Using <item> on <target>.'). Items aimed at the ground land at your target; items aimed at an object use the best-fitting object near your target. To pick the item yourself, use Choose Quest Item.",
+		send = "qitem"},
+	{id = 103, slot = "quests", icon = 4437, type = 2, realize = "CommandTofuQuestItems", title = "Choose Quest Item",
+		help = "Opens a window with one bot's usable quest items. How to use: target the bot and click. Then target the mob or NPC and click an item: that bot uses it on your target. Click Refresh after the bot's bags change.",
+		send = "qitem "},
+	{id = 105, slot = "quests", icon = 3730, type = 3, title = "Quest Giver",
+		help = "Bots turn in and pick up quests at a quest giver. How to use: target the NPC and click. Every bot of yours in your group (the whole raid, not just your subgroup) walks to it, turns in the quests it has finished there, and picks up the quests there that you have or have already turned in. Each bot says what it did in the Playerbots channel, then a count of how many are done. Works on creatures only, not on wanted posters or other objects. A bot that cannot reach the NPC within 45 seconds is listed as failed, and a bot in combat waits until the fight ends.",
+		send = "qnpc"},
+
+	-- S8 Vehicle
+	{id = 90, slot = "vehicle", icon = 412, type = 5, title = "Get On Vehicle",
+		help = "Puts bots on a vehicle or click-to-ride NPC. How to use: target the vehicle or NPC and click, and every bot in your group walks to it and gets on. Target one of your bots instead and click, and only that bot gets on the vehicle nearest to it. With nothing targeted, each bot gets on the vehicle nearest to itself (within 40 yards). Each bot whispers its vehicle's spells when it gets in.",
+		send = "ride"},
+	{id = 91, slot = "vehicle", icon = 406, type = 5, title = "Leave Vehicle", help = "Gets bots out of their vehicles.", send = "leave vehicle"},
+	{id = 101, slot = "vehicle", icon = 416, type = 5, title = "Repeat Vehicle Spells",
+		help = "Bots whisper their vehicle's spells with slot numbers 1 to 6, as links you can hover to read (bots not in a vehicle say so).",
+		send = "vcast ?"},
+	{id = 102, slot = "vehicle", icon = 413, type = 2, realize = "CommandTofuVehicleSpells", title = "Vehicle Spells Window",
+		help = "Opens a window with one bot's vehicle spells as icons. How to use: target the bot and click. Then target the enemy and click a spell icon: that bot's vehicle casts it on your target. Click Refresh after the bot changes vehicle.",
+		send = "vcast "},
+	VehicleSpell(93, 1),
+	VehicleSpell(94, 2),
+	VehicleSpell(95, 3),
+	VehicleSpell(96, 4),
+	VehicleSpell(97, 5),
+	VehicleSpell(98, 6),
+
+	-- S9 Professions
+	{id = 106, slot = "professions", icon = 5993, type = 5, title = "Fish",
+		help = "The bot fishes where it stands: it saves its weapons and equips a fishing pole from its bags (it says so when it has none), switches to Stay and Passive, faces the nearest water, and starts Auto-Fishing. Clicking again changes nothing. Click Follow or Defensive to end it: the bot puts its weapons back by itself. Needs the server's fishing feature.",
+		send = "fish"},
+	{id = 107, slot = "professions", icon = 1890, type = 5, title = "Stop Fishing",
+		help = "The bot stops fishing and puts its saved weapons back on. It keeps its stance and stays where it is until you click Follow or Defensive. Needs the server's fishing feature.",
+		send = "stop fishing"},
+	{id = 108, slot = "professions", icon = 2051, type = 5, title = "Purchase Tools",
+		help = "The bot buys the tools its professions need and it does not carry (Blacksmith Hammer, Mining Pick, Skinning Knife, Arclight Spanner, Jeweler's Kit, Virtuoso Inking Set, Fishing Pole) at the nearest vendor that sells them, walking there and back. Short of gold, it says how much more it needs; any other failure it reports and stops. Needs the server's tools feature.",
+		send = "buy tools"},
+	Train(130, "Alchemy", 5988),
+	Train(131, "Blacksmithing", 5989),
+	Train(132, "Enchanting", 5992),
+	Train(133, "Engineering", 5991),
+	Train(134, "Herbalism", 5994),
+	Train(135, "Inscription", 2374),
+	Train(136, "Jewelcrafting", 3430),
+	Train(137, "Leatherworking", 5995),
+	Train(138, "Mining", 5996),
+	Train(139, "Skinning", 3783),
+	Train(140, "Tailoring", 5997),
+	Train(141, "Cooking", 3325),
+	Train(142, "First Aid", 5662),
+	Train(143, "Fishing", 1889),
+
+	-- S10 Inventory
+	{id = 64, slot = "inventory", icon = 2888, type = 2, realize = "CommandUnBotItemList", title = "View Bot Inventory", help = "Opens a window with every item in the targeted bot's bags. Click Refresh to update it.", send = "c"},
+	{id = 11, slot = "inventory", icon = 4, type = 2, realize = "CommandInspectFrame", title = "Bot Equipment", help = "Opens the targeted bot's equipment. Left click a slot to change it, right click to unequip.", send = "inspect"},
+	{id = 66, slot = "inventory", icon = 900, type = 2, realize = "CommandUnBotEquipItem", title = "Bot Equip Items", help = "Opens the targeted bot's items: left click one to equip it, right click to hide it.", send = "e "},
+	{id = 68, slot = "inventory", icon = 3966, type = 2, realize = "CommandUnBotUseItem", title = "Bot Use Items", help = "Opens the targeted bot's items: left click one to use it on your current target, right click to hide it.", send = "u "},
+	{id = 67, slot = "inventory", icon = 4445, type = 2, realize = "CommandUnBotSellItem", title = "Bot Sell Items", help = "Opens the targeted bot's items: target a merchant, then left click one to sell it, right click to hide it.", send = "s "},
+	{id = 65, slot = "inventory", icon = 5979, type = 2, realize = "CommandUnBotDestroyItem", title = "Bot Destroy Items", help = "Opens the targeted bot's items: left click one to destroy it, right click to hide it.", send = "destroy "},
+	{id = 81, slot = "inventory", icon = 1758, type = 4, title = "Drink", help = "Every bot in your group drinks to restore mana.", send = "drink"},
+	{id = 24, slot = "inventory", icon = 2212, type = 5, title = "Loot Nearby", help = "Bots loot the corpses near them once.", send = "add all loot"},
+	{id = 2, slot = "inventory", icon = 1177, type = 2, title = "Initialize Bot", help = "Rebuilds the targeted bot's gear and skills for its level and your item level.", send = ".playerbot bot init=auto"},
+	{id = 3, slot = "inventory", icon = 1178, type = 1, title = "Initialize Group", help = "Rebuilds the gear and skills of every bot in your group (party or raid) for their level and your item level.", send = ".playerbot bot init=auto *"},
+
+	-- S11 Behavior
+	{id = 54, slot = "behavior", icon = 5678, type = 2, realize = "CommandShowStrategyFrame", title = "Bot Strategy Editor",
+		help = "Opens the strategy editor for the targeted bot: the combat and out-of-combat strategies for its class, lit when on. Click a strategy to turn it on or off; hover one for what it does. Every class also gets Dailies (Tofu Worldview): the server picks a death knight rotation or a ride-along mode for the bot, and greys out the rows that mode runs itself. Paladins also get Gathering: Defensive and Gathering: Aggressive (Tofu Worldview), one at a time.",
+		send = "strategy"},
+	{id = 69, slot = "behavior", icon = 3003, type = 2, realize = "CommandUnBotSpells", title = "Bot Cast Spells", help = "Opens the targeted bot's spells: left click one to cast it, right click to hide it.", send = "cast "},
+	{id = 22, slot = "behavior", icon = 3057, type = 5, title = "Bot Stats", help = "Bots say their experience, free bag slots, and money.", send = "stats"},
+	{id = 17, slot = "behavior", icon = 3006, type = 4, title = "Learn from Trainer", help = "Target a trainer and click: every bot in your group learns what that trainer can teach it.", send = "trainer learn"},
+	{id = 9, slot = "behavior", icon = 548, type = 5, title = "Reset AI", help = "Bots reset their strategies to their class defaults. Use it after changing a bot's talents.", send = "reset botAI"},
+	{id = 85, slot = "behavior", icon = 2065, type = 4, title = "Reset Action", help = "Every bot in your group drops what it is doing.", send = "reset"},
+	{id = 5, slot = "behavior", icon = 1125, type = 2, title = "Reset Talents (GM)", help = "Resets the targeted bot's talents. GM accounts only.", send = ".reset talents"},
+	{id = 84, slot = "behavior", icon = 615, type = 4, title = "Naxxramas Tactics", help = "Every bot in your group turns on the Naxxramas boss tactics.", send = "naxx"},
+
+	-- S12 Formation
+	{id = 38, slot = "formation", icon = 5089, type = 4, title = "Formation: Arrow", help = "Bots line up behind you in rows by role: tanks in front, then melee, then ranged, then healers last, one spacing between rows, turning as you turn (sends 'formation arrow'). The rows rebuild when bots join or leave. "..FORMATION_NOTE, send = "formation arrow"},
+	{id = 39, slot = "formation", icon = 4497, type = 4, title = "Formation: Single File", help = "Bots follow you in single file, each bot following the one in front of it (sends 'formation queue'). "..FORMATION_NOTE, send = "formation queue"},
+	{id = 40, slot = "formation", icon = 399, type = 4, title = "Formation: Tight", help = "Bots stand in a half circle behind you, one spacing from you and from each other, tanks on the ends (sends 'formation near'). "..FORMATION_NOTE, send = "formation near"},
+	{id = 104, slot = "formation", icon = 134, type = 4, title = "Formation: Far", help = "Bots stay where they are until you are more than the server's far distance away (20 yards by default), then come back to that distance from you, spread out (sends 'formation far'). "..FORMATION_NOTE, send = "formation far"},
+	{id = 41, slot = "formation", icon = 493, type = 4, title = "Formation: Melee", help = "Bots simply follow behind you, the plain follow with no shape (sends 'formation melee'). "..FORMATION_NOTE, send = "formation melee"},
+	{id = 42, slot = "formation", icon = 4659, type = 4, title = "Formation: Side by Side", help = "Bots stand in a row through you, with you in the middle, one spacing apart and two on each side; more rows of five form behind you; the rows turn as you turn (sends 'formation line'). "..FORMATION_NOTE, send = "formation line"},
+	{id = 43, slot = "formation", icon = 565, type = 4, title = "Formation: Circle Target", help = "Bots stand in a circle around your current target, or around you with nothing targeted: melee 2 yards out, casters and healers farther back (sends 'formation circle'). "..FORMATION_NOTE, send = "formation circle"},
+	{id = 44, slot = "formation", icon = 301, type = 4, title = "Formation: Scattered (default)", help = "The default formation: bots stand loosely in a half circle behind you and shift a little every few seconds, never closer than one spacing (sends 'formation chaos'). "..FORMATION_NOTE, send = "formation chaos"},
+	{id = 45, slot = "formation", icon = 372, type = 4, title = "Formation: Tanks Front", help = "Tanks stand in a row one spacing in front of you and every other bot in a row through you (or, when you tank, the tanks stand beside you and the rest one spacing behind); the rows turn as you turn (sends 'formation shield'). "..FORMATION_NOTE, send = "formation shield"},
+	{id = 46, slot = "formation", icon = 562, type = 4, title = "Show Formation", help = "Each bot in your group says which formation it is using.", send = "formation"},
+
+	-- S13 Grouping
+	{id = 83, slot = "grouping", icon = 3596, type = 1, title = "Group Online", help = "Every bot in your group (party or raid) that is offline logs in.", send = ".playerbot bot add *"},
+	{id = 82, slot = "grouping", icon = 402, type = 1, title = "Group Offline", help = "Every bot in your group (party or raid) logs out. They stay in the group and come back with Group Online.", send = ".playerbot bot remove *"},
+	{id = 87, slot = "grouping", icon = 3598, type = 2, title = "Bot Online", help = "The targeted bot logs in.", send = ".playerbot bot add"},
+	{id = 86, slot = "grouping", icon = 74, type = 2, title = "Bot Offline", help = "The targeted bot logs out.", send = ".playerbot bot remove"},
+	{id = 79, slot = "grouping", icon = 5639, type = 1, realize = "CommandFriendsInvite", title = "Invite All Friends", help = "Invites everyone on your friends list who is online. The party turns into a raid when it is full.", send = "friends invite"},
+	{id = 78, slot = "grouping", icon = 5982, type = 1, realize = "CommandFriendsOnline", title = "All Friends Online", help = "Logs in every bot on your friends list.", send = "friends online"},
+	{id = 77, slot = "grouping", icon = 598, type = 1, realize = "CommandShowNPCFrame", title = "Summon Class Bot", help = "Opens a window to summon a bot of a class you pick.", send = ".playerbot bot addclass"},
+	{id = 74, slot = "grouping", icon = 3513, type = 1, realize = "CommandShowOnlineFrame", title = "Bring Bots Online", help = "Opens a window with your friends list and guild by class. Left click a name to log that bot in, right click to invite it.", send = "online"},
+	{id = 71, slot = "grouping", icon = 169, type = 4, realize = "CommandUninvite", title = "Disband Group", help = "Everyone leaves your group. The bots are told to stay and switch to Aggressive first, so they keep busy where they stand.", send = "UninviteUnit "},
+
+	-- S14 Admin
+	{id = 73, slot = "admin", icon = 5946, type = 1, title = "Teleport to Player (GM)", help = "You teleport to the player you have targeted. GM accounts only.", send = ".appear"},
+	{id = 72, slot = "admin", icon = 4662, type = 1, realize = "CommandListIcons", title = "Show All Icons", help = "Opens a window with every icon in the game, for picking button icons.", send = "ICONS"},
+};
+
+-- The button at the right end of the bar: left click closes every Unbot window, right click closes the bar.
+UnBotCloseCommand = {id = 0, icon = 5983, type = 0, realize = "CommandUnBotSetting", title = "Close Windows", help = "Closes every open bot window and menu. Right click closes the whole bar; type /unbot in chat (or a macro) to show it again."};
+
+-- Lookups built from the lists above.
+UnBotCommandById = {};
+UnBotSlotByKey = {};
+UnBotExecuteCommand = {};
+
+for i, slot in ipairs(UnBotSlots) do
+	slot.index = i;
+	slot.commands = {};
+	UnBotSlotByKey[slot.key] = slot;
+	_G["BINDING_NAME_CLICK UnBotCommandButton"..i..":LeftButton"] = "Slot "..i..": "..slot.name;
+end
+
+UnBotCommandById[0] = UnBotCloseCommand;
+for _, command in ipairs(UnBotCommands) do
+	local slot = UnBotSlotByKey[command.slot];
+	if (slot == nil) then
+		error("UnBot: command "..command.id.." names an unknown slot "..tostring(command.slot));
+	end
+	if (UnBotCommandById[command.id] ~= nil) then
+		error("UnBot: command id "..command.id.." is used twice");
+	end
+	if (type(command.send) == "string") then
+		command.lines = {command.send};
+	else
+		command.lines = command.send;
+	end
+	command.sendText = table.concat(command.lines, "  +  ");
+	UnBotCommandById[command.id] = command;
+	UnBotExecuteCommand[command.id] = command.lines[1];
+	table.insert(slot.commands, command);
+end
+
+for _, slot in ipairs(UnBotSlots) do
+	if (slot.default == nil and slot.commands[1] ~= nil) then
+		slot.default = slot.commands[1].id;
+	end
+end

@@ -35,7 +35,7 @@ function UnBotResetMembers()
 			if (opt ~= nil) then
 				table.insert(opt.members, {[1] = name, [2] = tonumber(level), [3] = className, [4] = tonumber(online)});
 			else
-				opt = UnBotGetOptionByType("DEATHKIGHT");
+				opt = UnBotGetOptionByType("DEATHKNIGHT");
 				if (opt ~= nil) then
 					table.insert(opt.members, {[1] = name, [2] = tonumber(level), [3] = className, [4] = tonumber(online)});
 				end

@@ -13,32 +13,34 @@ This plugin has been completely localized from Chinese to English, including:
 
 ## Tofu Worldview fork
 
-This fork (`cdenq/wow-tofuworld-unbot`, branch `tofu`) adds buttons for the bot commands of the Tofu Worldview server's `mod-tofubots-adjustments` module and reworks the strategy editor. The Tofu commands work only on that server, and only for your own altbots, addclass bots, and grouped autonomous alts (random bots ignore them). Every button's tooltip says how to use it. Shipped to Tofu Worldview players in the launcher's addon pack.
+This fork (`cdenq/wow-tofuworld-unbot`, branch `tofu`) reorganizes the bar into named slots, adds buttons for the bot commands of the Tofu Worldview server's `mod-tofubots-adjustments` module, and reworks the strategy editor. The Tofu commands work only on that server, and only for your own altbots, addclass bots, and grouped autonomous alts (random bots ignore them). Every button's tooltip says how to use it, where it goes, and the chat lines it sends. Shipped to Tofu Worldview players in the launcher's addon pack.
 
-"Targeted bot, or party" buttons: with one of your party's bots targeted they whisper only that bot; with nothing (or a non-bot) targeted they go to party chat, so every bot of yours in your party (your subgroup in a raid) acts.
+Every slot and button is defined once, in `UnBot/Commands.lua` (`UnBotSlots`, `UnBotCommands`); `UnBot.lua` builds the bar from it. Left click on a slot runs its quick command; right click opens its menu (flyout), where right click on a button makes it the slot's quick command (saved per account by slot name). Each slot shows its name under the icon and has a keybind (Key Bindings, UnBot Controller Bar, "Slot n: name").
 
-Vehicle menu (group 11):
+"Targeted bot, or group" buttons: with one of your bots targeted they whisper only that bot; with no target (or a target that is not one of your bots) they go to party chat, which reaches every bot of yours in the group, party or raid.
 
-| Button | Sends | To |
-|---|---|---|
-| Get On Vehicle | `ride` | targeted bot, or party. A targeted vehicle or NPC is what the bots get on; a targeted bot (or no target) gets on the vehicle nearest to it |
-| Leave Vehicle | `leave vehicle` | targeted bot, or party |
-| Repeat Vehicle Spells | `vcast ?` | targeted bot, or party; bots whisper `Vehicle spells (<vehicle>): 1 <link> ...` (they also do this on their own when they get in) |
-| Vehicle Spells Window | `vcast ?`, then `vcast <spell ID>` | the targeted bot: a window of its vehicle spells as icons; a click casts that spell on your current target |
-| Vehicle Spell 1 to 6 | `vcast 1` to `vcast 6` | party; cast on your target |
+| Slot | Buttons |
+|---|---|
+| 1 Travel | Summon to Me, Release Spirit |
+| 2 Stance | Set Group Defensive (`co -passive`, `nc -passive,-grind`), Set Group Aggressive (`co -passive`, `nc -passive,+grind`) |
+| 3 Passive | Set Group Passive (`co +passive`, `nc +passive,-grind`), and Set Tanks, DPS, Healers, Melee, or Ranged Passive (the same with `@tank` and so on) |
+| 4 Follow | Follow (`nc +follow,-stay`, `co -stay`) |
+| 5 Stay | Stay (`nc +stay,-follow`, `co +stay,-follow`) |
+| 6 Attack | Group, Tanks, DPS, Healers, Melee, or Ranged Attack Target |
+| 7 Quests | Quest Status, Sync Quests (`qsync`), Use Quest Item on Target (`qitem`), Choose Quest Item (window), Quest Giver (`qnpc`) |
+| 8 Vehicle | Get On Vehicle (`ride`), Leave Vehicle, Repeat Vehicle Spells (`vcast ?`), Vehicle Spells Window, Vehicle Spell 1 to 6 (`vcast 1` to `vcast 6`) |
+| 9 Professions | Fish (`fish`), Stop Fishing (`stop fishing`), Purchase Tools (`buy tools`), Train Alchemy to Train Fishing (`train <profession>`, planned: no server command yet) |
+| 10 Inventory | Inventory, Equipment, Equip, Use, Sell, Destroy windows, Drink, Loot Nearby, Initialize Bot, Initialize Group |
+| 11 Behavior | Strategy Editor, Cast Spells, Stats, Learn from Trainer, Reset AI, Reset Action, Reset Talents (GM), Naxxramas Tactics |
+| 12 Formation | the nine formations and Show Formation |
+| 13 Grouping | Group Online, Group Offline, Bot Online, Bot Offline, Invite All Friends, All Friends Online, Summon Class Bot, Bring Bots Online, Disband Group |
+| 14 Admin | Teleport to Player (GM), Show All Icons |
 
-Quest menu (group 8, after Quest Status):
-
-| Button | Sends | To |
-|---|---|---|
-| Sync Quests | `qsync` | targeted bot, or party; either way a read-only check of all your bots: for each of your quests a bot lacks, the Playerbots channel names the step it needs (an earlier chain quest to turn in or finish, or its giver and zone), then how many bots match your quest log |
-| Use Quest Item on Target | `qitem` | party; with a target, each bot picks the quest item that fits it; with no target, the bots find what their quest items are for within 8 yards of you and all use the same one |
-| Choose Quest Item | `qitem ?`, then `qitem <link>` | the targeted bot: a window of its usable quest items; a click uses that item on your current target |
-| Quest Giver | `qnpc` | party (every bot of yours in the group or raid), with the quest giver targeted: each bot walks to it, turns in what it has finished there, and picks up there the quests you have or have turned in; refuses with no target |
+Movement (Follow, Stay) and stance (Passive, Defensive, Aggressive) are separate, like pet controls: the buttons send only the strategy changes of their own axis instead of the stock `follow`, `stay`, `flee`, and `grind` shortcuts, which change both. A Passive bot ignores most other commands (the playerbots passive strategy blocks every action except movement, mounting, chat shortcuts, `co`, and `nc`).
 
 Strategy editor (Bot Strategy Editor button): a larger window (600 by 480) with one-line rows (long titles end in "..."; the tooltip has the full text), only the strategies registered for the bot's class in the Tofu playerbots fork (names checked against `wow-tofuworld-playerbots`; upstream names the fork no longer has were dropped, and `conserve mana` became `save mana`), death knight rotations, a Dailies (Tofu) row for every class, and Gathering: Defensive and Gathering: Aggressive (Tofu) rows for paladins. Dailies is toggled with the `dailies` whisper, and the server picks the mode for the bot's class and spec; it reads as on when any of the bot's strategies starts with `dailies `, and while a Frost or Unholy death knight runs it, the strategies it runs itself (Blood, Frost, Frost AoE, Unholy, Unholy AoE, Tank, Tank Assist, DPS Assist) are grey and refuse clicks. A Gathering row whispers `gathering defensive` or `gathering aggressive`, or `gathering off` when that mode is on; the server keeps one mode at a time and turns Dailies off when Gathering goes on (and the reverse). While Gathering is on, the paladin aura rows (Devotion Aura, Speed, the resistance auras) and Looting are grey, because Gathering picks the aura itself and never loots.
 
-Closing the bar (its close button, or `/unbot` while it is open) is remembered per character: the bar stays hidden at later logins until you type `/unbot` again (saved variable `UnBotCharConfig`). The Tofu buttons' group has its own keybind (Key Bindings, UnBot Controller Bar, Bot Command ActionButton 11). Without the launcher, install by hand: replace the `UnBot` folder in `Interface/AddOns` with this repo's `UnBot` folder; `YssBossLoot` is unchanged.
+Closing the bar (its close button, or `/unbot` while it is open) is remembered per character: the bar stays hidden at later logins until you type `/unbot` again (saved variable `UnBotCharConfig`). Without the launcher, install by hand: replace the `UnBot` folder in `Interface/AddOns` with this repo's `UnBot` folder; `YssBossLoot` is unchanged.
 
 ## Installation
 

@@ -30,37 +30,334 @@ function UnBotCloseAll()
 	DisplayInfomation("Bot action bar closed. It stays closed on this character until you type /unbot in chat.");
 end
 
-local function AddButton(name,fromParent,temp,gi,ci)
-	if (fromParent == nil) then
-		return nil;
+-- ---------------- The bar (Tofu Worldview layout: slots from UnBotSlots in Commands.lua)
+
+local SLOT_PITCH = 54;      -- distance between slot buttons, room for the slot name under each icon
+local BUTTON_SIZE = 32;
+local FLYOUT_STEP = 34;     -- distance between buttons in a flyout
+local FLYOUT_ROWS = 10;     -- a flyout starts a new column after this many buttons
+local BAR_PAD = 8;
+
+local TYPE_TEXT = {
+	[1] = "Said in /say, no target needed",
+	[2] = "Whispered to your targeted bot",
+	[3] = "Party chat to your whole group, needs a target",
+	[4] = "Party chat to your whole group",
+	[5] = "Your targeted bot, or your whole group",
+};
+local TARGETED_OR_GROUP = "Target one of your bots: only that bot. No target, or a target that is not one of your bots: every bot in your group (party or raid).";
+
+-- Short text on the icon's corner (vehicle slot numbers, roles); digits use the large font.
+local function SetBadge(fontString, text)
+	if (fontString == nil) then
+		return;
 	end
-	if (UnBotIconFiles[ci] == nil) then
-		return nil;
+	if (text == nil) then
+		fontString:SetText("");
+		return;
 	end
-	local newFrame = CreateFrame("Button",name..tostring(ci),fromParent.lastButton,temp);
-	newFrame.groupIndex = gi;
-	newFrame.comIndex = ci;
-	newFrame.Icon = newFrame:CreateTexture("UnBotSubIcon"..tostring(ci),"BACKGROUND");
-	newFrame.Icon:SetTexture(GetIconPathByIndex(UnBotIconFiles[ci]));
-	newFrame.Icon:SetAllPoints(newFrame);
-	newFrame.Icon:Show();
-	newFrame:Show();
-	newFrame:SetPushedTexture([[Interface\BUTTONS\UI-Quickslot-Depress]]);
-	newFrame:SetHighlightTexture([[Interface\Buttons\UI-Common-MouseHilight]],"ADD");
-	fromParent.lastButton = newFrame;
-	if(fromParent.nextSubButtonIndex == 1) then
-		UpdateGroupButtonActive(gi,true);
-		if(UnBotCommandBarConfig[ci] == nil) then
-			local groupButton = _G["UnBotCommandButton"..tostring(newFrame.groupIndex)];
-			if (groupButton ~= nil) then
-				ResetCommandToAction(newFrame,groupButton.comIndex,false);
-			else
-				ResetCommandToAction(newFrame,ci,false);
+	if (string.match(text, "^%d+$")) then
+		fontString:SetFontObject(NumberFontNormalLarge);
+	else
+		fontString:SetFontObject(NumberFontNormal);
+	end
+	fontString:SetText(text);
+end
+
+local function DecorateButton(button, command)
+	if (button.Icon == nil) then
+		button.Icon = button:CreateTexture(nil, "BACKGROUND");
+		button.Icon:SetAllPoints(button);
+		button:SetPushedTexture([[Interface\Buttons\UI-Quickslot-Depress]]);
+		button:SetHighlightTexture([[Interface\Buttons\UI-Common-MouseHilight]], "ADD");
+		button.Badge = button:CreateFontString(nil, "OVERLAY");
+		button.Badge:SetFontObject(NumberFontNormal);
+		button.Badge:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -2, 2);
+		button.Badge:SetJustifyH("RIGHT");
+	end
+	button.Icon:SetTexture(GetIconPathByIndex(command.icon));
+	button.Icon:Show();
+	SetBadge(button.Badge, command.badge);
+end
+
+function GetIconPathByIndex(index)
+	return UnBotCommandIconsPath[index];
+end
+
+local function SlotButton(slotIndex)
+	return _G["UnBotCommandButton"..tostring(slotIndex)];
+end
+
+-- Makes command id the slot's quick command (its icon and left click); save remembers it account-wide by slot name.
+function UnBotSetSlotCommand(slotButton, id, save)
+	local command = UnBotCommandById[id];
+	if (slotButton == nil or slotButton.slot == nil or command == nil or command.slot ~= slotButton.slot.key) then
+		return;
+	end
+	slotButton.comIndex = id;
+	DecorateButton(slotButton, command);
+	if (save == true) then
+		UnBotCommandBarConfig[slotButton.slot.key] = id;
+	end
+end
+
+-- A flyout button's right click: it becomes its slot's quick command.
+function ResetCommandToAction(self, index, save)
+	UnBotSetSlotCommand(SlotButton(self.groupIndex), index, save);
+	UnBotHideAllSubFrame();
+end
+
+local function BuildFlyout(slotButton, slot)
+	local flyout = CreateFrame("Frame", "UnBotSubFrame"..tostring(slot.index), slotButton);
+	flyout.groupIndex = slot.index;
+	flyout:EnableMouse(true);
+	local count = #slot.commands;
+	local columns = math.ceil(count / FLYOUT_ROWS);
+	local rows = math.min(count, FLYOUT_ROWS);
+	flyout:SetWidth(columns * FLYOUT_STEP - (FLYOUT_STEP - BUTTON_SIZE));
+	flyout:SetHeight(rows * FLYOUT_STEP - (FLYOUT_STEP - BUTTON_SIZE));
+	flyout:SetPoint("BOTTOMLEFT", slotButton, "TOPLEFT", 0, 4);
+	for k, command in ipairs(slot.commands) do
+		local button = CreateFrame("Button", "UnBotSubCommandButton"..tostring(command.id), flyout, "UnBotCommandSubButtonTemplate");
+		button.groupIndex = slot.index;
+		button.comIndex = command.id;
+		local column = math.floor((k - 1) / FLYOUT_ROWS);
+		local row = (k - 1) % FLYOUT_ROWS;
+		button:SetPoint("BOTTOMLEFT", flyout, "BOTTOMLEFT", column * FLYOUT_STEP, row * FLYOUT_STEP);
+		DecorateButton(button, command);
+		button:Show();
+	end
+	local title = flyout:CreateFontString(nil, "OVERLAY", "GameFontNormal");
+	title:SetPoint("BOTTOMLEFT", flyout, "TOPLEFT", 0, 3);
+	title:SetText(slot.name);
+	flyout:Hide();
+	return flyout;
+end
+
+local function BuildSlot(slot)
+	local slotButton = CreateFrame("Button", "UnBotCommandButton"..tostring(slot.index), UnBotFrame, "UnBotCommandButtonTemplate");
+	slotButton.slot = slot;
+	slotButton.groupIndex = slot.index;
+	slotButton.showMenu = false;
+	slotButton:SetPoint("TOPLEFT", UnBotFrame, "TOPLEFT", BAR_PAD + (SLOT_PITCH - BUTTON_SIZE) / 2 + (slot.index - 1) * SLOT_PITCH, -6);
+	slotButton.Label = slotButton:CreateFontString("UnBotCommandButton"..tostring(slot.index).."Label", "OVERLAY", "NumberFontNormalSmallGray");
+	slotButton.Label:SetPoint("TOPLEFT", slotButton, "TOPLEFT", 1, -2);
+	slotButton.Label:SetJustifyH("LEFT");
+	slotButton.Name = slotButton:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall");
+	slotButton.Name:SetPoint("TOP", slotButton, "BOTTOM", 0, -2);
+	slotButton.Name:SetText(slot.name);
+	if (#slot.commands > 1) then
+		slotButton.flyout = BuildFlyout(slotButton, slot);
+	end
+	local saved = UnBotCommandBarConfig[slot.key];
+	if (saved ~= nil and UnBotCommandById[saved] ~= nil and UnBotCommandById[saved].slot == slot.key) then
+		UnBotSetSlotCommand(slotButton, saved, false);
+	else
+		UnBotCommandBarConfig[slot.key] = nil;
+		UnBotSetSlotCommand(slotButton, slot.default, false);
+	end
+	slotButton:Show();
+	return slotButton;
+end
+
+local function BuildCloseButton(x)
+	local button = CreateFrame("Button", "UnBotCommandButtonFunc", UnBotFrame, "UnBotCommandButtonTemplate");
+	button.groupIndex = 0;
+	button.comIndex = 0;
+	button:SetPoint("TOPLEFT", UnBotFrame, "TOPLEFT", x, -6);
+	button.Label = button:CreateFontString("UnBotCommandButtonFuncLabel", "OVERLAY", "NumberFontNormalSmallGray");
+	button.Label:SetPoint("TOPLEFT", button, "TOPLEFT", 1, -2);
+	button.Name = button:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall");
+	button.Name:SetPoint("TOP", button, "BOTTOM", 0, -2);
+	button.Name:SetText("Close");
+	DecorateButton(button, UnBotCloseCommand);
+	button:Show();
+end
+
+function InitializeUnBotFrame()
+	if (UnBotFrame.Inited == true) then
+		return;
+	end
+	UnBotFrame.Inited = true;
+
+	if (type(UnBotCommandBarConfig) ~= "table") then
+		UnBotCommandBarConfig = {};
+	end
+	-- Quick commands are saved by slot name since the 14-slot layout; the old per-group numbers point at other slots now, so drop them.
+	for key, _ in pairs(UnBotCommandBarConfig) do
+		if (type(key) == "number") then
+			UnBotCommandBarConfig[key] = nil;
+		end
+	end
+
+	for _, slot in ipairs(UnBotSlots) do
+		BuildSlot(slot);
+	end
+	local closeX = BAR_PAD + #UnBotSlots * SLOT_PITCH + (SLOT_PITCH - BUTTON_SIZE) / 2;
+	BuildCloseButton(closeX);
+	UnBotFrame:SetWidth(closeX + BUTTON_SIZE + BAR_PAD + (SLOT_PITCH - BUTTON_SIZE) / 2);
+	UnBotFrame:SetHeight(6 + BUTTON_SIZE + 16 + 6);
+	UnBotUpdateHotkeys();
+
+	InitializeStrategy();
+end
+
+-- kind 1: a slot on the bar (or the close button); kind 2: a button in a flyout.
+function CommandButton_OnEnter(self, index, kind)
+	local command = UnBotCommandById[index];
+	if (command == nil) then
+		return;
+	end
+	GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT");
+	GameTooltip:AddLine(command.title, 1, 0.82, 0, 1);
+	local slot = UnBotSlotByKey[command.slot];
+	if (slot ~= nil) then
+		GameTooltip:AddLine("Slot "..slot.index..": "..slot.name, 0.6, 0.6, 0.6, 1);
+	end
+	if (TYPE_TEXT[command.type] ~= nil and command.realize == nil) then
+		GameTooltip:AddDoubleLine("Goes to:", TYPE_TEXT[command.type], 0.5, 0.5, 1, 0.5, 0.5, 1);
+	end
+	if (command.type == 5 and command.realize == nil) then
+		GameTooltip:AddLine(TARGETED_OR_GROUP, 0.5, 0.8, 1, 1);
+	end
+	GameTooltip:AddLine(command.help, 1, 1, 1, 1);
+	GameTooltip:AddLine(" ", 1, 1, 1, 1);
+	if (command.realize == nil and command.sendText ~= nil) then
+		GameTooltip:AddDoubleLine("Sends:", command.sendText, 0, 0.85, 0.85, 0, 0.85, 0.85);
+	end
+	if (index == 0) then
+		GameTooltip:AddLine("Left click: close every bot window and menu", 0.65, 0.55, 0, 1);
+		GameTooltip:AddLine("Right click: close the bar (/unbot shows it again)", 0.65, 0.55, 0, 1);
+	elseif (kind == 1 and self.flyout ~= nil) then
+		GameTooltip:AddLine("Left click: run this slot's quick command", 0.65, 0.55, 0, 1);
+		GameTooltip:AddLine("Right click: open the "..slot.name.." menu", 0.65, 0.55, 0, 1);
+	elseif (kind == 2) then
+		GameTooltip:AddLine("Left click: run", 0.65, 0.55, 0, 1);
+		GameTooltip:AddLine("Right click: make it the "..slot.name.." slot's quick command", 0.65, 0.55, 0, 1);
+	else
+		GameTooltip:AddLine("Left click: run", 0.65, 0.55, 0, 1);
+	end
+	GameTooltip:AddDoubleLine("Command ID (/ubc):", tostring(index), 0.5, 0.5, 0.5, 0.5, 0.5, 0.5);
+	GameTooltip:Show();
+end
+
+-- A slot's right click: opens its flyout (closing any other) or closes it.
+function UnBotToggleFlyout(slotButton)
+	if (slotButton.groupIndex == 0) then
+		UnBotCloseAll();
+		return;
+	end
+	local flyout = slotButton.flyout;
+	if (flyout == nil) then
+		return;
+	end
+	if (flyout:IsShown()) then
+		UnBotHideAllSubFrame();
+	else
+		UnBotHideAllSubFrame();
+		flyout:Show();
+		slotButton.showMenu = true;
+	end
+end
+
+function UnBotHideAllSubFrame()
+	for i=1, #UnBotSlots do
+		local slotButton = SlotButton(i);
+		if (slotButton ~= nil) then
+			slotButton.showMenu = false;
+			if (slotButton.flyout ~= nil) then
+				slotButton.flyout:Hide();
 			end
 		end
 	end
-	fromParent.nextSubButtonIndex = fromParent.nextSubButtonIndex + 1;
-	return newFrame;
+end
+
+function UnBotUpdateHotkeys()
+	for i=1, #UnBotSlots do
+		local label = _G["UnBotCommandButton"..tostring(i).."Label"];
+		if (label ~= nil) then
+			local key = GetBindingKey("CLICK UnBotCommandButton"..tostring(i)..":LeftButton");
+			label:SetText(key and GetBindingText(key, "KEY_", 1) or "");
+		end
+	end
+	local closeLabel = _G["UnBotCommandButtonFuncLabel"];
+	if (closeLabel ~= nil) then
+		local key = GetBindingKey("CLICK UnBotCommandButtonFunc:LeftButton");
+		closeLabel:SetText(key and GetBindingText(key, "KEY_", 1) or "");
+	end
+end
+
+-- ---------------- Sending
+
+local function InGroup()
+	return GetNumPartyMembers() > 0 or GetNumRaidMembers() > 0;
+end
+
+function UnBotSendLines(lines, channel, target)
+	for _, line in ipairs(lines) do
+		SendChatMessage(line, channel, nil, target);
+	end
+end
+
+-- True when the target is a member of your party or raid other than you (one of your bots).
+function UnBotTargetIsGroupBot()
+	if (not UnitExists("target") or not UnitIsPlayer("target") or UnitIsUnit("target", "player")) then
+		return false;
+	end
+	return UnitInParty("target") ~= nil or UnitInRaid("target") ~= nil;
+end
+
+function SubCommandButton_OnLeftClick(index)
+	local command = UnBotCommandById[index];
+	if (command == nil) then
+		DisplayInfomation("Command "..tostring(index).." not found.");
+		return;
+	end
+	if (command.realize ~= nil) then
+		local realize = _G[command.realize];
+		if (realize ~= nil) then
+			realize(index);
+		end
+		return;
+	end
+	if (command.type == 1) then
+		UnBotSendLines(command.lines, "SAY");
+	elseif (command.type == 2) then
+		if (not UnitExists("target")) then
+			DisplayInfomation("You have no target selected.");
+			return;
+		end
+		if (UnitInParty("target") == nil and UnitInRaid("target") == nil) then
+			DisplayInfomation("Target is not in your group.");
+			return;
+		end
+		UnBotSendLines(command.lines, "WHISPER", UnitName("target"));
+	elseif (command.type == 3) then
+		if (not UnitExists("target")) then
+			DisplayInfomation("You have no target selected.");
+			return;
+		end
+		if (not InGroup()) then
+			DisplayInfomation("You are not in a group with any bots.");
+			return;
+		end
+		UnBotSendLines(command.lines, "PARTY");
+	elseif (command.type == 4) then
+		if (not InGroup()) then
+			DisplayInfomation("You are not in a group with any bots.");
+			return;
+		end
+		UnBotSendLines(command.lines, "PARTY");
+	elseif (command.type == 5) then
+		if (UnBotTargetIsGroupBot()) then
+			UnBotSendLines(command.lines, "WHISPER", UnitName("target"));
+			DisplayInfomation("Sent '"..command.title.."' to "..UnitName("target")..".");
+		elseif (InGroup()) then
+			UnBotSendLines(command.lines, "PARTY");
+		else
+			DisplayInfomation("You are not in a group with any bots.");
+		end
+	end
 end
 
 function InspectFrame_Show(unit)
@@ -94,94 +391,6 @@ end
 
 
 
-function InitializeUnBotFrame()
-	DisplayInfomation("Initializing bot controller");
-	if(UnBotFrame.Inited == true) then
-		return;
-	end
-	UnBotFrame.Inited = true;
-	
-	if (UnBotCommandBarConfig == nil) then
-		UnBotCommandBarConfig = {};
-	end
-	for i=1, 11 do
-		UpdateGroupButtonActive(i,false);
-	end
-	-- Flyout order: by UnBotCommandOrder[i] when set (Tofu buttons placed next to related upstream ones), else by command number.
-	local order = {};
-	-- pairs, not #: the command numbers have gaps (100 is unused), and # stops at the first gap.
-	for i, _ in pairs(UnBotCommandToGroups) do
-		if (type(i) == "number" and i >= 1 and UnBotExecuteCommand[i] ~= nil and UnBotExecuteCommand[i] ~= "") then
-			table.insert(order, i);
-		end
-	end
-	table.sort(order, function(a, b) return (UnBotCommandOrder[a] or a) < (UnBotCommandOrder[b] or b) end);
-	for _, i in ipairs(order) do
-		local toGroup = UnBotCommandToGroups[i];
-		local newFrame = AddButton("UnBotSubCommandButton",_G["UnBotSubFrame"..tostring(toGroup)],"UnBotCommandSubButtonTemplate",toGroup,i);
-	end
-
-	for i=1, 11 do
-		local groupButton = _G["UnBotCommandButton"..tostring(i)];
-		ResetCommandToAction(groupButton, UnBotCommandBarConfig[i],false);
-	end
-	UnBotUpdateHotkeys();
-
-	InitializeStrategy();
-	DisplayInfomation("Bot controller initialization completed");
-end
-
-local function GetCommandTypeTextByType(typeIndex)
-	if (typeIndex == 5) then
-		return "Targeted bot, or whole party";
-	elseif (typeIndex == 4) then
-		return "Target entire party";
-	elseif (typeIndex == 3) then
-		return "Requires hostile target";
-	elseif (typeIndex == 2) then
-		return "Requires friendly target";
-	else
-		return "No target required";
-	end
-end
-
-function CommandButton_OnEnter(self,index,btnType)
-	GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT");
-	GameTooltip:AddLine(UnBotTooltipTitle[index],1,0,0,1);
-	GameTooltip:AddDoubleLine("Target Type:",GetCommandTypeTextByType(UnBotCommandType[index]),0,0,1,1,0,1);
-	GameTooltip:AddLine(UnBotTooltipHelp[index],1,0.8,0,1);
-	GameTooltip:AddLine(" ",1,1,1,1);
-	if (self.groupIndex > 0) then
-		GameTooltip:AddDoubleLine("Execute Command:",UnBotExecuteCommand[index],0,0.85,0.85,0,0.85,0.85);
-	end
-	GameTooltip:AddLine("Left Click: Execute Command",0.65,0.55,0,1);
-	if (self.groupIndex > 0) then
-		if (btnType == 1) then
-			GameTooltip:AddLine("Right Click: Toggle Button Group",0.65,0.55,0,1);
-		elseif (btnType == 2) then
-			GameTooltip:AddLine("Right Click: Apply to Quick Button",0.65,0.55,0,1);
-		end
-	else
-		GameTooltip:AddLine("Right Click: Close Main Action Bar",0.65,0.55,0,1);
-	end
-	GameTooltip:AddDoubleLine("Bot Command ID:",tostring(index),0,0,1,1,0,1);
-	GameTooltip:AddTexture(GetIconPathByIndex(UnBotIconFiles[index]));
-	GameTooltip:Show();
-end
-
-function UnBotHideAllSubFrame()
-	for i=0, 11 do
-		local frameObject = _G["UnBotSubFrame"..tostring(i)];
-		if (frameObject ~= nil) then
-			frameObject:Hide();
-		end
-		local groupButton = _G["UnBotCommandButton"..tostring(i)];
-		if (groupButton ~= nil) then
-			groupButton.showMenu = false;
-		end
-	end
-end
-
 function UnBotClearAllQRFrame()
 	for i=1, #(UnBotFrame.ShowedQRs) do
 		local qr = UnBotFrame.ShowedQRs[i];
@@ -206,73 +415,6 @@ function UnBotRemoveByQRFrame(targetQR)
 		if (UnBotFrame.ShowedQRs[i]:GetName() == targetQR:GetName()) then
 			table.remove(UnBotFrame.ShowedQRs,i);
 			return;
-		end
-	end
-end
-
-function UpdateGroupButtonActive(index,show)
-	local groupButton = _G["UnBotCommandButton"..tostring(index)];
-	if (groupButton == nil) then
-		return;
-	end
-	if (show == true) then
-		groupButton:Show();
-	else
-		groupButton:Hide();
-	end
-end
-
-function ResetCommandToAction(self,index,save)
-	local groupButton = _G["UnBotCommandButton"..tostring(self.groupIndex)];
-	if (groupButton == nil or index == nil) then
-		return;
-	end
-	if (UnBotExecuteCommand[index] == nil or UnBotExecuteCommand[index] == "") then
-		return;
-	end
-	groupButton.Icon:SetTexture(GetIconPathByIndex(UnBotIconFiles[index]));
-	groupButton.comIndex = index;
-	groupButton.Icon:Show();
-	--DisplayInfomation("Apply command "..tostring(index).." to group button "..tostring(self.groupIndex));
-
-	if (save == true) then
-		UnBotCommandBarConfig[self.groupIndex] = index;
-	end
-
-	local subFrame = _G["UnBotSubFrame"..tostring(self.groupIndex)];
-	groupButton.showMenu = false;
-	if (subFrame == nil) then
-		return;
-	end
-	subFrame:Hide();
-end
-
-function GetIconPathByIndex(index)
-	local iconPath = UnBotCommandIconsPath[index];
-	return iconPath;
-end
-
-function UnBotUpdateHotkeys()
-	for i=1, 11 do
-		local groupButtonLabel = _G["UnBotCommandButton"..tostring(i).."Label"];
-		if (groupButtonLabel ~= nil) then
-			local bindingKey = GetBindingKey("CLICK UnBotCommandButton"..tostring(i)..":LeftButton");
-			if (bindingKey ~= nil) then
-				local keyText = GetBindingText(bindingKey, "KEY_", 1);
-				groupButtonLabel:SetText(keyText);
-			else
-				groupButtonLabel:SetText("");
-			end
-		end
-	end
-	local groupFuncLabel = _G["UnBotCommandButtonFuncLabel"];
-	if (groupFuncLabel ~= nil) then
-		local bindingFuncKey = GetBindingKey("CLICK UnBotCommandButtonFunc:LeftButton");
-		if (bindingFuncKey ~= nil) then
-			local keyText = GetBindingText(bindingFuncKey, "KEY_", 1);
-			groupFuncLabel:SetText(keyText);
-		else
-			groupFuncLabel:SetText("");
 		end
 	end
 end
@@ -349,62 +491,6 @@ function CaseNormalWhisperMsg(name, info)
 	local i1, i2 = string.find(info, "Select Reward");
 	if (i1 ~= nil and i2 ~= nil) then
 		RecvQuestReward(name, info);
-	end
-end
-
-function SubCommandButton_OnLeftClick(index)
-	if (index > 0) then
-		if (UnBotExecuteCommand[index] == nil or UnBotExecuteCommand[index] == "") then
-			return;
-		end
-	end
-	if (UnBotCommandType[index] == nil) then
-		DisplayInfomation("Command "..tostring(index).." not found.");
-		return;
-	end
-	local realize = getglobal("UnBotCommandRealize");
-	if (realize ~= nil and realize[index] ~= nil) then
-		realize[index](index);
-	else
-		if (UnBotCommandType[index] == 1) then
-			SendChatMessage(UnBotExecuteCommand[index], "SAY");
-		elseif (UnBotCommandType[index] == 2) then
-			local targetName = UnitName("target");
-			local isParty = UnitInParty("target");
-			local isRaid = UnitInRaid("target");
-			if (targetName == nil or targetName == "") then
-				DisplayInfomation("You have no target selected.");
-				return;
-			end
-			if (isParty == nil and isRaid == nil) then
-				DisplayInfomation("Target is not in your party.");
-				return;
-			end
-			-- if (not IsRealPartyLeader()) then
-			-- 	DisplayInfomation("You are not the party leader.");
-			-- else
-			SendChatMessage(UnBotExecuteCommand[index], "WHISPER", nil, targetName);
-			-- end
-		elseif (UnBotCommandType[index] == 3) then
-			local targetName = UnitName("target");
-			if (targetName == nil or targetName == "") then
-				DisplayInfomation("You have no target selected.");
-				return;
-			end
-			-- if (not IsRealPartyLeader()) then
-			-- 	DisplayInfomation("You are not the party leader.");
-			-- else
-			SendChatMessage(UnBotExecuteCommand[index], "PARTY");
-			-- end
-		elseif (UnBotCommandType[index] == 4) then
-			-- if (not IsRealPartyLeader()) then
-			-- 	DisplayInfomation("You are not the party leader.");
-			-- else
-			SendChatMessage(UnBotExecuteCommand[index], "PARTY");
-			-- end
-		else
-			DisplayInfomation("You click button index "..tostring(index)..", execute "..UnBotExecuteCommand[index]);
-		end
 	end
 end
 

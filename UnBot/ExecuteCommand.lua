@@ -118,62 +118,6 @@ function CommandInspectFrame(index)
 	InspectFrame_Show("target");
 end
 
-function CommandInitForLevel(index)
-	local targetName = UnitName("target");
-	if (targetName == nil or targetName == "") then
-		DisplayInfomation("You have no target selected.");
-		return;
-	end
-	if (not UnitIsPlayer("target")) then
-		DisplayInfomation("You need to select a player bot as target.");
-		return;
-	end
-	-- if (not IsRealPartyLeader()) then
-	-- 	DisplayInfomation("You are not the party leader.");
-	-- 	return;
-	-- end
-	local lv = UnitLevel("player");
-	SendChatMessage(UnBotExecuteCommand[index]..tostring(lv), "SAY");
-end
-
-function CommandReadyCheck(index)
-	-- if (not IsRealPartyLeader()) then
-	-- 	DisplayInfomation("You are not the party leader.");
-	-- 	return;
-	-- end
-	DoReadyCheck();
-end
-
-function CommandCombatStop(index)
-	-- if (not IsRealPartyLeader()) then
-	-- 	DisplayInfomation("You are not the party leader.");
-	-- 	return;
-	-- end
-
-	if (UnitInRaid("player") ~= nil) then
-		if (GetNumRaidMembers()>0) then
-			for i=1, GetNumRaidMembers(), 1 do
-				local name = (UnitName("raid"..i));
-				if (name) then
-					DisplayInfomation(name.." in raid leaves combat");
-					SendChatMessage(UnBotExecuteCommand[index]..name, "PARTY");
-				end
-			end
-		end
-	else
-		SendChatMessage(UnBotExecuteCommand[index]..UnitName("player"), "PARTY");
-		if (GetNumPartyMembers()>0) then
-			for i=1, GetNumPartyMembers(), 1 do
-				local name = (UnitName("party"..i));
-				if (name) then
-					DisplayInfomation(name.." in party leaves combat");
-					SendChatMessage(UnBotExecuteCommand[index]..name, "PARTY");
-				end
-			end
-		end
-	end
-end
-
 function CommandUninvite(index)
 	-- if (not UnitIsPartyLeader("player")) then
 	-- 	DisplayInfomation("You are not the party leader.");
@@ -346,57 +290,11 @@ function CommandUnBotSpells(index)
 	CreateIconsByUnBotBagsFrame(0, "UnBotSpells"..targetName,2,false,{},targetName,targetClass,"Cast Spells",FlushItemsToBags,UnBotExecuteCommand[index],GetItemFunc);
 end
 
-function CommandAddFriends(index)
-	if (UnitInRaid("player") ~= nil) then
-		if (GetNumRaidMembers()>0) then
-			for i=1, GetNumRaidMembers(), 1 do
-				local name = (UnitName("raid"..i));
-				if (name and name ~= UnitName("player")) then
-					AddFriend(name);
-					-- DisplayInfomation("Add friend "..name);
-				end
-			end
-		end
-	else
-		if (GetNumPartyMembers()>0) then
-			for i=1, GetNumPartyMembers(), 1 do
-				local name = (UnitName("party"..i));
-				if (name and name ~= UnitName("player")) then
-					AddFriend(name);
-					-- DisplayInfomation("Add friend "..name);
-				end
-			end
-		end
-	end
-end
+-- ---------------- Tofu Worldview windows (mod-tofubots-adjustments)
 
-
--- ---------------- Tofu Worldview commands (mod-tofubots-adjustments)
-
--- True when the target is a member of your party or raid other than you (one of your bots).
-local function TargetIsPartyBot()
-	if (not UnitExists("target") or not UnitIsPlayer("target") or UnitIsUnit("target", "player")) then
-		return false;
-	end
-	return UnitInParty("target") ~= nil or UnitInRaid("target") ~= nil;
-end
-
--- Sends the command to the targeted bot when you target one of your party's bots, else to the whole party (party chat). A creature target is left alone, so commands that use your target (ride) see it.
-function CommandTofuBotOrParty(index)
-	local command = UnBotExecuteCommand[index];
-	if (TargetIsPartyBot()) then
-		SendChatMessage(command, "WHISPER", nil, UnitName("target"));
-		DisplayInfomation("Sent '"..command.."' to "..UnitName("target")..".");
-	elseif (GetNumPartyMembers() > 0 or GetNumRaidMembers() > 0) then
-		SendChatMessage(command, "PARTY");
-	else
-		DisplayInfomation("You are not in a group with any bots.");
-	end
-end
-
-local function NeedPartyBotTarget()
-	if (not TargetIsPartyBot()) then
-		DisplayInfomation("Target one of your party's bots first.");
+local function NeedGroupBotTarget()
+	if (not UnBotTargetIsGroupBot()) then
+		DisplayInfomation("Target one of your group's bots first.");
 		return nil;
 	end
 	return UnitName("target");
@@ -404,7 +302,7 @@ end
 
 -- Window of the targeted bot's vehicle spells (from "vcast ?"); a click sends "vcast <spell ID>", cast on your target at that moment.
 function CommandTofuVehicleSpells(index)
-	local targetName = NeedPartyBotTarget();
+	local targetName = NeedGroupBotTarget();
 	if (targetName == nil) then
 		return;
 	end
@@ -414,7 +312,7 @@ end
 
 -- Window of the targeted bot's usable quest items (from "qitem ?"); a click sends "qitem <link>", used on your target at that moment.
 function CommandTofuQuestItems(index)
-	local targetName = NeedPartyBotTarget();
+	local targetName = NeedGroupBotTarget();
 	if (targetName == nil) then
 		return;
 	end
