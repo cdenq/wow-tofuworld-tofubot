@@ -32,11 +32,11 @@ end
 
 -- ---------------- The bar (Tofu Worldview layout: slots from UnBotSlots in Commands.lua)
 
-local SLOT_PITCH = 54;      -- distance between slot buttons, room for the slot name under each icon
+local SLOT_PITCH = 36;      -- distance between slot buttons (the slot name is in each slot's tooltip and above its flyout)
 local BUTTON_SIZE = 32;
 local FLYOUT_STEP = 34;     -- distance between buttons in a flyout
 local FLYOUT_ROWS = 10;     -- a flyout starts a new column after this many buttons
-local BAR_PAD = 8;
+local BAR_PAD = 6;
 
 local TYPE_TEXT = {
 	[1] = "Said in /say, no target needed",
@@ -143,9 +143,6 @@ local function BuildSlot(slot)
 	slotButton.Label = slotButton:CreateFontString("UnBotCommandButton"..tostring(slot.index).."Label", "OVERLAY", "NumberFontNormalSmallGray");
 	slotButton.Label:SetPoint("TOPLEFT", slotButton, "TOPLEFT", 1, -2);
 	slotButton.Label:SetJustifyH("LEFT");
-	slotButton.Name = slotButton:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall");
-	slotButton.Name:SetPoint("TOP", slotButton, "BOTTOM", 0, -2);
-	slotButton.Name:SetText(slot.name);
 	if (#slot.commands > 1) then
 		slotButton.flyout = BuildFlyout(slotButton, slot);
 	end
@@ -167,9 +164,6 @@ local function BuildCloseButton(x)
 	button:SetPoint("TOPLEFT", UnBotFrame, "TOPLEFT", x, -6);
 	button.Label = button:CreateFontString("UnBotCommandButtonFuncLabel", "OVERLAY", "NumberFontNormalSmallGray");
 	button.Label:SetPoint("TOPLEFT", button, "TOPLEFT", 1, -2);
-	button.Name = button:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall");
-	button.Name:SetPoint("TOP", button, "BOTTOM", 0, -2);
-	button.Name:SetText("Close");
 	DecorateButton(button, UnBotCloseCommand);
 	button:Show();
 end
@@ -196,7 +190,7 @@ function InitializeUnBotFrame()
 	local closeX = BAR_PAD + #UnBotSlots * SLOT_PITCH + (SLOT_PITCH - BUTTON_SIZE) / 2;
 	BuildCloseButton(closeX);
 	UnBotFrame:SetWidth(closeX + BUTTON_SIZE + BAR_PAD + (SLOT_PITCH - BUTTON_SIZE) / 2);
-	UnBotFrame:SetHeight(6 + BUTTON_SIZE + 16 + 6);
+	UnBotFrame:SetHeight(6 + BUTTON_SIZE + 6);
 	UnBotUpdateHotkeys();
 
 	InitializeStrategy();
