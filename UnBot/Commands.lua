@@ -135,13 +135,13 @@ UnBotCommands = {
 
 	-- S9 Professions
 	{id = 106, slot = "professions", icon = 5993, type = 5, title = "Fish",
-		help = "The bot fishes where it stands: it saves its weapons and equips a fishing pole from its bags (it says so when it has none), switches to Stay and Passive, faces the nearest water, and starts Auto-Fishing. Clicking again changes nothing. Click Follow or Defensive to end it: the bot puts its weapons back by itself. Needs the server's fishing feature.",
+		help = "The bot fishes where it stands: it saves its weapons and equips a fishing pole from its bags (it says so when it has none), switches to Stay and Passive, faces the nearest water 10 to 20 yards away, and starts Auto-Fishing. Clicking again changes nothing. Click Stop Fishing to end it in place, or Follow: the bot walks to you, which ends the fishing, and puts its weapons back by itself (it also does in combat). Class bots never learn Auto-Fishing, so they only equip the pole. Needs the server's fishing feature.",
 		send = "fish"},
 	{id = 107, slot = "professions", icon = 1890, type = 5, title = "Stop Fishing",
-		help = "The bot stops fishing and puts its saved weapons back on. It keeps its stance and stays where it is until you click Follow or Defensive. Needs the server's fishing feature.",
+		help = "The bot stops fishing and puts its saved weapons back on. It stays on Stay and Passive: click Follow to bring it back and Defensive or Aggressive to let it fight again. Needs the server's fishing feature.",
 		send = "stop fishing"},
 	{id = 108, slot = "professions", icon = 2051, type = 5, title = "Purchase Tools",
-		help = "The bot buys the tools its professions need and it does not carry (Blacksmith Hammer, Mining Pick, Skinning Knife, Arclight Spanner, Jeweler's Kit, Virtuoso Inking Set, Fishing Pole) at the nearest vendor that sells them, walking there and back. Short of gold, it says how much more it needs; any other failure it reports and stops. Needs the server's tools feature.",
+		help = "The bot buys the tools its professions need and it does not carry (Blacksmith Hammer, Mining Pick, Skinning Knife, Jeweler's Kit, Simple Grinder, Virtuoso Inking Set, Fishing Pole; never the Arclight Spanner, which no vendor sells) at the nearest vendor on its map that sells them, walking there. Short of gold, it says how much more it needs; any other failure it reports and stops. Needs the server's tools feature.",
 		send = "buy tools"},
 	Train(130, "Alchemy", 5988),
 	Train(131, "Blacksmithing", 5989),
