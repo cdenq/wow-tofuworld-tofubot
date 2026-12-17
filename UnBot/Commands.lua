@@ -24,13 +24,13 @@ UnBotSlots = {
 };
 
 local STANCE_NOTE = "Stance and movement are separate: Follow and Stay never change the stance, and a stance button never changes Follow or Stay.";
-local PASSIVE_NOTE = "While Passive, a bot ignores most other commands (attack, summon, quests, items, Fish and Stop Fishing, vehicles): only Follow, Stay, the stance buttons, and the strategy editor still reach it. Set Defensive or Aggressive first.";
+local PASSIVE_NOTE = "Like a pet on passive: it still answers every command (Attack included, and it fights that target), heals and buffs, and fights back when a mob attacks it. Needs the server's passive feature; without it, a passive bot ignores most commands (only Follow, Stay, the stance buttons, and the strategy editor reach it).";
 local FORMATION_NOTE = "Out of combat only: once a fight starts, each bot positions by its class. The shape forms when you stop moving; while you run, bots trail behind you. Spacing is the server's formation spacing, wider while mounted.";
 
 local function Passive(id, role, who, noun, badge)
 	return {id = id, slot = "passive", icon = 380, badge = badge, type = 4,
 		title = "Set "..who.." Passive",
-		help = "The "..noun.." in your group go passive: they stop attacking, healing, buffing, eating, and looting, and keep following or staying as they were. Your other bots keep their stance. "..PASSIVE_NOTE.." "..STANCE_NOTE,
+		help = "The "..noun.." in your group go passive: they never start a fight (no assisting, pulling, or attacking on their own) and keep following or staying as they were. Your other bots keep their stance. "..PASSIVE_NOTE.." "..STANCE_NOTE,
 		send = {"@"..role.." co +passive", "@"..role.." nc +passive,-grind"}};
 end
 
@@ -54,10 +54,10 @@ local function VehicleSpell(id, n)
 		title = "Vehicle Spell "..n, help = help, send = "vcast "..n};
 end
 
-local function Train(id, profession, icon)
+local function Train(id, profession, icon, target, why)
 	return {id = id, slot = "professions", icon = icon, type = 5,
 		title = "Train "..profession,
-		help = "Planned, not built on the server yet, so bots do not answer it: the bot takes the gold it needs from the guild bank, goes to the nearest "..profession.." trainer, and trains "..profession.." to the next rank.",
+		help = "The bot levels "..profession.." to "..target.." ("..why..") at the GM Island guild hub. It plans the cheapest way from what is in its bags and guild bank tabs 1 and 2, takes only the items and the gold that plan needs, trains only the ranks and recipes it uses, buys the rest from the hub vendors, crafts at the hub stations, and puts what it made, what it did not use, and the unused gold back into tabs 1 and 2. It says how far it got and why it stopped (level, recipes, gold, guild rank rights). The bot must be at the hub and in your guild. Whisper it 'train stop' to stop. Needs the server's profession training feature.",
 		send = "train "..string.lower(profession)};
 end
 
@@ -76,7 +76,7 @@ UnBotCommands = {
 
 	-- S3 Passive
 	{id = 122, slot = "passive", icon = 380, type = 5, title = "Set Group Passive",
-		help = "Bots go passive: they stop attacking, healing, buffing, eating, and looting, and keep following or staying as they were (they still mount with you). "..PASSIVE_NOTE.." "..STANCE_NOTE,
+		help = "Bots go passive: they never start a fight (no assisting, pulling, or attacking on their own) and keep following or staying as they were (they still mount with you). "..PASSIVE_NOTE.." "..STANCE_NOTE,
 		send = {"co +passive", "nc +passive,-grind"}},
 	Passive(123, "tank", "Tanks", "tanks", "Tank"),
 	Passive(124, "dps", "DPS", "damage dealers (not tanks or healers)", "DPS"),
@@ -143,20 +143,19 @@ UnBotCommands = {
 	{id = 108, slot = "professions", icon = 2051, type = 5, title = "Purchase Tools",
 		help = "The bot buys the tools its professions need and it does not carry (Blacksmith Hammer, Mining Pick, Skinning Knife, Jeweler's Kit, Simple Grinder, Virtuoso Inking Set, Fishing Pole; never the Arclight Spanner, which no vendor sells) at the nearest vendor on its map that sells them, walking there. Short of gold, it says how much more it needs; any other failure it reports and stops. Needs the server's tools feature.",
 		send = "buy tools"},
-	Train(130, "Alchemy", 5988),
-	Train(131, "Blacksmithing", 5989),
-	Train(132, "Enchanting", 5992),
-	Train(133, "Engineering", 5991),
-	Train(134, "Herbalism", 5994),
-	Train(135, "Inscription", 2374),
-	Train(136, "Jewelcrafting", 3430),
-	Train(137, "Leatherworking", 5995),
-	Train(138, "Mining", 5996),
-	Train(139, "Skinning", 3783),
-	Train(140, "Tailoring", 5997),
-	Train(141, "Cooking", 3325),
-	Train(142, "First Aid", 5662),
-	Train(143, "Fishing", 1889),
+	{id = 150, slot = "professions", icon = 5994, type = 5, title = "Harvest",
+		help = "The bot gathers every herb, ore node, and skinnable corpse within 40 yards of it that it has the skill and the tool for (a Mining Pick or a Skinning Knife), nearest first, loots them, then goes back to following or staying. It says when there is nothing it can harvest. It trains nothing. Needs the server's harvest feature.",
+		send = "harvest"},
+	Train(130, "Alchemy", 5988, 435, "the Northrend flasks, which Mixology boosts"),
+	Train(131, "Blacksmithing", 5989, 400, "Socket Bracer and Socket Gloves, then trained"),
+	Train(132, "Enchanting", 5992, 400, "the ring enchants, then trained; it enchants its own gear while it levels, overwriting enchants"),
+	Train(133, "Engineering", 5991, 410, "every tinker up to Mind Amplification Dish, then trained"),
+	Train(135, "Inscription", 2374, 400, "the Master's Inscription shoulder enchants, then trained"),
+	Train(136, "Jewelcrafting", 3430, 375, "the Dalaran jewelcrafting dailies"),
+	Train(137, "Leatherworking", 5995, 400, "the fur linings, then trained"),
+	Train(140, "Tailoring", 5997, 420, "the embroideries, then trained"),
+	Train(141, "Cooking", 3325, 350, "the Dalaran cooking dailies"),
+	Train(142, "First Aid", 5662, 400, "Heavy Frostweave Bandage; past 350 it needs Manual: Heavy Frostweave Bandage in its bags or the bank tabs"),
 
 	-- S10 Inventory
 	{id = 64, slot = "inventory", icon = 2888, type = 2, realize = "CommandUnBotItemList", title = "View Bot Inventory", help = "Opens a window with every item in the targeted bot's bags. Click Refresh to update it.", send = "c"},
