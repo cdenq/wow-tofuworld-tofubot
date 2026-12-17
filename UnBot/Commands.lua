@@ -24,7 +24,7 @@ UnBotSlots = {
 };
 
 local STANCE_NOTE = "Stance and movement are separate: Follow and Stay never change the stance, and a stance button never changes Follow or Stay.";
-local PASSIVE_NOTE = "While Passive, a bot ignores most other commands (attack, summon, quests, items, fishing, vehicles): only Follow, Stay, the stance buttons, and the strategy editor still reach it. Set Defensive or Aggressive first.";
+local PASSIVE_NOTE = "While Passive, a bot ignores most other commands (attack, summon, quests, items, Fish and Stop Fishing, vehicles): only Follow, Stay, the stance buttons, and the strategy editor still reach it. Set Defensive or Aggressive first.";
 local FORMATION_NOTE = "Out of combat only: once a fight starts, each bot positions by its class. The shape forms when you stop moving; while you run, bots trail behind you. Spacing is the server's formation spacing, wider while mounted.";
 
 local function Passive(id, role, who, noun, badge)
@@ -135,10 +135,10 @@ UnBotCommands = {
 
 	-- S9 Professions
 	{id = 106, slot = "professions", icon = 5993, type = 5, title = "Fish",
-		help = "The bot fishes where it stands: it saves its weapons and equips a fishing pole from its bags (it says so when it has none), switches to Stay and Passive, faces the nearest water 10 to 20 yards away, and starts Auto-Fishing. Clicking again changes nothing. Click Stop Fishing to end it in place, or Follow: the bot walks to you, which ends the fishing, and puts its weapons back by itself (it also does in combat). Class bots never learn Auto-Fishing, so they only equip the pole. Needs the server's fishing feature.",
+		help = "The bot fishes where it stands: it saves its weapons and equips a fishing pole from its bags (it says so when it has none), switches to Stay, faces the nearest water 10 to 20 yards away, and starts Auto-Fishing. Clicking again changes nothing. While it fishes it stays out of fights: it does not attack, assist, heal, or buff when you or the group fight, and does not wander off to loot or eat, but it still answers every command. If a mob attacks the bot itself, it puts its weapons back on and fights. Click Stop Fishing to end it in place, or Follow: the bot walks to you, which ends the fishing, and puts its weapons back by itself (it also does in combat). Class bots never learn Auto-Fishing, so they only equip the pole. Needs the server's fishing feature.",
 		send = "fish"},
 	{id = 107, slot = "professions", icon = 1890, type = 5, title = "Stop Fishing",
-		help = "The bot stops fishing and puts its saved weapons back on. It stays on Stay and Passive: click Follow to bring it back and Defensive or Aggressive to let it fight again. Needs the server's fishing feature.",
+		help = "The bot stops fishing and puts its saved weapons back on. It stays on Stay where it is: click Follow to bring it back. Needs the server's fishing feature.",
 		send = "stop fishing"},
 	{id = 108, slot = "professions", icon = 2051, type = 5, title = "Purchase Tools",
 		help = "The bot buys the tools its professions need and it does not carry (Blacksmith Hammer, Mining Pick, Skinning Knife, Jeweler's Kit, Simple Grinder, Virtuoso Inking Set, Fishing Pole; never the Arclight Spanner, which no vendor sells) at the nearest vendor on its map that sells them, walking there. Short of gold, it says how much more it needs; any other failure it reports and stops. Needs the server's tools feature.",
