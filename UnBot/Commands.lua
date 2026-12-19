@@ -18,7 +18,7 @@ UnBotSlots = {
 	{key = "professions", name = "Professions"},
 	{key = "inventory", name = "Inventory"},
 	{key = "behavior", name = "Behavior"},
-	{key = "formation", name = "Formation", default = 42},
+	{key = "formation", name = "Formation", default = 155},
 	{key = "grouping", name = "Grouping"},
 	{key = "admin", name = "Admin"},
 };
@@ -191,7 +191,8 @@ UnBotCommands = {
 	{id = 84, slot = "behavior", icon = 615, type = 4, title = "Naxxramas Tactics", help = "Every bot in your group turns on the Naxxramas boss tactics.", send = "naxx"},
 
 	-- S12 Formation
-	{id = 42, slot = "formation", icon = 4659, type = 4, title = "Formation: Phalanx (default)", help = "The default formation: bots stand in a row through you, you in the middle, one spacing apart, two on each side; more rows of five form behind you; the rows turn as you turn (sends 'formation line'). "..FORMATION_NOTE, send = "formation line"},
+	{id = 155, slot = "formation", icon = 163, type = 4, title = "Formation: Single Follow (default)", help = "The default formation: every bot follows you like a pet and stands on the same spot straight behind you, overlapping, just as one bot alone would; while you or the bots ride, the spot is a little farther back so the mounts do not overlap you. The bots keep up while you move and turn (sends 'formation single'). Out of combat only: once a fight starts, each bot positions by its class.", send = "formation single"},
+	{id = 42, slot = "formation", icon = 4659, type = 4, title = "Formation: Phalanx", help = "Bots stand in a row through you, you in the middle, one spacing apart, two on each side; more rows of five form behind you; the rows turn as you turn (sends 'formation line'). "..FORMATION_NOTE, send = "formation line"},
 	{id = 152, slot = "formation", icon = 445, type = 4, title = "Formation: Horizontal Line", help = "Every bot stands in one row through you, you in the middle, alternating left and right; unlike Phalanx it never starts a second row: as more bots join they stand closer together, so the row stays about as wide as Phalanx's front row until the bots are shoulder to shoulder; the row turns as you turn (sends 'formation row'). "..FORMATION_NOTE, send = "formation row"},
 	{id = 40, slot = "formation", icon = 399, type = 4, title = "Formation: Half Circle", help = "Bots stand in a half circle behind you, one spacing from you and from each other, tanks on the ends; while mounted the spot straight behind you stays free for your camera (sends 'formation near'). "..FORMATION_NOTE, send = "formation near"},
 	{id = 104, slot = "formation", icon = 134, type = 4, title = "Formation: Wide Half Circle", help = "The same half circle behind you, four times as far out (sends 'formation far'). "..FORMATION_NOTE, send = "formation far"},
