@@ -9,7 +9,7 @@
 UnBotSlots = {
 	{key = "travel", name = "Travel"},
 	{key = "stance", name = "Stance"},
-	{key = "passive", name = "Passive"},
+	{key = "passive", name = "Pacifist and Passive"},
 	{key = "follow", name = "Follow"},
 	{key = "stay", name = "Stay"},
 	{key = "attack", name = "Attack"},
@@ -23,16 +23,10 @@ UnBotSlots = {
 	{key = "admin", name = "Admin"},
 };
 
-local STANCE_NOTE = "Stance and movement are separate: Follow and Stay never change the stance, and a stance button never changes Follow or Stay.";
-local PASSIVE_NOTE = "Like a pet on passive: it still answers every command (Attack included, and it fights that target), heals and buffs, and fights back when a mob attacks it. Needs the server's passive feature; without it, a passive bot ignores most commands (only Follow, Stay, the stance buttons, and the strategy editor reach it).";
+local STANCE_NOTE = "Stance and movement are separate: Follow, Full Stay, and Hold Ground never change the stance (Defensive, Aggressive, Pacifist, or Passive), and a stance button never changes the movement. Each stance button turns the other three off.";
+local QUIET_NOTE = "Attack still works on it as a one-off: it fights that target with its normal class rotation until the target dies, then goes back to this stance. Summon to Me, Mark, and Non-damaging Tag always work. Needs the server's stance feature; without it, a passive bot ignores most commands and Pacifist does nothing.";
+local MOVE_NOTE = "Needs the server's movement feature; without it, Full Stay is the stock stay (no walking to targets, but it still dodges and backs off) and Hold Ground does nothing.";
 local FORMATION_NOTE = "Out of combat only: once a fight starts, each bot positions by its class. The shape forms when you stop moving; while you run, bots trail behind you. Spacing is the server's formation spacing, wider while mounted.";
-
-local function Passive(id, role, who, noun, badge)
-	return {id = id, slot = "passive", icon = 380, badge = badge, type = 4,
-		title = "Set "..who.." Passive",
-		help = "The "..noun.." in your group go passive: they never start a fight (no assisting, pulling, or attacking on their own) and keep following or staying as they were. Your other bots keep their stance. "..PASSIVE_NOTE.." "..STANCE_NOTE,
-		send = {"@"..role.." co +passive", "@"..role.." nc +passive,-grind"}};
-end
 
 local function Attack(id, role, who, badge)
 	local send = "attack";
@@ -41,7 +35,7 @@ local function Attack(id, role, who, badge)
 	end
 	return {id = id, slot = "attack", icon = 86, badge = badge, type = 3,
 		title = who.." Attack Target",
-		help = who.." in your group attack your current target. Target the enemy first. Bots that are Passive ignore this.",
+		help = who.." in your group attack your current target. Target the enemy first. Bots on Pacifist or Passive attack it too, once: they fight it until it dies, then go back to their stance.",
 		send = send};
 end
 
@@ -63,34 +57,35 @@ end
 
 UnBotCommands = {
 	-- S1 Travel
-	{id = 13, slot = "travel", icon = 5945, type = 5, title = "Summon to Me", help = "Bots teleport to you. Bots that are Passive ignore this.", send = "summon"},
+	{id = 13, slot = "travel", icon = 5945, type = 5, title = "Summon to Me", help = "Bots teleport to you, whatever their stance and movement (Pacifist, Passive, Full Stay, and Hold Ground included).", send = "summon"},
 	{id = 18, slot = "travel", icon = 5650, type = 5, title = "Release Spirit", help = "A dead bot releases its spirit. Use Summon to Me afterwards.", send = "release"},
 
 	-- S2 Stance
-	{id = 120, slot = "stance", icon = 22, type = 5, title = "Set Group Defensive",
-		help = "Bots go defensive, the normal bot behavior: they fight what you and your group fight, defend themselves when attacked, heal, buff, eat, and loot, and never start a fight on their own. Undoes Passive and Aggressive. "..STANCE_NOTE,
-		send = {"co -passive", "nc -passive,-grind"}},
+	{id = 120, slot = "stance", icon = 22, type = 5, title = "Set Group Defensive (default)",
+		help = "Bots go defensive, the normal bot behavior: they fight back when they, you, or anyone else in your group (party or raid, bots and players) is attacked, and otherwise leave mobs alone. Healers heal, and every bot that can cures curses, poisons, diseases, and magic, in and out of combat. Undoes Aggressive, Pacifist, and Passive. "..STANCE_NOTE,
+		send = {"co -passive,-pacifist", "nc -passive,-pacifist,-grind"}},
 	{id = 121, slot = "stance", icon = 326, type = 5, title = "Set Group Aggressive",
-		help = "Bots go aggressive: everything Defensive does, and when they have no target out of combat they attack the nearest enemy in sight (the playerbots grind strategy). Undoes Passive. "..STANCE_NOTE,
-		send = {"co -passive", "nc -passive,+grind"}},
+		help = "Bots go aggressive: everything Defensive does, and when they have no target out of combat they go after the nearest enemy (the playerbots grind strategy). Bots on Dailies go only after mobs your quests need. Undoes Pacifist and Passive. "..STANCE_NOTE,
+		send = {"co -passive,-pacifist", "nc -passive,-pacifist,+grind"}},
 
-	-- S3 Passive
+	-- S3 Pacifist and Passive
+	{id = 156, slot = "passive", icon = 5648, type = 5, title = "Set Group Pacifist (default)",
+		help = "Bots go pacifist: they never fight, not even when a mob hits them or you, but they still heal, cure, buff, eat, drink, loot, mount, and answer every command. "..QUIET_NOTE.." "..STANCE_NOTE,
+		send = {"co +pacifist,-passive", "nc +pacifist,-passive,-grind"}},
 	{id = 122, slot = "passive", icon = 380, type = 5, title = "Set Group Passive",
-		help = "Bots go passive: they never start a fight (no assisting, pulling, or attacking on their own) and keep following or staying as they were (they still mount with you). "..PASSIVE_NOTE.." "..STANCE_NOTE,
-		send = {"co +passive", "nc +passive,-grind"}},
-	Passive(123, "tank", "Tanks", "tanks", "Tank"),
-	Passive(124, "dps", "DPS", "damage dealers (not tanks or healers)", "DPS"),
-	Passive(125, "heal", "Healers", "healers", "Heal"),
-	Passive(126, "melee", "Melee", "melee bots", "Mel"),
-	Passive(127, "ranged", "Ranged", "ranged bots", "Rng"),
+		help = "Bots go fully passive: they do nothing on their own. No fighting, no heals, no cures, no buffs, no eating or drinking; they only follow or stay, mount with you, and answer commands. "..QUIET_NOTE.." "..STANCE_NOTE,
+		send = {"co +passive,-pacifist", "nc +passive,-pacifist,-grind"}},
 
 	-- S4 Follow, S5 Stay
 	{id = 15, slot = "follow", icon = 399, type = 5, title = "Follow",
-		help = "Bots follow you in their formation. Their stance (Passive, Defensive, or Aggressive) stays as it is. "..STANCE_NOTE,
-		send = {"nc +follow,-stay", "co -stay"}},
-	{id = 47, slot = "stay", icon = 5812, type = 5, title = "Stay",
-		help = "Bots stop where they are and stay there, in and out of combat; casters and healers still act from where they stand. After chasing something they do not walk back to the spot. Their stance stays as it is. Click Follow to bring them back. "..STANCE_NOTE,
-		send = {"nc +stay,-follow", "co +stay,-follow"}},
+		help = "Bots follow you in their formation. A bot that cannot walk to you (you are on another map, or there is no path) stops and whispers once that it can't reach you, and follows again by itself once it can; use Summon to Me to bring it. Their stance stays as it is. "..STANCE_NOTE,
+		send = {"nc +follow,-stay,-hold ground", "co -stay,-hold ground"}},
+	{id = 47, slot = "stay", icon = 5812, type = 5, title = "Full Stay (default)",
+		help = "Bots are locked to the spot where they stand: they turn to face their target but never take a step, not to dodge fire, back off, reach a target, or charge. They fight only what is in reach or range (melee bots only what stands next to them). Knocked off the spot, they walk back to it. Summon to Me and the fishing and training trips still move them. Their stance stays as it is. Click Follow to bring them back. "..MOVE_NOTE.." "..STANCE_NOTE,
+		send = {"nc +stay,-follow,-hold ground", "co +stay,-follow,-hold ground"}},
+	{id = 157, slot = "stay", icon = 448, type = 5, title = "Hold Ground",
+		help = "Bots hold the area around the spot where they stand: within 10 yards of it they move as usual (step up to melee, back off to cast or shoot, dodge fire, walk over to heal), never flee, never chase anything farther out, and walk back to the spot after the fight (and during it, when they end up more than 13 yards off). Their stance stays as it is. Click Follow to bring them back. "..MOVE_NOTE.." "..STANCE_NOTE,
+		send = {"nc +hold ground,-follow,-stay", "co +hold ground,-stay,-follow"}},
 
 	-- S6 Attack
 	Attack(32, nil, "Group", nil),
@@ -99,6 +94,12 @@ UnBotCommands = {
 	Attack(35, "heal", "Healers", "Heal"),
 	Attack(36, "melee", "Melee", "Mel"),
 	Attack(37, "ranged", "Ranged", "Rng"),
+	{id = 158, slot = "attack", icon = 178, type = 3, title = "Mark Target",
+		help = "One hunter bot in your group puts Hunter's Mark on your current target, the only mark that does not pull the mob. Target the enemy first. The hunter with the best mark does it (highest rank, then Improved Hunter's Mark, then the glyph); it walks into range unless it is on Full Stay, and casts even when the mob is already marked, so a better mark replaces a weaker one. When no hunter can, one line says why. Works in every stance. Needs the server's mark command.",
+		send = "mark"},
+	{id = 159, slot = "attack", icon = 5737, type = 3, title = "Non-damaging Tag",
+		help = "One bot in your group pulls your current target with a spell that does no damage, then stops attacking; after that its stance decides (Aggressive attacks, Defensive fights once the mob hits someone in the group, Pacifist and Passive stay out). Target the enemy first. Nothing happens when your group is already fighting it. A tank's own taunt goes first (Taunt, Growl, Dark Command), then Faerie Fire, the warlock curses, Concussive Shot, Scorpid Sting, or Slow, then other taunts (Distracting Shot), and Death Grip last. When no one can, one line says why. Works in every stance. Needs the server's tag command.",
+		send = "tag"},
 
 	-- S7 Quests
 	{id = 20, slot = "quests", icon = 928, type = 5, title = "Quest Status", help = "Bots list their quests, completed and not.", send = "quests"},
