@@ -176,7 +176,7 @@ UnBotCommands = {
 	{id = 68, slot = "inventory", icon = 3966, type = 2, realize = "CommandUnBotUseItem", title = "Bot Use Items", help = "Opens the targeted bot's items: left click one to use it on your current target, right click to hide it.", send = "u "},
 	{id = 67, slot = "inventory", icon = 4445, type = 2, realize = "CommandUnBotSellItem", title = "Bot Sell Items", help = "Opens the targeted bot's items: target a merchant, then left click one to sell it, right click to hide it.", send = "s "},
 	{id = 65, slot = "inventory", icon = 5979, type = 2, realize = "CommandUnBotDestroyItem", title = "Bot Destroy Items", help = "Opens the targeted bot's items: left click one to destroy it, right click to hide it.", send = "destroy "},
-	{id = 81, slot = "inventory", icon = 1758, type = 4, title = "Drink", help = "Every bot in your group drinks to restore mana.", send = "drink"},
+	{id = 81, slot = "inventory", icon = 1758, type = 5, title = "Drink", help = "Bots drink to restore mana.", send = "drink"},
 	{id = 24, slot = "inventory", icon = 2212, type = 5, title = "Loot Nearby", help = "Bots loot the corpses near them once.", send = "add all loot"},
 	{id = 3, slot = "inventory", icon = 1178, type = 6, title = "Initialize Group", help = "Rebuilds the bots' gear and skills for their level and your item level.", send = ".playerbot bot init=auto *", sendTarget = ".playerbot bot init=auto %s"},
 
@@ -188,9 +188,9 @@ UnBotCommands = {
 	{id = 22, slot = "behavior", icon = 3057, type = 5, title = "Bot Stats", help = "Bots say their experience, free bag slots, and money.", send = "stats"},
 	{id = 17, slot = "behavior", icon = 3006, type = 4, title = "Learn from Trainer", help = "Target a trainer and click: every bot in your group learns what that trainer can teach it.", send = "trainer learn"},
 	{id = 9, slot = "behavior", icon = 548, type = 5, title = "Reset AI", help = "Bots reset their strategies to their class defaults. Use it after changing a bot's talents.", send = "reset botAI"},
-	{id = 85, slot = "behavior", icon = 2065, type = 4, title = "Reset Action", help = "Every bot in your group drops what it is doing.", send = "reset"},
+	{id = 85, slot = "behavior", icon = 2065, type = 5, title = "Reset Action", help = "Bots drop what they are doing.", send = "reset"},
 	{id = 5, slot = "behavior", icon = 1125, type = 2, title = "Reset Talents (GM)", help = "Resets the targeted bot's talents. GM accounts only.", send = ".reset talents"},
-	{id = 84, slot = "behavior", icon = 615, type = 4, title = "Naxxramas Tactics", help = "Every bot in your group turns on the Naxxramas boss tactics.", send = "naxx"},
+	{id = 84, slot = "behavior", icon = 615, type = 5, title = "Naxxramas Tactics", help = "Bots turn on the Naxxramas boss tactics.", send = "naxx"},
 
 	-- S12 Formation
 	{id = 155, slot = "formation", icon = 163, type = 4, title = "Formation: Single Follow (default)", help = "The default formation: every bot follows you like a pet and stands on the same spot straight behind you, overlapping, just as one bot alone would; while you or the bots ride, the spot is a little farther back so the mounts do not overlap you. The bots keep up while you move and turn (sends 'formation single'). Out of combat only: once a fight starts, each bot positions by its class.", send = "formation single"},
@@ -204,7 +204,7 @@ UnBotCommands = {
 	{id = 45, slot = "formation", icon = 372, type = 4, title = "Formation: Tanks Front", help = "Tanks stand in a row one spacing in front of you and every other bot in a row through you (or, when you tank, the tanks stand beside you and the rest one spacing behind); the rows turn as you turn (sends 'formation shield'). "..FORMATION_NOTE, send = "formation shield"},
 	{id = 43, slot = "formation", icon = 565, type = 4, title = "Formation: Melee Ring", help = "Bots stand in a ring around your current target, or around you with nothing targeted: melee one spacing out, casters and healers farther back (sends 'formation circle'). "..FORMATION_NOTE, send = "formation circle"},
 	{id = 44, slot = "formation", icon = 301, type = 4, title = "Formation: Scattered", help = "Bots stand loosely in a half circle behind you and shift a little every few seconds, never closer than one spacing (sends 'formation chaos'). "..FORMATION_NOTE, send = "formation chaos"},
-	{id = 46, slot = "formation", icon = 562, type = 4, title = "Show Formation", help = "Each bot in your group says which formation it is using.", send = "formation"},
+	{id = 46, slot = "formation", icon = 562, type = 5, title = "Show Formation", help = "Each bot says which formation it is using.", send = "formation"},
 
 	-- S13 Grouping
 	{id = 83, slot = "grouping", icon = 3596, type = 6, title = "Set Group Online", help = "Offline bots log in. An offline bot stays in your party or raid, so you can still target it (click its party or raid frame).", send = ".playerbot bot add *", sendTarget = ".playerbot bot add %s"},
