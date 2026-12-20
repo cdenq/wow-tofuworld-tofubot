@@ -302,10 +302,42 @@ function UnBotTargetIsGroupBot()
 	return UnitInParty("target") ~= nil or UnitInRaid("target") ~= nil;
 end
 
+-- Tofu: a command with a confirm text asks first ("%s" becomes the targeted bot or every bot in your group).
+StaticPopupDialogs["UNBOT_CONFIRM_COMMAND"] = {
+	text = "%s",
+	button1 = YES,
+	button2 = NO,
+	OnAccept = function(self, data)
+		UnBotRunCommand(data);
+	end,
+	timeout = 0,
+	whileDead = 1,
+	hideOnEscape = 1,
+};
+
 function SubCommandButton_OnLeftClick(index)
 	local command = UnBotCommandById[index];
 	if (command == nil) then
 		DisplayInfomation("Command "..tostring(index).." not found.");
+		return;
+	end
+	if (command.confirm ~= nil) then
+		local who = "every bot in your group";
+		if (UnBotTargetIsGroupBot()) then
+			who = UnitName("target");
+		end
+		local dialog = StaticPopup_Show("UNBOT_CONFIRM_COMMAND", string.format(command.confirm, who));
+		if (dialog ~= nil) then
+			dialog.data = index;
+		end
+		return;
+	end
+	UnBotRunCommand(index);
+end
+
+function UnBotRunCommand(index)
+	local command = UnBotCommandById[index];
+	if (command == nil) then
 		return;
 	end
 	if (command.realize ~= nil) then
@@ -348,7 +380,7 @@ function SubCommandButton_OnLeftClick(index)
 			UnBotSendLines(command.lines, "WHISPER", UnitName("target"));
 			DisplayInfomation("Sent '"..command.title.."' to "..UnitName("target")..".");
 		elseif (InGroup()) then
-			UnBotSendLines(command.lines, "PARTY");
+			UnBotSendLines(command.groupLines or command.lines, "PARTY");
 		else
 			DisplayInfomation("You are not in a group with any bots.");
 		end

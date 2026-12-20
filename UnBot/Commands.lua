@@ -104,19 +104,22 @@ UnBotCommands = {
 		send = "tag"},
 
 	-- S7 Quests
-	{id = 20, slot = "quests", icon = 928, type = 5, title = "Quest Status", help = "Bots list their quests, completed and not.", send = "quests"},
-	{id = 99, slot = "quests", icon = 926, type = 5, title = "Sync Quests",
-		help = "Checks your bots' quest logs against yours and changes nothing. For each of your quests a bot is missing, the Playerbots channel names the step it needs: the earlier quest of the chain to turn in or finish, where to pick it up (NPC and zone), or the level or quest log room it lacks. Then it lists quests a bot has that you do not, and how many bots match your log. Every bot of yours in your group is checked, whether or not you target one. To fix what it finds at a quest giver, use Quest Giver.",
+	{id = 99, slot = "quests", icon = 926, type = 5, title = "Check Quests",
+		help = "Checks your bots' quest logs against yours and changes nothing. For each of your quests a bot is missing, the Playerbots channel names the step it needs: the earlier quest of the chain to turn in or finish, where to pick it up (NPC and zone), or the level or quest log room it lacks. Bots with the same extra quests share one line, and a step every bot needs says all of them. Last: how many bots match your log. Every bot of yours in your group (the whole raid) is checked once, however you send it. To make bots match you instead, use Hard Sync Quests.",
 		send = "qsync"},
+	{id = 160, slot = "quests", icon = 925, type = 5, title = "Hard Sync Quests",
+		help = "Makes your bots' quests match yours, after you confirm. Each bot drops every quest in its log and on its quest shelf (and the items it collected for them), then takes each quest in your log and on your shelf that it can: it skips quests it has already turned in, quests whose earlier steps it has not done, and quests its level, class, or race cannot take (a bot of another class or faction takes its own version). It gets your kill counts and the quest items you hold for them. The Playerbots channel gets one report: quests dropped, how many of your quests each set of bots took, and for any bot that could not take some, which and why; then how many bots match. From then on your bots shelve and take back quests with you.",
+		send = "qhard", sendGroup = "qhard all",
+		confirm = "Hard sync %s?\n\nEach bot drops every quest in its log and on its quest shelf, then takes your quests (with your progress)."},
+	{id = 105, slot = "quests", icon = 3730, type = 3, title = "Quest Giver",
+		help = "Bots turn in and pick up quests at a quest giver. How to use: target the NPC and click. Every bot of yours in your group (the whole raid, not just your subgroup) walks to it, turns in the quests it has finished there, and picks up the quests there that you have or have already turned in. Each bot says what it did in the Playerbots channel, then a count of how many are done. Works on creatures only, not on wanted posters or other objects. A bot that cannot reach the NPC within 45 seconds is listed as failed, and a bot in combat waits until the fight ends.",
+		send = "qnpc"},
 	{id = 92, slot = "quests", icon = 1967, type = 4, title = "Use Quest Item on Target",
 		help = "Bots use a quest item. How to use: target the mob or NPC the quest item is for and click, or just stand next to it with no target and click: with no target the bots look within 8 yards of you for what their quest items are for and all use the same one. Each bot picks the quest item in its bags that fits, walks into range, and uses it (it says 'Using <item> on <target>.'). Items aimed at the ground land at your target; items aimed at an object use the best-fitting object near your target. To pick the item yourself, use Choose Quest Item.",
 		send = "qitem"},
 	{id = 103, slot = "quests", icon = 4437, type = 2, realize = "CommandTofuQuestItems", title = "Choose Quest Item",
 		help = "Opens a window with one bot's usable quest items. How to use: target the bot and click. Then target the mob or NPC and click an item: that bot uses it on your target. Click Refresh after the bot's bags change.",
 		send = "qitem "},
-	{id = 105, slot = "quests", icon = 3730, type = 3, title = "Quest Giver",
-		help = "Bots turn in and pick up quests at a quest giver. How to use: target the NPC and click. Every bot of yours in your group (the whole raid, not just your subgroup) walks to it, turns in the quests it has finished there, and picks up the quests there that you have or have already turned in. Each bot says what it did in the Playerbots channel, then a count of how many are done. Works on creatures only, not on wanted posters or other objects. A bot that cannot reach the NPC within 45 seconds is listed as failed, and a bot in combat waits until the fight ends.",
-		send = "qnpc"},
 
 	-- S8 Vehicle
 	{id = 90, slot = "vehicle", icon = 412, type = 5, title = "Get On Vehicle",
@@ -250,6 +253,11 @@ for _, command in ipairs(UnBotCommands) do
 		command.lines = command.send;
 	end
 	command.sendText = table.concat(command.lines, "  +  ");
+	-- Tofu: sendGroup is what a targeted-or-group command sends to the whole group when it differs from the whisper.
+	if (command.sendGroup ~= nil) then
+		command.groupLines = {command.sendGroup};
+		command.sendText = command.sendText.." (your bot)  or  "..command.sendGroup.." (your group)";
+	end
 	if (command.sendTarget ~= nil) then
 		command.sendText = string.format(command.sendTarget, "<bot>").."  or  "..command.sendText;
 	end
