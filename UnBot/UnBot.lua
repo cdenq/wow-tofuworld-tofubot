@@ -44,6 +44,7 @@ local TYPE_TEXT = {
 	[3] = "Party chat to your whole group, needs a target",
 	[4] = "Party chat to your whole group",
 	[5] = "Your targeted bot, or your whole group",
+	[6] = "Your targeted bot, or your whole group (server command in /say)",
 };
 local TARGETED_OR_GROUP = "Target one of your bots: only that bot. No target, or a target that is not one of your bots: every bot in your group (party or raid).";
 
@@ -211,7 +212,7 @@ function CommandButton_OnEnter(self, index, kind)
 	if (TYPE_TEXT[command.type] ~= nil and command.realize == nil) then
 		GameTooltip:AddDoubleLine("Goes to:", TYPE_TEXT[command.type], 0.5, 0.5, 1, 0.5, 0.5, 1);
 	end
-	if (command.type == 5 and command.realize == nil) then
+	if ((command.type == 5 or command.type == 6) and command.realize == nil) then
 		GameTooltip:AddLine(TARGETED_OR_GROUP, 0.5, 0.8, 1, 1);
 	end
 	GameTooltip:AddLine(command.help, 1, 1, 1, 1);
@@ -348,6 +349,15 @@ function SubCommandButton_OnLeftClick(index)
 			DisplayInfomation("Sent '"..command.title.."' to "..UnitName("target")..".");
 		elseif (InGroup()) then
 			UnBotSendLines(command.lines, "PARTY");
+		else
+			DisplayInfomation("You are not in a group with any bots.");
+		end
+	elseif (command.type == 6) then
+		if (UnBotTargetIsGroupBot()) then
+			SendChatMessage(string.format(command.sendTarget, UnitName("target")), "SAY");
+			DisplayInfomation("Sent '"..command.title.."' to "..UnitName("target")..".");
+		elseif (InGroup()) then
+			UnBotSendLines(command.lines, "SAY");
 		else
 			DisplayInfomation("You are not in a group with any bots.");
 		end

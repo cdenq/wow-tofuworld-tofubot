@@ -17,7 +17,7 @@ This fork (`cdenq/wow-tofuworld-unbot`, branch `tofu`) reorganizes the bar into 
 
 Every slot and button is defined once, in `UnBot/Commands.lua` (`UnBotSlots`, `UnBotCommands`); `UnBot.lua` builds the bar from it. Left click on a slot runs its quick command; right click opens its menu (flyout), where right click on a button makes it the slot's quick command (saved per account by slot name). Each slot shows its name under the icon and has a keybind (Key Bindings, UnBot Controller Bar, "Slot n: name").
 
-"Targeted bot, or group" buttons: with one of your bots targeted they whisper only that bot; with no target (or a target that is not one of your bots) they go to party chat, which reaches every bot of yours in the group, party or raid.
+"Targeted bot, or group" buttons: with one of your bots targeted they whisper only that bot; with no target (or a target that is not one of your bots) they go to party chat, which reaches every bot of yours in the group, party or raid. Set Group Online, Set Group Offline, and Initialize Group work the same way through the server's `.playerbot bot` commands said in /say: the targeted bot by name, or `*` for every member of your group. An offline bot stays in your party or raid, so you can target it from its frame.
 
 | Slot | Buttons |
 |---|---|
@@ -30,10 +30,10 @@ Every slot and button is defined once, in `UnBot/Commands.lua` (`UnBotSlots`, `U
 | 7 Quests | Quest Status, Sync Quests (`qsync`), Use Quest Item on Target (`qitem`), Choose Quest Item (window), Quest Giver (`qnpc`) |
 | 8 Vehicle | Get On Vehicle (`ride`), Leave Vehicle, Repeat Vehicle Spells (`vcast ?`), Vehicle Spells Window, Vehicle Spell 1 to 6 (`vcast 1` to `vcast 6`) |
 | 9 Professions | Fish (`fish`), Stop Fishing (`stop fishing`), Purchase Tools (`buy tools`), Harvest (`harvest`), Train Alchemy, Blacksmithing, Enchanting, Engineering, Inscription, Jewelcrafting, Leatherworking, Tailoring, Cooking, and First Aid (`train <profession>`: levels it at the guild hub from guild bank tabs 1 and 2) |
-| 10 Inventory | Inventory, Equipment, Equip, Use, Sell, Destroy windows, Drink, Loot Nearby, Initialize Bot, Initialize Group |
+| 10 Inventory | Inventory, Equipment, Equip, Use, Sell, Destroy windows, Drink, Loot Nearby, Initialize Group |
 | 11 Behavior | Strategy Editor, Cast Spells, Stats, Learn from Trainer, Reset AI, Reset Action, Reset Talents (GM), Naxxramas Tactics |
 | 12 Formation | the nine formations and Show Formation |
-| 13 Grouping | Group Online, Group Offline, Bot Online, Bot Offline, Invite All Friends, All Friends Online, Summon Class Bot, Bring Bots Online, Disband Group |
+| 13 Grouping | Set Group Online, Set Group Offline, Invite All Friends, All Friends Online, Summon Class Bot, Bring Bots Online, Disband Group |
 | 14 Admin | Teleport to Player (GM), Show All Icons |
 
 Movement (Follow, Stay) and stance (Passive, Defensive, Aggressive) are separate, like pet controls: the buttons send only the strategy changes of their own axis instead of the stock `follow`, `stay`, `flee`, and `grind` shortcuts, which change both. A Passive bot ignores most other commands (the playerbots passive strategy blocks every action except movement, mounting, chat shortcuts, `co`, and `nc`).

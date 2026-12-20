@@ -1,7 +1,9 @@
 -- Tofu Worldview: the bar's slots and every command button, in one place.
 -- UnBotSlots is the bar from left to right. UnBotCommands lists each button once: its row id (kept stable for /ubc <id> and the bag windows), its slot, its icon (index into UnBotCommandIconsPath in IconsFilename.lua), title, help text, what it sends, and how it sends it. A slot's flyout lists its buttons in the order they appear here.
 -- send: one chat line, or a list of lines sent one after the other.
--- type: 1 say; 2 whisper the targeted bot (it must be in your group); 3 party chat, needs a target; 4 party chat to the whole group; 5 targeted bot, or Group (whisper the target when it is one of your bots, else party chat).
+-- type: 1 say; 2 whisper the targeted bot (it must be in your group); 3 party chat, needs a target; 4 party chat to the whole group; 5 targeted bot, or Group (whisper the target when it is one of your bots, else party chat); 6 targeted bot, or group, as a server command said in /say (sendTarget with the bot's name in place of %s when the target is one of your bots, else send).
+-- sendTarget: type 6 only, the line said for a targeted bot; %s becomes its name.
+-- Never reuse a retired id (a saved quick command would load the new button). Retired ids include 2, 86, and 87 (0.5-tofu18), 41, 123 to 127, 134, 138, 139, and 143, and the upstream rows dropped in 0.5-tofu1.
 -- realize: the name of a function in ExecuteCommand.lua that runs instead of sending.
 -- badge: short text printed on the icon's corner (vehicle slot numbers, roles).
 -- Party chat reaches every bot of the whole group, raid included: the playerbots fork's group chat hook runs the command for every bot in the group.
@@ -176,8 +178,7 @@ UnBotCommands = {
 	{id = 65, slot = "inventory", icon = 5979, type = 2, realize = "CommandUnBotDestroyItem", title = "Bot Destroy Items", help = "Opens the targeted bot's items: left click one to destroy it, right click to hide it.", send = "destroy "},
 	{id = 81, slot = "inventory", icon = 1758, type = 4, title = "Drink", help = "Every bot in your group drinks to restore mana.", send = "drink"},
 	{id = 24, slot = "inventory", icon = 2212, type = 5, title = "Loot Nearby", help = "Bots loot the corpses near them once.", send = "add all loot"},
-	{id = 2, slot = "inventory", icon = 1177, type = 2, title = "Initialize Bot", help = "Rebuilds the targeted bot's gear and skills for its level and your item level.", send = ".playerbot bot init=auto"},
-	{id = 3, slot = "inventory", icon = 1178, type = 1, title = "Initialize Group", help = "Rebuilds the gear and skills of every bot in your group (party or raid) for their level and your item level.", send = ".playerbot bot init=auto *"},
+	{id = 3, slot = "inventory", icon = 1178, type = 6, title = "Initialize Group", help = "Rebuilds the bots' gear and skills for their level and your item level.", send = ".playerbot bot init=auto *", sendTarget = ".playerbot bot init=auto %s"},
 
 	-- S11 Behavior
 	{id = 54, slot = "behavior", icon = 5678, type = 2, realize = "CommandShowStrategyFrame", title = "Bot Strategy Editor",
@@ -206,10 +207,8 @@ UnBotCommands = {
 	{id = 46, slot = "formation", icon = 562, type = 4, title = "Show Formation", help = "Each bot in your group says which formation it is using.", send = "formation"},
 
 	-- S13 Grouping
-	{id = 83, slot = "grouping", icon = 3596, type = 1, title = "Group Online", help = "Every bot in your group (party or raid) that is offline logs in.", send = ".playerbot bot add *"},
-	{id = 82, slot = "grouping", icon = 402, type = 1, title = "Group Offline", help = "Every bot in your group (party or raid) logs out. They stay in the group and come back with Group Online.", send = ".playerbot bot remove *"},
-	{id = 87, slot = "grouping", icon = 3598, type = 2, title = "Bot Online", help = "The targeted bot logs in.", send = ".playerbot bot add"},
-	{id = 86, slot = "grouping", icon = 74, type = 2, title = "Bot Offline", help = "The targeted bot logs out.", send = ".playerbot bot remove"},
+	{id = 83, slot = "grouping", icon = 3596, type = 6, title = "Set Group Online", help = "Offline bots log in. An offline bot stays in your party or raid, so you can still target it (click its party or raid frame).", send = ".playerbot bot add *", sendTarget = ".playerbot bot add %s"},
+	{id = 82, slot = "grouping", icon = 402, type = 6, title = "Set Group Offline", help = "Bots log out. They stay in your party or raid and come back with Set Group Online.", send = ".playerbot bot remove *", sendTarget = ".playerbot bot remove %s"},
 	{id = 79, slot = "grouping", icon = 5639, type = 1, realize = "CommandFriendsInvite", title = "Invite All Friends", help = "Invites everyone on your friends list who is online. The party turns into a raid when it is full.", send = "friends invite"},
 	{id = 78, slot = "grouping", icon = 5982, type = 1, realize = "CommandFriendsOnline", title = "All Friends Online", help = "Logs in every bot on your friends list.", send = "friends online"},
 	{id = 77, slot = "grouping", icon = 598, type = 1, realize = "CommandShowNPCFrame", title = "Summon Class Bot", help = "Opens a window to summon a bot of a class you pick.", send = ".playerbot bot addclass"},
@@ -251,6 +250,9 @@ for _, command in ipairs(UnBotCommands) do
 		command.lines = command.send;
 	end
 	command.sendText = table.concat(command.lines, "  +  ");
+	if (command.sendTarget ~= nil) then
+		command.sendText = string.format(command.sendTarget, "<bot>").."  or  "..command.sendText;
+	end
 	UnBotCommandById[command.id] = command;
 	UnBotExecuteCommand[command.id] = command.lines[1];
 	table.insert(slot.commands, command);
