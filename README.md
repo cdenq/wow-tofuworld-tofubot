@@ -32,7 +32,7 @@ Every slot and button is defined once, in `UnBot/Commands.lua` (`UnBotSlots`, `U
 | 9 Professions | Fish (`fish train`), Gather (`harvest`), Stop Profession (`stop profession`), Check Skills (`skills`), Purchase Gathering Tools (`buy tools`), Train Riding (`train riding`, which also buys the mounts), Train Alchemy, Blacksmithing, Enchanting, Engineering, Inscription, Jewelcrafting, Leatherworking, Tailoring, Cooking, and First Aid (`train <profession>`) |
 | 10 Inventory | Inventory, Equipment, Equip, Use, Sell, Destroy windows, Drink, Loot Nearby, Initialize Group |
 | 11 Behavior | Strategy Editor, Cast Spells, Stats, Learn from Trainer, Reset AI, Reset Action, Reset Talents (GM), Naxxramas Tactics |
-| 12 Formation | the eleven formations and Show Formation |
+| 12 Formation | the twelve formations and Show Formation |
 | 13 Grouping | Set Group Online, Set Group Offline, Invite ClassBot, Invite Altbots |
 | 14 Admin | Teleport to Player (GM), Show All Icons |
 

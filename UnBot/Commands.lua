@@ -4,7 +4,7 @@
 -- send: one chat line, or a list of lines sent one after the other.
 -- type: 1 say; 2 whisper the targeted bot (it must be in your group); 3 party chat, needs a target; 4 party chat to the whole group; 5 targeted bot, or Group (whisper the target when it is one of your bots, else party chat); 6 targeted bot, or group, as a server command said in /say (sendTarget with the bot's name in place of %s when the target is one of your bots, else send).
 -- sendTarget: type 6 only, the line said for a targeted bot; %s becomes its name.
--- Never reuse a retired id (a saved quick command would load the new button). Retired ids include 2, 11, 22, 41, 64 to 68, 71, 78, 79, 81, 84, 86, 87, 107, 123 to 127, 134, 138, 139, 143, 151, 153, and 162, and the upstream rows dropped in 0.5-tofu1.
+-- Never reuse a retired id (a saved quick command would load the new button). Retired ids include 2, 11, 22, 41, 44, 45, 64 to 68, 71, 78, 79, 81, 84, 86, 87, 107, 123 to 127, 134, 138, 139, 143, 151, 153, and 162, and the upstream rows dropped in 0.5-tofu1.
 -- realize: the name of a function in ExecuteCommand.lua that runs instead of sending.
 -- todo: true for a button whose server command does not exist yet: it is grey, and a click only says so. Remove the flag when the command is there.
 -- confirm: a Yes/No question asked before the command runs ("%s" becomes the targeted bot or every bot in your group).
@@ -296,10 +296,11 @@ UnBotCommands = {
 	{id = 104, slot = "formation", icon = 5100, type = 4, family = "Formation", title = "Wide Half Circle", help = "Your bots stand in a half circle behind you, twice as far out.", detail = SHAPE_NOTE.." Tanks stand at the ends.", send = "formation far"},
 	{id = 39, slot = "formation", icon = 5517, type = 4, family = "Formation", title = "Single File", help = "Your bots stand in one line behind you.", detail = SHAPE_NOTE, send = "formation queue"},
 	{id = 38, slot = "formation", icon = 1158, type = 4, family = "Formation", title = "Arrow", help = "Your bots form a V with you at the point.", detail = SHAPE_NOTE.." Tanks stand nearest to you, healers at the back.", send = "formation arrow"},
-	{id = 109, slot = "formation", icon = 837, type = 4, family = "Formation", title = "Ranks", help = "Your bots stand in rows by role: tanks beside you, then melee, then ranged and healers.", detail = SHAPE_NOTE, send = "formation ranks"},
-	{id = 45, slot = "formation", icon = 4497, type = 4, family = "Formation", title = "Tanks Front", help = "Tanks stand in a row in front of you, and everyone else in a row beside you.", detail = SHAPE_NOTE.." If you are a tank, the tanks stand beside you and the rest behind.", send = "formation shield"},
-	{id = 43, slot = "formation", icon = 5571, type = 4, family = "Formation", title = "Melee Ring", help = "Your bots stand in a ring around your target, or around you with no target.", detail = SHAPE_NOTE.." Melee stand close, casters and healers farther out.", send = "formation circle"},
-	{id = 44, slot = "formation", icon = 3112, type = 4, family = "Formation", title = "Scattered", help = "Your bots stand loosely behind you and shift around now and then.", detail = SHAPE_NOTE, send = "formation chaos"},
+	{id = 109, slot = "formation", icon = 837, type = 4, family = "Formation", title = "Ranks", help = "Your bots stand in rows by role: tanks in front, then melee, then ranged and healers.", detail = SHAPE_NOTE.." You stand in the row of your own role.", send = "formation ranks"},
+	{id = 43, slot = "formation", icon = 5571, type = 4, family = "Formation", title = "Circle", help = "Your bots stand in one closed circle around you.", detail = SHAPE_NOTE.." Tanks stand in front, melee at the sides, ranged and healers behind.", send = "formation circle"},
+	{id = 179, slot = "formation", icon = 3868, type = 4, family = "Formation", title = "Hang Back", help = "Your bots stand still until you are 25 yards ahead, then trail about 20 yards behind you.", detail = ONE_FORMATION.." For scouting or pulling alone: turning around or walking back does not move them. Out of combat only.", send = "formation hangback"},
+	{id = 180, slot = "formation", icon = 444, type = 4, family = "Formation", title = "Split", help = "Tanks and melee stand side by side with you, ranged and healers 20 yards behind.", detail = SHAPE_NOTE, send = "formation split"},
+	{id = 181, slot = "formation", icon = 3111, type = 4, family = "Formation", title = "Wide Grid", help = "Your bots stand in rows of five, 8 yards from each other.", detail = SHAPE_NOTE.." Like Phalanx, but spread out.", send = "formation grid"},
 	{id = 46, slot = "formation", icon = 562, type = 5, title = "Show Formation", help = "Target bot(s) say which formation they are using.", send = "formation"},
 
 	-- S15 Grouping
