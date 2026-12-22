@@ -32,21 +32,21 @@ end
 
 -- ---------------- The bar (Tofu Worldview layout: slots from UnBotSlots in Commands.lua)
 
-local SLOT_PITCH = 36;      -- distance between slot buttons (the slot name is in each slot's tooltip and above its flyout)
+local SLOT_PITCH = 36;      -- distance between slot buttons (slot names show only in the key bindings)
 local BUTTON_SIZE = 32;
 local FLYOUT_STEP = 34;     -- distance between buttons in a flyout
 local FLYOUT_ROWS = 10;     -- a flyout starts a new column after this many buttons
 local BAR_PAD = 6;
 
-local TYPE_TEXT = {
-	[1] = "Said in /say, no target needed",
-	[2] = "Whispered to your targeted bot",
-	[3] = "Party chat to your whole group, needs a target",
-	[4] = "Party chat to your whole group",
-	[5] = "Your targeted bot, or your whole group",
-	[6] = "Your targeted bot, or your whole group (server command in /say)",
+-- The targeting line of a button's tooltip, by command type; a command's own "targeting" replaces it.
+local TARGET_BOT_OR_GROUP = "Send command to target bot only, or to the whole group if no target.";
+local TARGETING = {
+	[2] = "Target one of your bots first.",
+	[3] = "Target an enemy first. Sent to the whole group.",
+	[4] = "Sent to the whole group.",
+	[5] = TARGET_BOT_OR_GROUP,
+	[6] = TARGET_BOT_OR_GROUP,
 };
-local TARGETED_OR_GROUP = "Target one of your bots: only that bot. No target, or a target that is not one of your bots: every bot in your group (party or raid).";
 
 -- Short text on the icon's corner (vehicle slot numbers, roles); digits use the large font.
 local function SetBadge(fontString, text)
@@ -128,9 +128,6 @@ local function BuildFlyout(slotButton, slot)
 		DecorateButton(button, command);
 		button:Show();
 	end
-	local title = flyout:CreateFontString(nil, "OVERLAY", "GameFontNormal");
-	title:SetPoint("BOTTOMLEFT", flyout, "TOPLEFT", 0, 3);
-	title:SetText(slot.name);
 	flyout:Hide();
 	return flyout;
 end
@@ -204,35 +201,29 @@ function CommandButton_OnEnter(self, index, kind)
 		return;
 	end
 	GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT");
+	-- The layout is described at the top of Commands.lua.
 	GameTooltip:AddLine(command.title, 1, 0.82, 0, 1);
-	local slot = UnBotSlotByKey[command.slot];
-	if (slot ~= nil) then
-		GameTooltip:AddLine("Slot "..slot.index..": "..slot.name, 0.6, 0.6, 0.6, 1);
+	if (command.family ~= nil) then
+		GameTooltip:AddLine(command.family, 0.6, 0.6, 0.6, 1);
 	end
-	if (TYPE_TEXT[command.type] ~= nil and command.realize == nil) then
-		GameTooltip:AddDoubleLine("Goes to:", TYPE_TEXT[command.type], 0.5, 0.5, 1, 0.5, 0.5, 1);
-	end
-	if ((command.type == 5 or command.type == 6) and command.realize == nil) then
-		GameTooltip:AddLine(TARGETED_OR_GROUP, 0.5, 0.8, 1, 1);
+	local targeting = command.targeting or TARGETING[command.type];
+	if (targeting ~= nil) then
+		GameTooltip:AddLine(targeting, 0, 0.85, 0.85, 1);
 	end
 	GameTooltip:AddLine(command.help, 1, 1, 1, 1);
-	GameTooltip:AddLine(" ", 1, 1, 1, 1);
-	if (command.realize == nil and command.sendText ~= nil) then
-		GameTooltip:AddDoubleLine("Sends:", command.sendText, 0, 0.85, 0.85, 0, 0.85, 0.85);
+	if (command.detail ~= nil) then
+		GameTooltip:AddLine(command.detail, 0.6, 0.6, 0.6, 1);
 	end
+	local left = command.realize ~= nil and "Left-click to open window" or "Left-click to send command";
+	local clicks = left..".";
 	if (index == 0) then
-		GameTooltip:AddLine("Left click: close every bot window and menu", 0.65, 0.55, 0, 1);
-		GameTooltip:AddLine("Right click: close the bar (/unbot shows it again)", 0.65, 0.55, 0, 1);
+		clicks = "Left-click to close windows; right-click to close the bar.";
 	elseif (kind == 1 and self.flyout ~= nil) then
-		GameTooltip:AddLine("Left click: run this slot's quick command", 0.65, 0.55, 0, 1);
-		GameTooltip:AddLine("Right click: open the "..slot.name.." menu", 0.65, 0.55, 0, 1);
+		clicks = left.."; right-click to open menu.";
 	elseif (kind == 2) then
-		GameTooltip:AddLine("Left click: run", 0.65, 0.55, 0, 1);
-		GameTooltip:AddLine("Right click: make it the "..slot.name.." slot's quick command", 0.65, 0.55, 0, 1);
-	else
-		GameTooltip:AddLine("Left click: run", 0.65, 0.55, 0, 1);
+		clicks = left.."; right-click to pin command.";
 	end
-	GameTooltip:AddDoubleLine("Command ID (/ubc):", tostring(index), 0.5, 0.5, 0.5, 0.5, 0.5, 0.5);
+	GameTooltip:AddLine(clicks, 0.65, 0.55, 0, 1);
 	GameTooltip:Show();
 end
 

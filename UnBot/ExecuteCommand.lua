@@ -51,43 +51,6 @@ function CommandShowStrategyFrame(index)
 	UnBotShowStrategyFrame(targetName, targetClass);
 end
 
-function CommandFriendsOnline(index)
-	local num= GetNumFriends();
-	if num>0 then
-		for x=1,num,1 do
-			local name,level,className,un2,online,un4 = GetFriendInfo(x);
-			if (name ~= nil) then
-				SendChatMessage(".playerbot bot add "..name, "SAY");
-			end
-		end
-	else
-		DisplayInfomation("You have no friends.");
-	end
-end
-
-function CommandFriendsInvite(index)
-	local num= GetNumFriends();
-	if num>0 then
-		local partyCount = GetNumPartyMembers();
-		local raidCount = GetNumRaidMembers();
-		for x=1,num,1 do
-			local name,level,className,un2,online,un4 = GetFriendInfo(x);
-			if (name ~= nil) then
-				local isParty = UnitInParty(name);
-				local isRaid = UnitInRaid(name);
-				if (isParty == nil and isRaid == nil) then
-					if (partyCount == 4 and raidCount == 0) then
-						ConvertToRaid();
-					end
-					InviteUnit(name);
-				end
-			end
-		end
-	else
-		DisplayInfomation("You have no friends.");
-	end
-end
-
 function CommandListIcons(index)
 	local iconsList = {};
 	for i=1, #UnBotCommandIconsPath do iconsList[i] = {[1]=i} end
@@ -116,34 +79,6 @@ function CommandInspectFrame(index)
 	-- 	return;
 	-- end
 	InspectFrame_Show("target");
-end
-
-function CommandUninvite(index)
-	-- if (not UnitIsPartyLeader("player")) then
-	-- 	DisplayInfomation("You are not the party leader.");
-	-- 	return;
-	-- end
-	SendChatMessage("nc +grind", "PARTY");
-	SendChatMessage("stay", "PARTY");
-	if (UnitInRaid("player") ~= nil) then
-		if (GetNumRaidMembers()>0) then
-			for i=1, GetNumRaidMembers(), 1 do
-				local name = (UnitName("raid"..i));
-				if (name and name ~= UnitName("player")) then
-					UninviteUnit(name);
-				end
-			end
-		end
-	else
-		if (GetNumPartyMembers()>0) then
-			for i=1, GetNumPartyMembers(), 1 do
-				local name = (UnitName("party"..i));
-				if (name and name ~= UnitName("player")) then
-					UninviteUnit(name);
-				end
-			end
-		end
-	end
 end
 
 function CommandUnBotItemList(index)

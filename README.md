@@ -13,30 +13,30 @@ This plugin has been completely localized from Chinese to English, including:
 
 ## Tofu Worldview fork
 
-This fork (`cdenq/wow-tofuworld-unbot`, branch `tofu`) reorganizes the bar into named slots, adds buttons for the bot commands of the Tofu Worldview server's `mod-tofubots-adjustments` module, and reworks the strategy editor. The Tofu commands work only on that server, and only for your own altbots, addclass bots, and grouped autonomous alts (random bots ignore them). Every button's tooltip says how to use it, where it goes, and the chat lines it sends. Shipped to Tofu Worldview players in the launcher's addon pack.
+This fork (`cdenq/wow-tofuworld-unbot`, branch `tofu`) reorganizes the bar into named slots, adds buttons for the bot commands of the Tofu Worldview server's `mod-tofubots-adjustments` module, and reworks the strategy editor. The Tofu commands work only on that server, and only for your own altbots, addclass bots, and grouped autonomous alts (random bots ignore them). Every button's tooltip has, top to bottom: its name, its family if it has one (Stance, Movement, Formation, or Overriding Command), how to target, what it does, details in grey, and the clicks. Shipped to Tofu Worldview players in the launcher's addon pack.
 
-Every slot and button is defined once, in `UnBot/Commands.lua` (`UnBotSlots`, `UnBotCommands`); `UnBot.lua` builds the bar from it. Left click on a slot runs its quick command; right click opens its menu (flyout), where right click on a button makes it the slot's quick command (saved per account by slot name). Each slot shows its name under the icon and has a keybind (Key Bindings, UnBot Controller Bar, "Slot n: name").
+Every slot and button is defined once, in `UnBot/Commands.lua` (`UnBotSlots`, `UnBotCommands`); `UnBot.lua` builds the bar from it. Left click on a slot runs its quick command; right click opens its menu (flyout), where right click on a button makes it the slot's quick command (saved per account by slot name). Each slot has a keybind (Key Bindings, UnBot Controller Bar, "Slot n: name").
 
 "Targeted bot, or group" buttons: with one of your bots targeted they whisper only that bot; with no target (or a target that is not one of your bots) they go to party chat, which reaches every bot of yours in the group, party or raid. Set Group Online, Set Group Offline, and Initialize Group work the same way through the server's `.playerbot bot` commands said in /say: the targeted bot by name, or `*` for every member of your group. An offline bot stays in your party or raid, so you can target it from its frame.
 
 | Slot | Buttons |
 |---|---|
-| 1 Travel | Summon to Me, Release Spirit |
-| 2 Stance | Set Group Defensive (`co -passive`, `nc -passive,-grind`), Set Group Aggressive (`co -passive`, `nc -passive,+grind`) |
-| 3 Passive | Set Group Passive (`co +passive`, `nc +passive,-grind`), and Set Tanks, DPS, Healers, Melee, or Ranged Passive (the same with `@tank` and so on) |
-| 4 Follow | Follow (`nc +follow,-stay`, `co -stay`) |
-| 5 Stay | Stay (`nc +stay,-follow`, `co +stay,-follow`) |
-| 6 Attack | Group, Tanks, DPS, Healers, Melee, or Ranged Attack Target |
-| 7 Quests | Check Quests (`qsync`), Hard Sync Quests (`qhard` to the targeted bot, `qhard all` to the group, after a Yes/No popup), Quest Giver (`qnpc`), Use Quest Item on Target (`qitem`), Choose Quest Item (window) |
+| 1 Travel | Summon (`summon`), Revive at Body (`reclaim`), Release Spirit (`release`) |
+| 2 Stance | Defensive (`co -passive,-pacifist`, `nc -passive,-pacifist,-grind`), Aggressive (the same with `+grind`) |
+| 3 Passive | Pacifist (`co +pacifist,-passive`, `nc +pacifist,-passive,-grind`), Passive (`co +passive,-pacifist`, `nc +passive,-pacifist,-grind`) |
+| 4 Follow | Follow (`nc +follow,-stay,-hold ground`, `co -stay,-hold ground`) |
+| 5 Stay | Full Stay (`nc +stay,-follow,-hold ground`, `co +stay,-follow,-hold ground`), Hold Ground (`nc +hold ground,-follow,-stay`, `co +hold ground,-stay,-follow`) |
+| 6 Attack | Group, Tanks, DPS, Healers, Melee, or Ranged Attack Target (`attack`, `@tank attack`, ...), Group Mark (`mark`), Group Tag (`tag`) |
+| 7 Quests | Sync Quests (`qsync`), Wipe Quests (`qhard` to the targeted bot, `qhard all` to the group, after a Yes/No popup), Talk to Quest Giver (`qnpc`), Use Quest Item on Target (`qitem`), Choose Quest Item (window) |
 | 8 Vehicle | Get On Vehicle (`ride`), Leave Vehicle, Repeat Vehicle Spells (`vcast ?`), Vehicle Spells Window, Vehicle Spell 1 to 6 (`vcast 1` to `vcast 6`) |
-| 9 Professions | Fish (`fish`), Stop Fishing (`stop fishing`), Purchase Tools (`buy tools`), Train Riding (`train riding`), Purchase Mount (`buy mount`), Harvest (`harvest`), Train Alchemy, Blacksmithing, Enchanting, Engineering, Inscription, Jewelcrafting, Leatherworking, Tailoring, Cooking, and First Aid (`train <profession>`: levels it at the guild hub from guild bank tabs 1 and 2) |
+| 9 Professions | Fish (`fish train`), Gather (`harvest`), Stop Profession (`stop profession`), Check Skills (`skills`), Purchase Gathering Tools (`buy tools`), Train Riding (`train riding`, which also buys the mounts), Train Alchemy, Blacksmithing, Enchanting, Engineering, Inscription, Jewelcrafting, Leatherworking, Tailoring, Cooking, and First Aid (`train <profession>`) |
 | 10 Inventory | Inventory, Equipment, Equip, Use, Sell, Destroy windows, Drink, Loot Nearby, Initialize Group |
 | 11 Behavior | Strategy Editor, Cast Spells, Stats, Learn from Trainer, Reset AI, Reset Action, Reset Talents (GM), Naxxramas Tactics |
-| 12 Formation | the nine formations and Show Formation |
-| 13 Grouping | Set Group Online, Set Group Offline, Invite All Friends, All Friends Online, Summon Class Bot, Bring Bots Online, Disband Group |
+| 12 Formation | the eleven formations and Show Formation |
+| 13 Grouping | Set Group Online, Set Group Offline, Summon Class Bot, Bring Bots Online |
 | 14 Admin | Teleport to Player (GM), Show All Icons |
 
-Movement (Follow, Stay) and stance (Passive, Defensive, Aggressive) are separate, like pet controls: the buttons send only the strategy changes of their own axis instead of the stock `follow`, `stay`, `flee`, and `grind` shortcuts, which change both. A Passive bot ignores most other commands (the playerbots passive strategy blocks every action except movement, mounting, chat shortcuts, `co`, and `nc`).
+Movement (Follow, Full Stay, Hold Ground) and stance (Defensive, Aggressive, Pacifist, Passive) are separate, like pet controls: the buttons send only the strategy changes of their own family instead of the stock `follow`, `stay`, `flee`, and `grind` shortcuts, which change both. An Overriding Command runs over both until it is done.
 
 Strategy editor (Bot Strategy Editor button): a larger window (600 by 480) with one-line rows (long titles end in "..."; the tooltip has the full text), only the strategies registered for the bot's class in the Tofu playerbots fork (names checked against `wow-tofuworld-playerbots`; upstream names the fork no longer has were dropped, and `conserve mana` became `save mana`), death knight rotations, a Dailies (Tofu) row for every class, and Gathering: Defensive and Gathering: Aggressive (Tofu) rows for paladins. Dailies is toggled with the `dailies` whisper, and the server picks the mode for the bot's class and spec; it reads as on when any of the bot's strategies starts with `dailies `, and while a Frost or Unholy death knight runs it, the strategies it runs itself (Blood, Frost, Frost AoE, Unholy, Unholy AoE, Tank, Tank Assist, DPS Assist) are grey and refuse clicks. A Gathering row whispers `gathering defensive` or `gathering aggressive`, or `gathering off` when that mode is on; the server keeps one mode at a time and turns Dailies off when Gathering goes on (and the reverse). While Gathering is on, the paladin aura rows (Devotion Aura, Speed, the resistance auras) and Looting are grey, because Gathering picks the aura itself and never loots.
 
