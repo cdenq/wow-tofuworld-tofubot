@@ -29,7 +29,7 @@ Every slot and button is defined once, in `UnBot/Commands.lua` (`UnBotSlots`, `U
 | 6 Attack | Group, Tanks, DPS, Healers, Melee, or Ranged Attack Target |
 | 7 Quests | Check Quests (`qsync`), Hard Sync Quests (`qhard` to the targeted bot, `qhard all` to the group, after a Yes/No popup), Quest Giver (`qnpc`), Use Quest Item on Target (`qitem`), Choose Quest Item (window) |
 | 8 Vehicle | Get On Vehicle (`ride`), Leave Vehicle, Repeat Vehicle Spells (`vcast ?`), Vehicle Spells Window, Vehicle Spell 1 to 6 (`vcast 1` to `vcast 6`) |
-| 9 Professions | Fish (`fish`), Stop Fishing (`stop fishing`), Purchase Tools (`buy tools`), Harvest (`harvest`), Train Alchemy, Blacksmithing, Enchanting, Engineering, Inscription, Jewelcrafting, Leatherworking, Tailoring, Cooking, and First Aid (`train <profession>`: levels it at the guild hub from guild bank tabs 1 and 2) |
+| 9 Professions | Fish (`fish`), Stop Fishing (`stop fishing`), Purchase Tools (`buy tools`), Train Riding (`train riding`), Purchase Mount (`buy mount`), Harvest (`harvest`), Train Alchemy, Blacksmithing, Enchanting, Engineering, Inscription, Jewelcrafting, Leatherworking, Tailoring, Cooking, and First Aid (`train <profession>`: levels it at the guild hub from guild bank tabs 1 and 2) |
 | 10 Inventory | Inventory, Equipment, Equip, Use, Sell, Destroy windows, Drink, Loot Nearby, Initialize Group |
 | 11 Behavior | Strategy Editor, Cast Spells, Stats, Learn from Trainer, Reset AI, Reset Action, Reset Talents (GM), Naxxramas Tactics |
 | 12 Formation | the nine formations and Show Formation |
