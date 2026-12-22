@@ -1,4 +1,7 @@
 ﻿-- Window types: 1 bot bags ("c"), 2 bot spells ("spells"), 3 vehicle spells ("vcast ?", Tofu), 4 quest items ("qitem ?", Tofu).
+-- What a click in the inventory window whispers, before the item link.
+local UNBOT_ITEM_EQUIP, UNBOT_ITEM_USE, UNBOT_ITEM_SELL, UNBOT_ITEM_DESTROY = "e ", "u ", "s ", "destroy ";
+
 function UnBotIsItemBags(bagsType)
 	return bagsType == 1 or bagsType == 4;
 end
@@ -205,7 +208,7 @@ local function CreateBagsTypeOptions(fromParent, checkedIndex)
 	newFrame.title:SetShadowOffset(1,-1);
 	newFrame:Show();
 	newFrame.parentFrame = fromParent;
-	newFrame.command = UnBotExecuteCommand[66];
+	newFrame.command = UNBOT_ITEM_EQUIP;
 	newFrame.afterRemove = true;
 	newFrame.parentFrameText = UnBotBagsHeadFrameSetFontText(fromParent.raceName, fromParent.target, " Equip Items");
 	newFrame:SetPoint("TOPRIGHT", fromParent, "TOPRIGHT", -50, -36 * 2);
@@ -224,7 +227,7 @@ local function CreateBagsTypeOptions(fromParent, checkedIndex)
 	newFrame.title:SetShadowOffset(1,-1);
 	newFrame:Show();
 	newFrame.parentFrame = fromParent;
-	newFrame.command = UnBotExecuteCommand[65];
+	newFrame.command = UNBOT_ITEM_DESTROY;
 	newFrame.afterRemove = true;
 	newFrame.parentFrameText = UnBotBagsHeadFrameSetFontText(fromParent.raceName, fromParent.target, " Destroy Items");
 	newFrame:SetPoint("TOPRIGHT", fromParent, "TOPRIGHT", -50, -36 * 3);
@@ -243,7 +246,7 @@ local function CreateBagsTypeOptions(fromParent, checkedIndex)
 	newFrame.title:SetShadowOffset(1,-1);
 	newFrame:Show();
 	newFrame.parentFrame = fromParent;
-	newFrame.command = UnBotExecuteCommand[67];
+	newFrame.command = UNBOT_ITEM_SELL;
 	newFrame.afterRemove = true;
 	newFrame.parentFrameText = UnBotBagsHeadFrameSetFontText(fromParent.raceName, fromParent.target, " Sell Items");
 	newFrame:SetPoint("TOPRIGHT", fromParent, "TOPRIGHT", -50, -36 * 4);
@@ -262,7 +265,7 @@ local function CreateBagsTypeOptions(fromParent, checkedIndex)
 	newFrame.title:SetShadowOffset(1,-1);
 	newFrame:Show();
 	newFrame.parentFrame = fromParent;
-	newFrame.command = UnBotExecuteCommand[68];
+	newFrame.command = UNBOT_ITEM_USE;
 	newFrame.afterRemove = true;
 	newFrame.parentFrameText = UnBotBagsHeadFrameSetFontText(fromParent.raceName, fromParent.target, " Use Items");
 	newFrame:SetPoint("TOPRIGHT", fromParent, "TOPRIGHT", -50, -36 * 5);
@@ -342,6 +345,23 @@ local function CreateOptionByParent(fromParent,flushFunc)
 			UnBotDisableAllFrameFlushButton();
 		end
 	end);
+
+	-- Tofu: the inventory window opens the bot's equipment (the client can inspect only a unit it has, so the bot must be targeted).
+	if (fromParent.bagsType == 1) then
+		local gearButton = CreateFrame("Button","BagsFrameGear"..fromParent:GetName(),fromParent,"UIPanelButtonTemplate");
+		gearButton:SetText("Equipment");
+		gearButton:SetWidth(80);
+		gearButton:SetHeight(26);
+		gearButton:SetPoint("BOTTOMLEFT", fromParent, "BOTTOMLEFT", 244, 9);
+		gearButton:SetScript("OnClick", function()
+			if (UnitName("target") ~= fromParent.target) then
+				DisplayInfomation("Target "..fromParent.target.." first.");
+				return;
+			end
+			InspectFrame_Show("target");
+		end);
+		gearButton:Show();
+	end
 
 	local closeFrame = CreateFrame("Button","BGIconsFrame",fromParent,"UIPanelCloseButton");
 	closeFrame:SetWidth(40);
@@ -469,7 +489,7 @@ function ExecuteCommandByBagsItem(bagsFrame,index)
 		return false;
 	end
 	if (bagsFrame.command ~= nil and bagsFrame.command ~= "") then
-		if (bagsFrame.command == UnBotExecuteCommand[67]) then
+		if (bagsFrame.command == UNBOT_ITEM_SELL) then
 			local targetName = UnitName("target");
 			if (targetName == nil or targetName == "") then
 				DisplayInfomation("You have no merchant NPC target selected.");

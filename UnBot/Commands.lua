@@ -4,8 +4,10 @@
 -- send: one chat line, or a list of lines sent one after the other.
 -- type: 1 say; 2 whisper the targeted bot (it must be in your group); 3 party chat, needs a target; 4 party chat to the whole group; 5 targeted bot, or Group (whisper the target when it is one of your bots, else party chat); 6 targeted bot, or group, as a server command said in /say (sendTarget with the bot's name in place of %s when the target is one of your bots, else send).
 -- sendTarget: type 6 only, the line said for a targeted bot; %s becomes its name.
--- Never reuse a retired id (a saved quick command would load the new button). Retired ids include 2, 86, and 87 (0.5-tofu18), 41, 71, 78, 79, 107, 123 to 127, 134, 138, 139, 143, 151, and 162, and the upstream rows dropped in 0.5-tofu1.
+-- Never reuse a retired id (a saved quick command would load the new button). Retired ids include 2, 11, 22, 41, 64 to 68, 71, 78, 79, 81, 84, 86, 87, 107, 123 to 127, 134, 138, 139, 143, 151, 153, and 162, and the upstream rows dropped in 0.5-tofu1.
 -- realize: the name of a function in ExecuteCommand.lua that runs instead of sending.
+-- todo: true for a button whose server command does not exist yet: it is grey, and a click only says so. Remove the flag when the command is there.
+-- confirm: a Yes/No question asked before the command runs ("%s" becomes the targeted bot or every bot in your group).
 -- badge: short text printed on the icon's corner (vehicle slot numbers, roles).
 -- Party chat reaches every bot of the whole group, raid included: the playerbots fork's group chat hook runs the command for every bot in the group.
 
@@ -16,10 +18,12 @@ UnBotSlots = {
 	{key = "follow", name = "Follow"},
 	{key = "stay", name = "Stay"},
 	{key = "attack", name = "Attack"},
+	{key = "prep", name = "Prep and Recover", default = 165},
 	{key = "quests", name = "Quests"},
 	{key = "vehicle", name = "Vehicle"},
-	{key = "professions", name = "Professions"},
-	{key = "inventory", name = "Inventory"},
+	{key = "trainprof", name = "Train Profession"},
+	{key = "useprof", name = "Use Profession"},
+	{key = "gearup", name = "Gear Up"},
 	{key = "behavior", name = "Behavior"},
 	{key = "formation", name = "Formation", default = 155},
 	{key = "grouping", name = "Grouping"},
@@ -56,10 +60,10 @@ local function VehicleSpell(id, n)
 end
 
 local function Train(id, profession, icon, target, why)
-	return {id = id, slot = "professions", icon = icon, type = 5,
+	return {id = id, slot = "trainprof", icon = icon, type = 5,
 		title = "Train "..profession,
 		help = "Target bot(s) level "..profession.." to "..target.." at the guild hub.",
-		detail = "Goal: "..why..". The bot first gets its tools, then uses materials from its bags and guild bank tabs 1 and 2, trains at the hub, and puts leftovers back. Missing gold, a recipe, or materials: it waits at the guild bank and says what it needs. Summon, any movement, or Stop Profession ends it.",
+		detail = "Goal: "..why..". The bot first gets its tools, then uses materials from its bags and guild bank tabs 1 and 2, trains at the hub, and puts leftovers back. Missing gold, a recipe, or materials: it waits at the guild bank and says what it needs. Summon, any movement, or Stop Training ends it.",
 		send = "train "..string.lower(profession)};
 end
 
@@ -69,14 +73,6 @@ UnBotCommands = {
 		help = "Target bot(s) teleport to you, even in combat. Dead party members come too, but are not revived.",
 		detail = "Works on every stance and movement. A bot in a vehicle brings it along. It only fails where the bot may not enter, and then says why.",
 		send = "summon"},
-	{id = 163, slot = "travel", icon = 5650, type = 5, family = "Overriding Command", title = "Revive at Body",
-		help = "Dead target bot(s) run back to their body and revive there.",
-		detail = "Releases the spirit first if needed. If the bot has to wait before it can revive, or cannot reach its body, the Playerbots channel says so.",
-		send = "reclaim"},
-	{id = 18, slot = "travel", icon = 569, type = 5, family = "Overriding Command", title = "Release Spirit",
-		help = "Dead target bot(s) release their spirit.",
-		detail = "Ghosts follow you like living bots when they are on Follow. They revive only when told to.",
-		send = "release"},
 
 	-- S2 Stance
 	{id = 120, slot = "stance", icon = 22, type = 5, family = "Stance", title = "Defensive",
@@ -128,7 +124,37 @@ UnBotCommands = {
 		detail = "A tank's taunt goes first, then a debuff such as Faerie Fire, then another taunt. The bot then stops attacking and its stance decides. If none can, the Playerbots channel says why.",
 		send = "tag"},
 
-	-- S7 Quests
+	-- S7 Prep and Recover (before and after fights)
+	{id = 164, slot = "prep", icon = 3796, type = 5, todo = true, title = "Check Cooldowns",
+		help = "Target bot(s) report their big cooldowns and the debuffs that block them.",
+		detail = "For example Bloodlust and Sated, Avenging Wrath, Innervate, and combat resurrections.",
+		send = "cooldowns"},
+	{id = 165, slot = "prep", icon = 5595, type = 5, title = "Re-Buff",
+		help = "Target bot(s) refresh every buff that is not near its full duration.",
+		detail = "Out of combat only. They keep at it for up to 2 minutes and buff before they heal. Bots on Dailies skip their group buffs out of combat, and bots on Passive skip every buff.",
+		send = "rebuff"},
+	{id = 166, slot = "prep", icon = 5423, type = 5, todo = true, title = "Combat Setup",
+		help = "Target bot(s) get ready for a big fight.",
+		detail = "For example Army of the Dead or a potion just before the pull.",
+		send = "combat setup"},
+	{id = 167, slot = "prep", icon = 1722, type = 5, title = "Rest Up",
+		help = "Target bot(s) sit down and restore health and mana.",
+		detail = "Out of combat and off their mounts only. Bots on Passive do not.",
+		send = "eat"},
+	{id = 18, slot = "prep", icon = 569, type = 5, family = "Overriding Command", title = "Release Spirit",
+		help = "Dead target bot(s) release their spirit.",
+		detail = "Ghosts follow you like living bots when they are on Follow. They revive only when told to.",
+		send = "release"},
+	{id = 163, slot = "prep", icon = 5650, type = 5, family = "Overriding Command", title = "Revive at Corpse",
+		help = "Dead target bot(s) run back to their body and revive there.",
+		detail = "Releases the spirit first if needed. If the bot has to wait before it can revive, or cannot reach its body, the Playerbots channel says so.",
+		send = "reclaim"},
+	{id = 168, slot = "prep", icon = 5639, type = 5, todo = true, title = "Revive via Spell or Item",
+		help = "Target bot(s) revive the dead with their spells, then with items.",
+		detail = "Other revivers first, then players, then everyone else. Whoever is revived helps.",
+		send = "revive party"},
+
+	-- S8 Quests
 	{id = 99, slot = "quests", icon = 926, type = 5, title = "Sync Quests",
 		help = "Target bot(s) get every quest in your quest log that they can take.",
 		detail = "With your progress and quest items. The Playerbots channel lists what each bot got, and what it still needs for the rest. With a full quest log, a bot moves a quest to its quest shelf.",
@@ -138,8 +164,8 @@ UnBotCommands = {
 		detail = "Asks you first. This cannot be undone.",
 		send = "qhard", sendGroup = "qhard all",
 		confirm = "Wipe the quests of %s?\n\nEvery quest in the quest log and on the quest shelf is abandoned. This cannot be undone."},
-	{id = 105, slot = "quests", icon = 3730, type = 3, family = "Overriding Command", title = "Talk to Quest Giver", targeting = "Target a quest giver first. Sent to the whole group.",
-		help = "Your bots walk to your target, turn in their finished quests, and take the quests you have.",
+	{id = 105, slot = "quests", icon = 3730, type = 3, family = "Overriding Command", title = "Interact with Target", targeting = "Target a quest giver or flight master first. Sent to the whole group.",
+		help = "Your bots walk to your target, turn in their finished quests, take the quests you have, and learn the flight path there.",
 		detail = "Quests you do not have are left there. Bots on Full Stay or Hold Ground go only if it is in reach of their spot. A bot in combat waits until the fight ends. Creatures only, not wanted posters.",
 		send = "qnpc"},
 	{id = 92, slot = "quests", icon = 1967, type = 4, family = "Overriding Command", title = "Use Quest Item on Target", targeting = "Target the mob or NPC first, or stand next to it with no target. Sent to the whole group.",
@@ -151,7 +177,7 @@ UnBotCommands = {
 		detail = "Then target the mob or NPC and click an item: that bot uses it on your target.",
 		send = "qitem "},
 
-	-- S8 Vehicle
+	-- S9 Vehicle
 	{id = 90, slot = "vehicle", icon = 412, type = 5, family = "Overriding Command", title = "Get On Vehicle", targeting = "Target a vehicle to send the whole group there, or one bot to send only that bot to its nearest vehicle.",
 		help = "Target bot(s) enter a vehicle or click-to-ride NPC.",
 		detail = "With no target, each bot takes the nearest one within 40 yards. The Playerbots channel lists who got on and the vehicle's spells.",
@@ -173,29 +199,7 @@ UnBotCommands = {
 	VehicleSpell(97, 5),
 	VehicleSpell(98, 6),
 
-	-- S9 Professions
-	{id = 106, slot = "professions", icon = 5993, type = 5, title = "Fish",
-		help = "Target bot(s) fish, and train Fishing until 450.",
-		detail = "The bot gets a pole if it has none, walks to water, opens what it catches, and sells and banks when its bags fill up. Below 450 it also visits the trainer for each new rank. Summon, any movement, or Stop Profession ends it.",
-		send = "fish train"},
-	{id = 150, slot = "professions", icon = 5994, type = 5, title = "Gather",
-		help = "Target bot(s) gather the herbs, ore, and skins within 40 yards.",
-		detail = "Each bot takes what it has the skill and tool for, then returns to what it was doing.",
-		send = "harvest"},
-	{id = 153, slot = "professions", icon = 5912, type = 5, title = "Stop Profession",
-		help = "Target bot(s) stop training, fishing, or gathering.",
-		detail = "They return to their stance and movement.",
-		send = "stop profession"},
-	{id = 154, slot = "professions", icon = 3006, type = 5, title = "Check Skills",
-		help = "Lists the profession skills of target bot(s).", send = "skills"},
-	{id = 108, slot = "professions", icon = 2051, type = 5, title = "Purchase Gathering Tools",
-		help = "Target bot(s) get the gathering tools they are missing.",
-		detail = "Skinning Knife, Mining Pick, and Fishing Pole, each only with that skill. The bot looks in its bags, its bank, and the guild bank before it buys one.",
-		send = "buy tools"},
-	{id = 161, slot = "professions", icon = 281, type = 5, title = "Train Riding",
-		help = "Target bot(s) learn riding up to your skill, then buy the mounts for it.",
-		detail = "They pay with their own gold and say how much more they need.",
-		send = "train riding"},
+	-- S10 Train Profession
 	Train(130, "Alchemy", 5988, 435, "the Northrend flasks"),
 	Train(131, "Blacksmithing", 5989, 400, "Socket Bracer and Socket Gloves"),
 	Train(132, "Enchanting", 5992, 400, "the ring enchants; it enchants its own gear on the way"),
@@ -206,31 +210,85 @@ UnBotCommands = {
 	Train(140, "Tailoring", 5997, 420, "the embroideries"),
 	Train(141, "Cooking", 3325, 350, "the Dalaran cooking dailies"),
 	Train(142, "First Aid", 5662, 400, "the best bandages; it may stop a little short of 400"),
+	{id = 169, slot = "trainprof", icon = 1890, type = 5, title = "Train Fishing",
+		help = "Target bot(s) level Fishing to 450.",
+		detail = "The bot gets a pole if it has none, walks to water, visits the trainer for each new rank, and sells and banks when its bags fill up. At 450 it goes on fishing. Summon, any movement, or Stop Training ends it.",
+		send = "fish train"},
+	{id = 170, slot = "trainprof", icon = 5912, type = 5, title = "Stop Training",
+		help = "Target bot(s) stop training a profession, Fishing, or riding.",
+		detail = "They return to their stance and movement.",
+		send = "stop training"},
+	{id = 154, slot = "trainprof", icon = 3006, type = 5, title = "Check Skills",
+		help = "Lists the profession skills of target bot(s).", send = "skills"},
 
-	-- S10 Inventory
-	{id = 64, slot = "inventory", icon = 2888, type = 2, realize = "CommandUnBotItemList", title = "View Bot Inventory", help = "Opens a window with every item in one bot's bags.", detail = "Click Refresh to update it.", send = "c"},
-	{id = 11, slot = "inventory", icon = 4, type = 2, realize = "CommandInspectFrame", title = "Bot Equipment", help = "Opens one bot's equipment.", detail = "Left-click a slot to change it; right-click to unequip.", send = "inspect"},
-	{id = 66, slot = "inventory", icon = 900, type = 2, realize = "CommandUnBotEquipItem", title = "Bot Equip Items", help = "Opens one bot's items to equip.", detail = "Left-click an item to equip it; right-click to hide it.", send = "e "},
-	{id = 68, slot = "inventory", icon = 3966, type = 2, realize = "CommandUnBotUseItem", title = "Bot Use Items", help = "Opens one bot's items to use.", detail = "Left-click an item to use it on your target; right-click to hide it.", send = "u "},
-	{id = 67, slot = "inventory", icon = 4445, type = 2, realize = "CommandUnBotSellItem", title = "Bot Sell Items", help = "Opens one bot's items to sell.", detail = "Target a merchant, then left-click an item to sell it; right-click to hide it.", send = "s "},
-	{id = 65, slot = "inventory", icon = 5979, type = 2, realize = "CommandUnBotDestroyItem", title = "Bot Destroy Items", help = "Opens one bot's items to destroy.", detail = "Left-click an item to destroy it; right-click to hide it.", send = "destroy "},
-	{id = 81, slot = "inventory", icon = 1758, type = 5, title = "Drink", help = "Target bot(s) drink to restore mana.", send = "drink"},
-	{id = 24, slot = "inventory", icon = 2212, type = 5, title = "Loot Nearby", help = "Target bot(s) loot the corpses near them once.", send = "add all loot"},
-	{id = 3, slot = "inventory", icon = 1178, type = 6, title = "Initialize Group", help = "Target bot(s) get new gear and skills.", detail = "Made for their level and your item level.", send = ".playerbot bot init=auto *", sendTarget = ".playerbot bot init=auto %s"},
+	-- S11 Use Profession
+	{id = 106, slot = "useprof", icon = 5993, type = 5, title = "Fish",
+		help = "Target bot(s) fish.",
+		detail = "The bot gets a pole if it has none, walks to water, opens what it catches, and sells and banks when its bags fill up. It trains no ranks. Summon, any movement, or Stop Action ends it.",
+		send = "fish"},
+	{id = 150, slot = "useprof", icon = 5994, type = 5, title = "Gather",
+		help = "Target bot(s) gather the herbs, ore, and skins within 40 yards.",
+		detail = "Each bot takes what it has the skill and tool for, then returns to what it was doing.",
+		send = "harvest"},
+	{id = 108, slot = "useprof", icon = 2051, type = 5, title = "Purchase Gathering Tools",
+		help = "Target bot(s) get the gathering tools they are missing.",
+		detail = "Skinning Knife, Mining Pick, and Fishing Pole, each only with that skill. The bot looks in its bags, its bank, and the guild bank before it buys one.",
+		send = "buy tools"},
+	{id = 171, slot = "useprof", icon = 5912, type = 5, title = "Stop Action",
+		help = "Target bot(s) stop fishing, gathering, or crafting.",
+		detail = "It also breaks off a cast in progress out of combat. Training goes on; Stop Training ends that. They return to their stance and movement.",
+		send = "stop action"},
+	{id = 172, slot = "useprof", icon = 330, type = 2, todo = true, title = "Craft",
+		help = "Opens one bot's recipes to craft from.",
+		detail = "The bot will take materials from its bags and guild bank tabs 1 and 2, buy the rest from vendors, and keep what it makes.",
+		send = "craftlist"},
+	{id = 173, slot = "useprof", icon = 1688, type = 5, todo = true, title = "Deposit Crafted",
+		help = "Target bot(s) put what they crafted into the guild bank.",
+		detail = "They keep one of each item their own professions need.",
+		send = "deposit crafted"},
+	{id = 174, slot = "useprof", icon = 5992, type = 2, todo = true, title = "Enchant",
+		help = "Opens one bot's enchants for your gear.",
+		detail = "Pick an enchant, then your item, and the bot trades you to cast it.",
+		send = "enchantlist"},
+	{id = 175, slot = "useprof", icon = 3429, type = 1, todo = true, title = "Group Process",
+		help = "Opens a window to process your bots' items.",
+		detail = "Lockpicking, opening, prospecting, smelting, leather, disenchanting, and milling.",
+		send = "process"},
 
-	-- S11 Behavior
+	-- S12 Gear Up
+	{id = 176, slot = "gearup", icon = 2888, type = 2, realize = "CommandUnBotItemList", title = "Manage Inventory",
+		help = "Opens one bot's bags.",
+		detail = "Pick what a click does: View, Equip, Use, Sell, or Destroy. The Equipment button shows what it wears.",
+		send = "c"},
+	{id = 161, slot = "gearup", icon = 281, type = 5, title = "Train Riding",
+		help = "Target bot(s) learn riding up to your skill, then buy the mounts for it.",
+		detail = "They pay with their own gold and say how much more they need.",
+		send = "train riding"},
+	{id = 17, slot = "gearup", icon = 3006, type = 4, title = "Learn from Trainer", targeting = "Target a trainer first. Sent to the whole group.", help = "Your bots learn everything your target can teach them.", send = "trainer learn"},
+	{id = 24, slot = "gearup", icon = 2212, type = 5, title = "Loot Nearby", help = "Target bot(s) loot the corpses and chests near them once.", send = "add all loot"},
+	{id = 177, slot = "gearup", icon = 5439, type = 5, todo = true, title = "Self Buffs",
+		help = "Target bot(s) put on their own lasting upgrades.",
+		detail = "For example runeforging, poisons, and weapon stones.",
+		send = "self buffs"},
+	{id = 3, slot = "gearup", icon = 1178, type = 6, title = "Initialize Class Bots",
+		help = "Rebuilds target class bot(s) at your level.",
+		detail = "Works only on class bots, never on your own characters. Their gear, bags, spells, quests, and talents are wiped and made new for your level and item level.",
+		confirm = "Wipe and rebuild the class bots among: %s?\n\nGear, bags, spells, quests, and talents are replaced.",
+		send = ".playerbot bot init=auto *", sendTarget = ".playerbot bot init=auto %s"},
+
+	-- S13 Behavior
 	{id = 54, slot = "behavior", icon = 5678, type = 2, realize = "CommandShowStrategyFrame", title = "Bot Strategy Editor",
 		help = "Opens one bot's strategies, in and out of combat.", detail = "Lit strategies are on; click one to turn it on or off. Dailies is there for every class, and Gathering for paladins.",
 		send = "strategy"},
 	{id = 69, slot = "behavior", icon = 3003, type = 2, realize = "CommandUnBotSpells", title = "Bot Cast Spells", help = "Opens one bot's spells to cast.", detail = "Left-click a spell to cast it; right-click to hide it.", send = "cast "},
-	{id = 22, slot = "behavior", icon = 3057, type = 5, title = "Bot Stats", help = "Target bot(s) say their experience, free bag slots, and money.", send = "stats"},
-	{id = 17, slot = "behavior", icon = 3006, type = 4, title = "Learn from Trainer", targeting = "Target a trainer first. Sent to the whole group.", help = "Your bots learn everything your target can teach them.", send = "trainer learn"},
+	{id = 178, slot = "behavior", icon = 3512, type = 5, title = "Check Role",
+		help = "Target bot says its role; with no target, the roles of the whole group.",
+		detail = "Tank, healer, melee, or ranged, read from the talents. Players are listed too.",
+		send = "role", sendGroup = "role all"},
 	{id = 9, slot = "behavior", icon = 548, type = 5, title = "Reset AI", help = "Target bot(s) go back to their class defaults.", detail = "Use it after changing a bot's talents.", send = "reset botAI"},
 	{id = 85, slot = "behavior", icon = 2065, type = 5, title = "Reset Action", help = "Target bot(s) drop what they are doing.", send = "reset"},
-	{id = 5, slot = "behavior", icon = 1125, type = 2, title = "Reset Talents (GM)", help = "Resets one bot's talents.", detail = "GM accounts only.", send = ".reset talents"},
-	{id = 84, slot = "behavior", icon = 615, type = 5, title = "Naxxramas Tactics", help = "Target bot(s) turn on the Naxxramas boss tactics.", send = "naxx"},
 
-	-- S12 Formation
+	-- S14 Formation
 	{id = 155, slot = "formation", icon = 163, type = 4, family = "Formation", title = "Single Follow", help = "Every bot stands on one spot straight behind you, like a pet.", detail = ONE_FORMATION.." This is the default. The bots keep up while you move. Out of combat only.", send = "formation single"},
 	{id = 42, slot = "formation", icon = 474, type = 4, family = "Formation", title = "Phalanx", help = "Your bots line up in rows of five, with you in the middle of the front row.", detail = SHAPE_NOTE, send = "formation line"},
 	{id = 152, slot = "formation", icon = 5420, type = 4, family = "Formation", title = "Horizontal Line", help = "Your bots stand in one row, with you in the middle.", detail = SHAPE_NOTE.." With more bots the row gets tighter, not longer.", send = "formation row"},
@@ -244,14 +302,15 @@ UnBotCommands = {
 	{id = 44, slot = "formation", icon = 3112, type = 4, family = "Formation", title = "Scattered", help = "Your bots stand loosely behind you and shift around now and then.", detail = SHAPE_NOTE, send = "formation chaos"},
 	{id = 46, slot = "formation", icon = 562, type = 5, title = "Show Formation", help = "Target bot(s) say which formation they are using.", send = "formation"},
 
-	-- S13 Grouping
+	-- S15 Grouping
 	{id = 83, slot = "grouping", icon = 3596, type = 6, title = "Set Group Online", help = "Offline target bot(s) log in.", detail = "Click an offline bot's party or raid frame to target it.", send = ".playerbot bot add *", sendTarget = ".playerbot bot add %s"},
 	{id = 82, slot = "grouping", icon = 402, type = 6, title = "Set Group Offline", help = "Target bot(s) log out.", detail = "They stay in your party or raid and come back with Set Group Online.", send = ".playerbot bot remove *", sendTarget = ".playerbot bot remove %s"},
 	{id = 77, slot = "grouping", icon = 598, type = 1, realize = "CommandShowNPCFrame", title = "Summon Class Bot", help = "Opens a window to summon a bot of a class you pick.", send = ".playerbot bot addclass"},
 	{id = 74, slot = "grouping", icon = 3513, type = 1, realize = "CommandShowOnlineFrame", title = "Bring Bots Online", help = "Opens a window with your friends and guild, by class.", detail = "Left-click a name to log that bot in; right-click to invite it.", send = "online"},
 
-	-- S14 Admin
+	-- S16 Admin
 	{id = 73, slot = "admin", icon = 5946, type = 1, title = "Teleport to Player (GM)", targeting = "Target a player first.", help = "You teleport to your target.", detail = "GM accounts only.", send = ".appear"},
+	{id = 5, slot = "admin", icon = 1125, type = 2, title = "Reset Talents (GM)", help = "Resets one bot's talents.", detail = "GM accounts only.", send = ".reset talents"},
 	{id = 72, slot = "admin", icon = 4662, type = 1, realize = "CommandListIcons", title = "Show All Icons", help = "Opens a window with every icon in the game.", send = "ICONS"},
 };
 

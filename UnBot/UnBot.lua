@@ -78,6 +78,10 @@ local function DecorateButton(button, command)
 	end
 	button.Icon:SetTexture(GetIconPathByIndex(command.icon));
 	button.Icon:Show();
+	-- Tofu: a button whose server command does not exist yet is grey.
+	local shade = command.todo and 0.45 or 1;
+	button.Icon:SetDesaturated(command.todo and 1 or nil);
+	button.Icon:SetVertexColor(shade, shade, shade);
 	SetBadge(button.Badge, command.badge);
 end
 
@@ -214,6 +218,11 @@ function CommandButton_OnEnter(self, index, kind)
 	if (command.detail ~= nil) then
 		GameTooltip:AddLine(command.detail, 0.6, 0.6, 0.6, 1);
 	end
+	if (command.todo) then
+		GameTooltip:AddLine("Not built yet.", 1, 0.3, 0.3, 1);
+		GameTooltip:Show();
+		return;
+	end
 	local left = command.realize ~= nil and "Left-click to open window" or "Left-click to send command";
 	local clicks = left..".";
 	if (index == 0) then
@@ -310,6 +319,10 @@ function SubCommandButton_OnLeftClick(index)
 	local command = UnBotCommandById[index];
 	if (command == nil) then
 		DisplayInfomation("Command "..tostring(index).." not found.");
+		return;
+	end
+	if (command.todo) then
+		DisplayInfomation("'"..command.title.."' is not built yet.");
 		return;
 	end
 	if (command.confirm ~= nil) then
