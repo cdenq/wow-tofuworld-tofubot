@@ -105,6 +105,31 @@ function UnBotSetSlotCommand(slotButton, id, save)
 	end
 end
 
+-- The Distance button: flips close and wide, tells the bots, and redraws itself (in the flyout, and on the bar when pinned there).
+function CommandToggleFormationDistance(index)
+	if (GetNumPartyMembers() == 0 and GetNumRaidMembers() == 0) then
+		DisplayInfomation("You are not in a group with any bots.");
+		return;
+	end
+	UnBotSetFormationWide(not UnBotFormationWide);
+	UnBotSendLines({"formation "..(UnBotFormationWide and "wide" or "close")}, "PARTY");
+	local command = UnBotCommandById[index];
+	local button = _G["UnBotSubCommandButton"..tostring(index)];
+	if (button ~= nil) then
+		DecorateButton(button, command);
+		if (GameTooltip:IsOwned(button)) then
+			CommandButton_OnEnter(button, index, 2);
+		end
+	end
+	local slotButton = SlotButton(UnBotSlotByKey[command.slot].index);
+	if (slotButton ~= nil and slotButton.comIndex == index) then
+		DecorateButton(slotButton, command);
+		if (GameTooltip:IsOwned(slotButton)) then
+			CommandButton_OnEnter(slotButton, index, 1);
+		end
+	end
+end
+
 -- A flyout button's right click: it becomes its slot's quick command.
 function ResetCommandToAction(self, index, save)
 	UnBotSetSlotCommand(SlotButton(self.groupIndex), index, save);
@@ -223,6 +248,7 @@ function CommandButton_OnEnter(self, index, kind)
 		return;
 	end
 	local left = command.realize ~= nil and "Left-click to open window" or "Left-click to send command";
+	left = command.clickText or left;
 	local clicks = left..".";
 	if (index == 0) then
 		clicks = "Left-click to close windows; right-click to close the bar.";

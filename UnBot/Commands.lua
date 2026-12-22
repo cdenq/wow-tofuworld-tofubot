@@ -4,10 +4,12 @@
 -- send: one chat line, or a list of lines sent one after the other.
 -- type: 1 say; 2 whisper the targeted bot (it must be in your group); 3 party chat, needs a target; 4 party chat to the whole group; 5 targeted bot, or Group (whisper the target when it is one of your bots, else party chat); 6 targeted bot, or group, as a server command said in /say (sendTarget with the bot's name in place of %s when the target is one of your bots, else send).
 -- sendTarget: type 6 only, the line said for a targeted bot; %s becomes its name.
--- Never reuse a retired id (a saved quick command would load the new button). Retired ids include 2, 11, 22, 41, 44, 45, 64 to 68, 71, 78, 79, 81, 84, 86, 87, 107, 123 to 127, 134, 138, 139, 143, 151, 153, and 162, and the upstream rows dropped in 0.5-tofu1.
+-- Never reuse a retired id (a saved quick command would load the new button). Retired ids include 2, 11, 22, 41, 44, 45, 64 to 68, 71, 78, 79, 81, 84, 86, 87, 104, 107, 123 to 127, 134, 138, 139, 143, 151, 153, 162, 179, and 181, and the upstream rows dropped in 0.5-tofu1.
 -- realize: the name of a function in ExecuteCommand.lua that runs instead of sending.
 -- todo: true for a button whose server command does not exist yet: it is grey, and a click only says so. Remove the flag when the command is there.
 -- confirm: a Yes/No question asked before the command runs ("%s" becomes the targeted bot or every bot in your group).
+-- clickText: the tooltip's left-click text when it is neither sending nor opening a window.
+-- shape: true for a formation that the Distance button (id 182) applies to.
 -- badge: short text printed on the icon's corner (vehicle slot numbers, roles).
 -- Party chat reaches every bot of the whole group, raid included: the playerbots fork's group chat hook runs the command for every bot in the group.
 
@@ -288,19 +290,17 @@ UnBotCommands = {
 	{id = 9, slot = "behavior", icon = 548, type = 5, title = "Reset AI", help = "Target bot(s) go back to their class defaults.", detail = "Use it after changing a bot's talents.", send = "reset botAI"},
 	{id = 85, slot = "behavior", icon = 2065, type = 5, title = "Reset Action", help = "Target bot(s) drop what they are doing.", send = "reset"},
 
-	-- S14 Formation
-	{id = 155, slot = "formation", icon = 163, type = 4, family = "Formation", title = "Single Follow", help = "Every bot stands on one spot straight behind you, like a pet.", detail = ONE_FORMATION.." This is the default. The bots keep up while you move. Out of combat only.", send = "formation single"},
-	{id = 42, slot = "formation", icon = 474, type = 4, family = "Formation", title = "Phalanx", help = "Your bots line up in rows of five, with you in the middle of the front row.", detail = SHAPE_NOTE, send = "formation line"},
-	{id = 152, slot = "formation", icon = 5420, type = 4, family = "Formation", title = "Horizontal Line", help = "Your bots stand in one row, with you in the middle.", detail = SHAPE_NOTE.." With more bots the row gets tighter, not longer.", send = "formation row"},
-	{id = 40, slot = "formation", icon = 5587, type = 4, family = "Formation", title = "Half Circle", help = "Your bots stand in a half circle behind you.", detail = SHAPE_NOTE.." Tanks stand at the ends.", send = "formation near"},
-	{id = 104, slot = "formation", icon = 5100, type = 4, family = "Formation", title = "Wide Half Circle", help = "Your bots stand in a half circle behind you, twice as far out.", detail = SHAPE_NOTE.." Tanks stand at the ends.", send = "formation far"},
-	{id = 39, slot = "formation", icon = 5517, type = 4, family = "Formation", title = "Single File", help = "Your bots stand in one line behind you.", detail = SHAPE_NOTE, send = "formation queue"},
-	{id = 38, slot = "formation", icon = 1158, type = 4, family = "Formation", title = "Arrow", help = "Your bots form a V with you at the point.", detail = SHAPE_NOTE.." Tanks stand nearest to you, healers at the back.", send = "formation arrow"},
-	{id = 109, slot = "formation", icon = 837, type = 4, family = "Formation", title = "Ranks", help = "Your bots stand in rows by role: tanks in front, then melee, then ranged and healers.", detail = SHAPE_NOTE.." You stand in the row of your own role.", send = "formation ranks"},
-	{id = 43, slot = "formation", icon = 5571, type = 4, family = "Formation", title = "Circle", help = "Your bots stand in one closed circle around you.", detail = SHAPE_NOTE.." Tanks stand in front, melee at the sides, ranged and healers behind.", send = "formation circle"},
-	{id = 179, slot = "formation", icon = 3868, type = 4, family = "Formation", title = "Hang Back", help = "Your bots stand still until you are 25 yards ahead, then trail about 20 yards behind you.", detail = ONE_FORMATION.." For scouting or pulling alone: turning around or walking back does not move them. Out of combat only.", send = "formation hangback"},
-	{id = 180, slot = "formation", icon = 444, type = 4, family = "Formation", title = "Split", help = "Tanks and melee stand side by side with you, ranged and healers 20 yards behind.", detail = SHAPE_NOTE, send = "formation split"},
-	{id = 181, slot = "formation", icon = 3111, type = 4, family = "Formation", title = "Wide Grid", help = "Your bots stand in rows of five, 8 yards from each other.", detail = SHAPE_NOTE.." Like Phalanx, but spread out.", send = "formation grid"},
+	-- S14 Formation (shape: the line sent ends in the distance the Distance button shows, "close" or "wide")
+	{id = 155, slot = "formation", icon = 163, type = 4, family = "Formation", shape = true, title = "Single Follow", help = "Every bot stands on one spot straight behind you, like a pet.", detail = ONE_FORMATION.." This is the default. On Wide the bots hang back for scouting: they stand still until you are 25 yards ahead, then trail about 20 yards behind. Out of combat only.", send = "formation single"},
+	{id = 42, slot = "formation", icon = 474, type = 4, family = "Formation", shape = true, title = "Phalanx", help = "Your bots line up in rows of five, with you in the middle of the front row.", detail = SHAPE_NOTE, send = "formation line"},
+	{id = 152, slot = "formation", icon = 4666, type = 4, family = "Formation", shape = true, title = "Horizontal Line", help = "Your bots stand in one row, with you in the middle.", detail = SHAPE_NOTE.." With more bots the row gets tighter, not longer.", send = "formation row"},
+	{id = 40, slot = "formation", icon = 5587, type = 4, family = "Formation", shape = true, title = "Half Circle", help = "Your bots stand in a half circle behind you.", detail = SHAPE_NOTE.." Tanks stand at the ends.", send = "formation near"},
+	{id = 43, slot = "formation", icon = 5571, type = 4, family = "Formation", shape = true, title = "Circle", help = "Your bots stand in one closed circle around you.", detail = SHAPE_NOTE.." Tanks stand in front, melee at the sides, ranged and healers behind.", send = "formation circle"},
+	{id = 39, slot = "formation", icon = 5517, type = 4, family = "Formation", shape = true, title = "Single File", help = "Your bots stand in one line behind you.", detail = SHAPE_NOTE, send = "formation queue"},
+	{id = 38, slot = "formation", icon = 1158, type = 4, family = "Formation", shape = true, title = "Arrow", help = "Your bots form a V with you at the point.", detail = SHAPE_NOTE.." Tanks stand nearest to you, healers at the back.", send = "formation arrow"},
+	{id = 109, slot = "formation", icon = 837, type = 4, family = "Formation", shape = true, title = "Ranks", help = "Your bots stand in rows by role: tanks in front, then melee, then ranged and healers.", detail = SHAPE_NOTE.." You stand in the row of your own role.", send = "formation ranks"},
+	{id = 180, slot = "formation", icon = 444, type = 4, family = "Formation", shape = true, title = "Split", help = "Tanks and melee stand side by side with you, ranged and healers 20 yards behind.", detail = SHAPE_NOTE, send = "formation split"},
+	{id = 182, slot = "formation", icon = 3868, type = 4, family = "Formation", realize = "CommandToggleFormationDistance", clickText = "Left-click to switch", title = "Distance", help = "Switches your bots between Close and Wide, in the formation they are in.", detail = "Wide puts circles, Arrow, and Single File twice as far out, spreads rows to 8 yards between bots, and makes Single Follow hang back. The button shows the setting for every formation you pick next. Starts at Close each time you log in.", send = "formation wide"},
 	{id = 46, slot = "formation", icon = 562, type = 5, title = "Show Formation", help = "Target bot(s) say which formation they are using.", send = "formation"},
 
 	-- S15 Grouping
@@ -352,6 +352,24 @@ for _, command in ipairs(UnBotCommands) do
 	UnBotExecuteCommand[command.id] = command.lines[1];
 	table.insert(slot.commands, command);
 end
+
+-- The formation distance: which one the Distance button shows, and what every formation button sends with its name. Starts at close, as every bot does at its login.
+UnBotFormationWide = false;
+
+function UnBotSetFormationWide(wide)
+	UnBotFormationWide = wide;
+	local word = wide and "wide" or "close";
+	for _, command in ipairs(UnBotCommands) do
+		if (command.shape) then
+			command.lines = {command.send.." "..word};
+			UnBotExecuteCommand[command.id] = command.lines[1];
+		end
+	end
+	local distance = UnBotCommandById[182];
+	distance.title = "Distance: "..(wide and "Wide" or "Close");
+	distance.badge = wide and "Wide" or "Close";
+end
+UnBotSetFormationWide(false);
 
 for _, slot in ipairs(UnBotSlots) do
 	if (slot.default == nil and slot.commands[1] ~= nil) then
