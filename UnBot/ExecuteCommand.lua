@@ -2,27 +2,10 @@
 function CommandUnBotSetting(index)
 	UnBotHideAllSubFrame();
 	UnBotCloseAllBagsFrame();
-	OnlineFrame:Hide();
-	NPCFrame:Hide();
+	UnBotHideInviteWindows();
 	
 	if (InspectFrame and InspectFrame:IsShown()) then
 		DisplayInfomation("InspectFrame_Show "..UnitName(InspectFrame.unit)..", Name "..InspectFrame:GetName());
-	end
-end
-
-function CommandShowOnlineFrame(index)
-	if (OnlineFrame:IsShown()) then
-		OnlineFrame:Hide();
-	else
-		OnlineFrame:Show();
-	end
-end
-
-function CommandShowNPCFrame(index)
-	if (NPCFrame:IsShown()) then
-		NPCFrame:Hide();
-	else
-		NPCFrame:Show();
 	end
 end
 

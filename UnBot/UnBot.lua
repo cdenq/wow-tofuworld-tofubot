@@ -20,8 +20,7 @@ function UnBotCloseAll()
 	UnBotCloseAllBagsFrame();
 	UnBotClearAllQRFrame();
 	UnBotClearAllStrategyFrame();
-	OnlineFrame:Hide();
-	NPCFrame:Hide();
+	UnBotHideInviteWindows();
 	UnBotFrame:Hide();
 	if (type(UnBotCharConfig) ~= "table") then
 		UnBotCharConfig = {};

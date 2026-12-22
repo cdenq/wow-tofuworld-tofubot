@@ -33,7 +33,7 @@ Every slot and button is defined once, in `UnBot/Commands.lua` (`UnBotSlots`, `U
 | 10 Inventory | Inventory, Equipment, Equip, Use, Sell, Destroy windows, Drink, Loot Nearby, Initialize Group |
 | 11 Behavior | Strategy Editor, Cast Spells, Stats, Learn from Trainer, Reset AI, Reset Action, Reset Talents (GM), Naxxramas Tactics |
 | 12 Formation | the eleven formations and Show Formation |
-| 13 Grouping | Set Group Online, Set Group Offline, Summon Class Bot, Bring Bots Online |
+| 13 Grouping | Set Group Online, Set Group Offline, Invite ClassBot, Invite Altbots |
 | 14 Admin | Teleport to Player (GM), Show All Icons |
 
 Movement (Follow, Full Stay, Hold Ground) and stance (Defensive, Aggressive, Pacifist, Passive) are separate, like pet controls: the buttons send only the strategy changes of their own family instead of the stock `follow`, `stay`, `flee`, and `grind` shortcuts, which change both. An Overriding Command runs over both until it is done.
