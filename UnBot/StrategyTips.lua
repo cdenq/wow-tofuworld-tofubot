@@ -3,7 +3,7 @@
 ClassStrategyCO = {};
 ClassStrategyNC = {};
 
--- Dailies (mod-tofubots-adjustments, every class): Dailies reads as on when any of the bot's combat strategies starts with "dailies " (so a new mode needs no change here). Per mode, the strategies it switches off or manages itself while on (greyed out); "dailies follow" and "dailies healer" add to the stock strategies and replace none.
+-- Dailies (mod-tofubots-adjustments, every class): Dailies reads as on when any of the bot's combat strategies starts with "dailies " (so a new mode needs no change here). Per mode, the strategies it switches off or manages itself while on (greyed out); "dailies assist" adds to the stock strategies and replaces none.
 UnBotDailiesPrefix = "dailies ";
 UnBotDailiesManaged = {
 	["dailies frost"] = {"blood", "frost", "frost aoe", "unholy", "unholy aoe", "tank", "tank assist", "dps assist"},
@@ -19,9 +19,9 @@ function InitializeStrategy()
 	ClassStrategyCO = {
 		[1] = {"grind", "Autonomous Activity", "Looks for targets in sight and attacks them when it has no target in combat.", nil},
 		[2] = {"tank", "Tank", "Holds enemies on itself as the group's tank.", "DEATHKNIGHT,DRUID,PALADIN,WARLOCK,WARRIOR"},
-		[3] = {"tank assist", "Tank Assist", "Attacks what the party's tank is fighting.", nil},
+		[3] = {"tank assist", "Tank Assist", "Picks targets as a tank does: loose enemies first.", nil},
 		[4] = {"dps", "DPS", "Plays as a damage dealer.", "DRUID,PALADIN,PRIEST,SHAMAN"},
-		[5] = {"dps aoe", "DPS AoE", "Uses area damage when several enemies fight it.", nil},
+		[5] = {"dps aoe", "DPS AoE", "Attacks the enemy with the most health.", nil},
 		[6] = {"dps assist", "DPS Assist", "Attacks the enemies the party is fighting.", nil},
 		[7] = {"dps debuff", "Damage Debuffs", "Keeps damage-over-time debuffs on targets.", "PRIEST"},
 		[8] = {"heal", "Heal", "Heals the party in combat instead of dealing damage.", "DRUID,PALADIN,PRIEST,SHAMAN"},
@@ -36,7 +36,7 @@ function InitializeStrategy()
 		[17] = {"frost aoe", "Frost AoE", "Death knight Frost area rotation.", "DEATHKNIGHT"},
 		[18] = {"unholy", "Unholy", "Death knight Unholy rotation.", "DEATHKNIGHT"},
 		[19] = {"unholy aoe", "Unholy AoE", "Death knight Unholy area rotation.", "DEATHKNIGHT"},
-		[20] = {"dailies", "Dailies (Tofu)", "Tofu Worldview's dailies mode, picked by the server for the bot's class and main talent tree. Frost or Unholy death knight: its dailies rotation in Unholy Presence, with quest pulls while you have Autonomous Activity (grind) on outside combat; while you are dead, one Unholy dailies bot tanks for you until you are back. Healer spec (Holy or Discipline priest, Restoration druid or shaman, Holy paladin): rides along on its best mount and heals only the tank (at 55% health or lower, up to 80%) and itself. Everyone else, Blood death knights included: rides along on its best mount, never starts a fight, and fights back only when attacked on foot. The choice is kept across logouts and restarts.", nil, "dailies"},
+		[20] = {"dailies", "Dailies (Tofu)", "Tofu Worldview's dailies mode, picked by the server for the bot's class and main talent tree. Frost or Unholy death knight: its dailies rotation in Unholy Presence; while you are dead, one Unholy dailies bot tanks for you until you are back. Everyone else, healers and Blood death knights included: plays its normal spec and helps with your fights. On Aggressive (Autonomous Activity on outside combat), every bot also goes after the mobs its quests need. The choice is kept across logouts and restarts.", nil, "dailies"},
 		[21] = {"fire", "Fire", "Mage Fire rotation.", "MAGE"},
 		[22] = {"arcane", "Arcane", "Mage Arcane rotation.", "MAGE"},
 		[23] = {"shadow", "Shadow", "Priest Shadow rotation.", "PRIEST"},

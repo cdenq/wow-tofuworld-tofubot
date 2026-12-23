@@ -317,8 +317,8 @@ function StrategyOption_OnEnter(btn, name, use, strategyType, data)
 	GameTooltip:AddDoubleLine("Classes:",ClassListText(data[4]),0.6,0.6,0.6,1,1,1);
 	GameTooltip:AddLine(" ",1,1,1,1);
 	if (data[5] == "dailies") then
-		GameTooltip:AddLine("Frost or Unholy death knight: replaces Blood, Frost, Frost AoE, Unholy, Unholy AoE, and Tank, and sets DPS Assist (or Tank and Tank Assist while it tanks for you); those rows are grey while Dailies is on. Healers and everyone else: adds Dailies Follow (and Dailies Healer for healer specs) and replaces nothing.",1,0.5,0,1);
-		GameTooltip:AddLine("Needs the server's dailies feature on. A Blood death knight rides along like other classes until a Blood variant exists.",1,0.5,0,1);
+		GameTooltip:AddLine("Frost or Unholy death knight: replaces Blood, Frost, Frost AoE, Unholy, Unholy AoE, and Tank, and sets DPS Assist (or Tank and Tank Assist while it tanks for you); those rows are grey while Dailies is on. Everyone else: adds to the bot's normal strategies and replaces nothing.",1,0.5,0,1);
+		GameTooltip:AddLine("Needs the server's dailies feature on. A Blood death knight plays its normal spec: there is no Blood variant.",1,0.5,0,1);
 		GameTooltip:AddDoubleLine("Sends (whisper):","dailies",0,0.85,0.85,0,0.85,0.85);
 		GameTooltip:AddLine("Click: turn Dailies on or off",0.65,0.55,0,1);
 	elseif (data[5] == "gathering") then
@@ -337,7 +337,7 @@ function StrategyOption_OnEnter(btn, name, use, strategyType, data)
 	elseif (btn.managed) then
 		GameTooltip:AddLine("Run by Dailies right now: Dailies sets this itself and undoes manual changes within 2 seconds. Turn Dailies off to change it.",1,0.5,0,1);
 	else
-		GameTooltip:AddLine("Playerbots runs every strategy that is on at the same time and turns none off for you, so keep one class rotation (for example Frost or Unholy) per bot.",1,0.5,0,1);
+		GameTooltip:AddLine("Some strategies replace each other when you turn one on: Follow and Stay; DPS Assist, DPS AoE, and Tank Assist; and most class rotations. All others run at the same time.",1,0.5,0,1);
 		if (strategyType == 1) then
 			GameTooltip:AddDoubleLine("Sends (whisper):","co "..(use and "-" or "+")..data[1],0,0.85,0.85,0,0.85,0.85);
 		else
