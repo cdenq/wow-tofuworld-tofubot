@@ -1,5 +1,5 @@
 -- Tofu Worldview: the bar's slots and every command button, in one place.
--- UnBotSlots is the bar from left to right. UnBotCommands lists each button once: its row id (kept stable for /ubc <id> and the bag windows), its slot, its icon (index into UnBotCommandIconsPath in IconsFilename.lua), title, tooltip texts, what it sends, and how it sends it. A slot's flyout lists its buttons in the order they appear here.
+-- UnBotSlots is the bar from left to right. UnBotCommands lists each button once: its row id (kept stable for /ubc <id> and the bag windows), its slot, its icon (index into UnBotCommandIconsPath in IconsFilename.lua), title, tooltip texts, what it sends, and how it sends it. A slot's flyout lists its buttons in the order they appear here, from the bottom up. A slot's "default" is the button on the bar until the player pins another (without one, its first button).
 -- Tooltip, top to bottom: title; family (grey), only for the buttons that belong to one: Stance, Movement, Formation (one of each at a time), or Overriding Command (runs over them until it is done); how to target (teal; set per type in UnBot.lua, "targeting" replaces it); help (white): what the player sees happen, one or two short sentences; detail (grey): the family's rule and technical details; the clicks.
 -- send: one chat line, or a list of lines sent one after the other.
 -- type: 1 say; 2 whisper the targeted bot (it must be in your group); 3 party chat, needs a target; 4 party chat to the whole group; 5 targeted bot, or Group (whisper the target when it is one of your bots, else party chat); 6 targeted bot, or group, as a server command said in /say (sendTarget with the bot's name in place of %s when the target is one of your bots, else send).
@@ -23,8 +23,8 @@ UnBotSlots = {
 	{key = "prep", name = "Prep and Recover", default = 165},
 	{key = "quests", name = "Quests"},
 	{key = "vehicle", name = "Vehicle"},
-	{key = "trainprof", name = "Train Profession"},
-	{key = "useprof", name = "Use Profession"},
+	{key = "trainprof", name = "Train Profession", default = 130},
+	{key = "useprof", name = "Use Profession", default = 106},
 	{key = "gearup", name = "Gear Up"},
 	{key = "behavior", name = "Behavior"},
 	{key = "formation", name = "Formation", default = 155},
@@ -51,6 +51,14 @@ local function Attack(id, role, who, badge)
 		send = send};
 end
 
+-- One Stop Action in both profession menus: "stop profession" ends every profession job, training included. An id belongs to one slot, so each menu has its own.
+local function StopAction(id, slot)
+	return {id = id, slot = slot, icon = 5912, type = 5, title = "Stop Action",
+		help = "Target bot(s) stop training, fishing, gathering, or getting tools.",
+		detail = "Ends any profession work, riding training included. They return to their stance and movement.",
+		send = "stop profession"};
+end
+
 local function VehicleSpell(id, n)
 	local detail = "Repeat Vehicle Spells lists what each slot is.";
 	if (n == 1) then
@@ -65,7 +73,7 @@ local function Train(id, profession, icon, target, why)
 	return {id = id, slot = "trainprof", icon = icon, type = 5,
 		title = "Train "..profession,
 		help = "Target bot(s) level "..profession.." to "..target.." at the guild hub.",
-		detail = "Goal: "..why..". The bot first gets its tools, then uses materials from its bags and guild bank tabs 1 and 2, trains at the hub, and puts leftovers back. Missing gold, a recipe, or materials: it waits at the guild bank and says what it needs. Summon, any movement, or Stop Training ends it.",
+		detail = "Goal: "..why..". The bot first gets its tools, then uses materials from its bags and guild bank tabs 1 and 2, trains at the hub, and puts leftovers back. Missing gold, a recipe, or materials: it waits at the guild bank and says what it needs. Summon, any movement, or Stop Action ends it.",
 		send = "train "..string.lower(profession)};
 end
 
@@ -126,7 +134,11 @@ UnBotCommands = {
 		detail = "A tank's taunt goes first, then a debuff such as Faerie Fire, then another taunt. The bot then stops attacking and its stance decides. If none can, the Playerbots channel says why.",
 		send = "tag"},
 
-	-- S7 Prep and Recover (before and after fights)
+	-- S7 Prep and Recover (before and after fights); the flyout shows the last button at the top
+	{id = 166, slot = "prep", icon = 5423, type = 5, todo = true, title = "Combat Setup",
+		help = "Target bot(s) get ready for a big fight.",
+		detail = "For example Army of the Dead or a potion just before the pull.",
+		send = "combat setup"},
 	{id = 164, slot = "prep", icon = 3796, type = 5, todo = true, title = "Check Cooldowns",
 		help = "Target bot(s) report their big cooldowns and the debuffs that block them.",
 		detail = "For example Bloodlust and Sated, Avenging Wrath, Innervate, and combat resurrections.",
@@ -135,18 +147,10 @@ UnBotCommands = {
 		help = "Target bot(s) refresh every buff that is not near its full duration.",
 		detail = "Out of combat only. They keep at it for up to 2 minutes and buff before they heal. Bots on Dailies skip their group buffs out of combat, and bots on Passive skip every buff.",
 		send = "rebuff"},
-	{id = 166, slot = "prep", icon = 5423, type = 5, todo = true, title = "Combat Setup",
-		help = "Target bot(s) get ready for a big fight.",
-		detail = "For example Army of the Dead or a potion just before the pull.",
-		send = "combat setup"},
 	{id = 167, slot = "prep", icon = 1722, type = 5, title = "Rest Up",
 		help = "Target bot(s) sit down and restore health and mana.",
 		detail = "Out of combat and off their mounts only. Bots on Passive do not.",
 		send = "eat"},
-	{id = 18, slot = "prep", icon = 569, type = 5, family = "Overriding Command", title = "Release Spirit",
-		help = "Dead target bot(s) release their spirit.",
-		detail = "Ghosts follow you like living bots when they are on Follow. They revive only when told to.",
-		send = "release"},
 	{id = 163, slot = "prep", icon = 5650, type = 5, family = "Overriding Command", title = "Revive at Corpse",
 		help = "Dead target bot(s) run back to their body and revive there.",
 		detail = "Releases the spirit first if needed. If the bot has to wait before it can revive, or cannot reach its body, the Playerbots channel says so.",
@@ -155,6 +159,10 @@ UnBotCommands = {
 		help = "Target bot(s) revive the dead with their spells, then with items.",
 		detail = "Other revivers first, then players, then everyone else. Whoever is revived helps.",
 		send = "revive party"},
+	{id = 18, slot = "prep", icon = 569, type = 5, family = "Overriding Command", title = "Release Spirit",
+		help = "Dead target bot(s) release their spirit.",
+		detail = "Ghosts follow you like living bots when they are on Follow. They revive only when told to.",
+		send = "release"},
 
 	-- S8 Quests
 	{id = 99, slot = "quests", icon = 926, type = 5, title = "Sync Quests",
@@ -201,7 +209,8 @@ UnBotCommands = {
 	VehicleSpell(97, 5),
 	VehicleSpell(98, 6),
 
-	-- S10 Train Profession
+	-- S10 Train Profession (the first button is the lowest in the flyout, next to the slot)
+	StopAction(170, "trainprof"),
 	Train(130, "Alchemy", 5988, 435, "the Northrend flasks"),
 	Train(131, "Blacksmithing", 5989, 400, "Socket Bracer and Socket Gloves"),
 	Train(132, "Enchanting", 5992, 400, "the ring enchants; it enchants its own gear on the way"),
@@ -214,16 +223,13 @@ UnBotCommands = {
 	Train(142, "First Aid", 5662, 400, "the best bandages; it may stop a little short of 400"),
 	{id = 169, slot = "trainprof", icon = 1890, type = 5, title = "Train Fishing",
 		help = "Target bot(s) level Fishing to 450.",
-		detail = "The bot gets a pole if it has none, walks to water, visits the trainer for each new rank, and sells and banks when its bags fill up. At 450 it goes on fishing. Summon, any movement, or Stop Training ends it.",
+		detail = "The bot gets a pole if it has none, walks to water, visits the trainer for each new rank, and sells and banks when its bags fill up. At 450 it goes on fishing. Summon, any movement, or Stop Action ends it.",
 		send = "fish train"},
-	{id = 170, slot = "trainprof", icon = 5912, type = 5, title = "Stop Training",
-		help = "Target bot(s) stop training a profession, Fishing, or riding.",
-		detail = "They return to their stance and movement.",
-		send = "stop training"},
 	{id = 154, slot = "trainprof", icon = 3006, type = 5, title = "Check Skills",
 		help = "Lists the profession skills of target bot(s).", send = "skills"},
 
 	-- S11 Use Profession
+	StopAction(171, "useprof"),
 	{id = 106, slot = "useprof", icon = 5993, type = 5, title = "Fish",
 		help = "Target bot(s) fish.",
 		detail = "The bot gets a pole if it has none, walks to water, opens what it catches, and sells and banks when its bags fill up. It trains no ranks. Summon, any movement, or Stop Action ends it.",
@@ -236,10 +242,6 @@ UnBotCommands = {
 		help = "Target bot(s) get the gathering tools they are missing.",
 		detail = "Skinning Knife, Mining Pick, and Fishing Pole, each only with that skill. The bot looks in its bags, its bank, and the guild bank before it buys one.",
 		send = "buy tools"},
-	{id = 171, slot = "useprof", icon = 5912, type = 5, title = "Stop Action",
-		help = "Target bot(s) stop fishing, gathering, or crafting.",
-		detail = "It also breaks off a cast in progress out of combat. Training goes on; Stop Training ends that. They return to their stance and movement.",
-		send = "stop action"},
 	{id = 172, slot = "useprof", icon = 330, type = 2, todo = true, title = "Craft",
 		help = "Opens one bot's recipes to craft from.",
 		detail = "The bot will take materials from its bags and guild bank tabs 1 and 2, buy the rest from vendors, and keep what it makes.",
