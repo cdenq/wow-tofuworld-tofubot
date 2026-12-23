@@ -28,6 +28,7 @@ UnBotSlots = {
 	{key = "gearup", name = "Gear Up"},
 	{key = "behavior", name = "Behavior"},
 	{key = "formation", name = "Formation", default = 155},
+	{key = "mount", name = "Mount"},
 	{key = "grouping", name = "Grouping"},
 	{key = "admin", name = "Admin"},
 };
@@ -36,6 +37,8 @@ local ONE_STANCE = "Only one stance can be selected at a time. A stance never ch
 local ONE_MOVEMENT = "Only one movement can be selected at a time. A movement never changes the stance.";
 local MOVEMENT_ENDS = " Also ends profession work, a quest giver errand, and a corpse run.";
 local BACK_TO_WORK = " If attacked, the bot fights, then goes back to work.";
+local ONE_MOUNT = "Only one mount setting can be selected at a time.";
+local MOUNT_NOTE = " They get off to loot, eat, heal, buff, work, and fight.";
 local ONE_FORMATION = "Only one formation can be selected at a time.";
 local SHAPE_NOTE = ONE_FORMATION.." Takes shape when you stop moving, out of combat only.";
 local OVERRIDE_NOTE = "Runs over the stance until the target is dead, then the stance returns. Follow, Pacifist, and Passive call it off, and so does moving more than 100 yards away. Bots on Full Stay fight only what is in reach; bots on Hold Ground stay within 10 yards of their spot.";
@@ -248,10 +251,6 @@ UnBotCommands = {
 		help = "Opens one bot's recipes to craft from.",
 		detail = "The bot will take materials from its bags and guild bank tabs 1 and 2, buy the rest from vendors, and keep what it makes.",
 		send = "craftlist"},
-	{id = 173, slot = "useprof", icon = 1688, type = 5, todo = true, family = "Order", title = "Deposit Crafted",
-		help = "Target bot(s) put what they crafted into the guild bank.",
-		detail = "They keep one of each item their own professions need.",
-		send = "deposit crafted"},
 	{id = 174, slot = "useprof", icon = 5992, type = 2, todo = true, family = "Order", title = "Enchant",
 		help = "Opens one bot's enchants for your gear.",
 		detail = "Pick an enchant, then your item, and the bot trades you to cast it.",
@@ -266,16 +265,33 @@ UnBotCommands = {
 		help = "Opens one bot's bags.",
 		detail = "Pick what a click does: View, Equip, Use, Sell, or Destroy. The Equipment button shows what it wears.",
 		send = "c"},
+	{id = 183, slot = "gearup", icon = 3057, type = 5, family = "Order", title = "Sell and Restock",
+		help = "Target bot(s) walk to a vendor, sell their junk, repair, and buy ammo and reagents.",
+		detail = "They pay with their own gold and go on to a second vendor when the first does not sell what they need. They also do this by themselves when you open a vendor, unless Manage Auto-Behaviors turns it off. Summon, any movement, or Stop Action ends it.",
+		send = "sell and restock"},
+	{id = 173, slot = "gearup", icon = 1688, type = 5, family = "Order", title = "Deposit to Guild Bank",
+		help = "Target bot(s) walk to a guild vault and deposit their items and gold.",
+		detail = "They keep what they need: gear they would wear, reagents, ammo, tools, some potions and bandages, and their own gold allowance. They also do this by themselves when you open the guild bank, unless Manage Auto-Behaviors turns it off. Summon, any movement, or Stop Action ends it.",
+		send = "deposit guild bank"},
+	{id = 184, slot = "gearup", icon = 3839, type = 5, family = "Control", title = "Sync Hearthstone",
+		help = "Target bot(s) set their hearthstone to the same inn as yours.",
+		detail = "Works from anywhere. They also do this by themselves when you set yours, unless Manage Auto-Behaviors turns it off.",
+		send = "sync hearthstone"},
+	{id = 17, slot = "gearup", icon = 3006, type = 4, family = "Order", title = "Learn from Trainer", targeting = "Target a trainer first. Sent to the whole group.", help = "Your bots learn everything your target can teach them.", send = "trainer learn"},
 	{id = 161, slot = "gearup", icon = 281, type = 5, family = "Order", title = "Train Riding",
 		help = "Target bot(s) learn riding up to your skill, then buy the mounts for it.",
 		detail = "They walk to the trainer and the vendor, pay with their own gold, and say how much more they need. Summon, any movement, or Stop Action ends it.",
 		send = "train riding"},
-	{id = 17, slot = "gearup", icon = 3006, type = 4, family = "Order", title = "Learn from Trainer", targeting = "Target a trainer first. Sent to the whole group.", help = "Your bots learn everything your target can teach them.", send = "trainer learn"},
 	{id = 24, slot = "gearup", icon = 2212, type = 5, family = "Order", title = "Loot Nearby", help = "Target bot(s) loot the corpses and chests near them once.", send = "add all loot"},
 	{id = 177, slot = "gearup", icon = 5439, type = 5, todo = true, family = "Order", title = "Self Buffs",
 		help = "Target bot(s) put on their own lasting upgrades.",
 		detail = "For example runeforging, poisons, and weapon stones.",
 		send = "self buffs"},
+	{id = 185, slot = "gearup", icon = 3421, type = 5, realize = "CommandShowAutoBehaviors", family = "Setting: Auto-Behaviors", title = "Manage Auto-Behaviors",
+		targeting = "Opens for the target bot only, or for the whole group if no target.",
+		help = "Opens a window to turn what your bots do by themselves on or off.",
+		detail = "Guild bank deposits, selling and restocking, hearthstone, class spells, talent points, and better gear. Everything is on until you turn it off.",
+		send = "auto behaviors"},
 	{id = 3, slot = "gearup", icon = 1178, type = 6, family = "Control", title = "Initialize Class Bots",
 		help = "Rebuilds target class bot(s) at your level.",
 		detail = "Works only on class bots, never on your own characters. Their gear, bags, spells, quests, and talents are wiped and made new for your level and item level.",
@@ -307,13 +323,30 @@ UnBotCommands = {
 	{id = 182, slot = "formation", icon = 3868, type = 4, family = "Setting: Formation", realize = "CommandToggleFormationDistance", clickText = "Left-click to switch", title = "Distance", help = "Switches your bots between Close and Wide, in the formation they are in.", detail = "Wide puts circles, Arrow, and Single File twice as far out, spreads rows to 8 yards between bots, and makes Single Follow hang back. The button shows the setting for every formation you pick next. Starts at Close each time you log in.", send = "formation wide"},
 	{id = 46, slot = "formation", icon = 562, type = 5, family = "Control", title = "Show Formation", help = "Target bot(s) say which formation they are using.", send = "formation"},
 
-	-- S15 Grouping
+	-- S15 Mount
+	{id = 186, slot = "mount", icon = 134, type = 5, family = "Setting: Mount", title = "Auto Mount",
+		help = "Target bot(s) ride when you ride, on the best match for your mount.",
+		detail = ONE_MOUNT.." This is the default. They get off when you do.", send = "set mount auto"},
+	{id = 187, slot = "mount", icon = 281, type = 5, family = "Setting: Mount", title = "Ground Mount",
+		help = "Target bot(s) stay on a ground mount.",
+		detail = ONE_MOUNT.." They stay on the ground when you fly."..MOUNT_NOTE.." Without a ground mount they use a flying mount on the ground, then their travel form.", send = "set mount ground"},
+	{id = 188, slot = "mount", icon = 247, type = 5, family = "Setting: Mount", title = "Flying Mount",
+		help = "Target bot(s) stay on a flying mount.",
+		detail = ONE_MOUNT.." Where they cannot fly, or without a flying mount, they use a ground mount, then their travel form."..MOUNT_NOTE, send = "set mount flying"},
+	{id = 189, slot = "mount", icon = 77, type = 5, family = "Setting: Mount", title = "Travel Form",
+		help = "Druids stay in Travel Form and shamans in Ghost Wolf.",
+		detail = ONE_MOUNT.." Every other class goes on foot."..MOUNT_NOTE, send = "set mount form"},
+	{id = 190, slot = "mount", icon = 1391, type = 5, family = "Setting: Mount", title = "On Foot",
+		help = "Target bot(s) never mount.",
+		detail = ONE_MOUNT.." They stay on foot even when you ride or fly.", send = "set mount foot"},
+
+	-- S16 Grouping
 	{id = 83, slot = "grouping", icon = 3596, type = 6, family = "Control", title = "Set Group Online", help = "Offline target bot(s) log in.", detail = "Click an offline bot's party or raid frame to target it.", send = ".playerbot bot add *", sendTarget = ".playerbot bot add %s"},
 	{id = 82, slot = "grouping", icon = 402, type = 6, family = "Control", title = "Set Group Offline", help = "Target bot(s) log out.", detail = "They stay in your party or raid and come back with Set Group Online.", send = ".playerbot bot remove *", sendTarget = ".playerbot bot remove %s"},
 	{id = 77, slot = "grouping", icon = 5760, type = 1, realize = "CommandShowInviteClassBot", family = "Control", title = "Invite ClassBot", help = "Opens a window to invite a bot by class and role.", detail = "It comes at your level with random gear.", send = "class bots"},
 	{id = 74, slot = "grouping", icon = 3513, type = 1, realize = "CommandShowInviteAltbots", family = "Control", title = "Invite Altbots", help = "Opens a window with every character you can bring in as a bot.", detail = "Left-click a name to log it in and invite it; right-click to uninvite it and log it out.", send = "altbots"},
 
-	-- S16 Admin
+	-- S17 Admin
 	{id = 73, slot = "admin", icon = 5946, type = 1, family = "Control", title = "Teleport to Player (GM)", targeting = "Target a player first.", help = "You teleport to your target.", detail = "GM accounts only.", send = ".appear"},
 	{id = 5, slot = "admin", icon = 1125, type = 2, family = "Control", title = "Reset Talents (GM)", help = "Resets one bot's talents.", detail = "GM accounts only.", send = ".reset talents"},
 	{id = 72, slot = "admin", icon = 4662, type = 1, realize = "CommandListIcons", family = "Control", title = "Show All Icons", help = "Opens a window with every icon in the game.", send = "ICONS"},

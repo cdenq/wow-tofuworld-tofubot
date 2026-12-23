@@ -21,6 +21,7 @@ function UnBotCloseAll()
 	UnBotClearAllQRFrame();
 	UnBotClearAllStrategyFrame();
 	UnBotHideInviteWindows();
+	UnBotHideAutoBehaviors();
 	UnBotFrame:Hide();
 	if (type(UnBotCharConfig) ~= "table") then
 		UnBotCharConfig = {};

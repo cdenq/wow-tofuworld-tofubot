@@ -378,6 +378,9 @@ local function BuildWindow(name, title, width, height, footer)
 	return window;
 end
 
+-- The same look for other windows (AutoBehaviors.lua).
+UnBotWindowParts = {Text = NewText, Flat = Flat, Window = BuildWindow};
+
 local function SetIcon(texture, path)
 	texture:SetTexture(path);
 	texture:SetTexCoord(0.08, 0.92, 0.08, 0.92);

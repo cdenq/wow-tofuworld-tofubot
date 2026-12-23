@@ -3,6 +3,7 @@ function CommandUnBotSetting(index)
 	UnBotHideAllSubFrame();
 	UnBotCloseAllBagsFrame();
 	UnBotHideInviteWindows();
+	UnBotHideAutoBehaviors();
 	
 	if (InspectFrame and InspectFrame:IsShown()) then
 		DisplayInfomation("InspectFrame_Show "..UnitName(InspectFrame.unit)..", Name "..InspectFrame:GetName());
