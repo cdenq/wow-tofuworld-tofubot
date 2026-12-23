@@ -56,7 +56,7 @@ end
 -- One Stop Action in both profession menus: "stop profession" ends every profession job, training included. An id belongs to one slot, so each menu has its own.
 local function StopAction(id, slot)
 	return {id = id, slot = slot, icon = 5912, type = 5, family = "Control", title = "Stop Action",
-		help = "Target bot(s) stop training, fishing, gathering, or getting tools.",
+		help = "Target bot(s) stop training, fishing, gathering, getting tools, or reviving.",
 		detail = "Ends any profession work, riding training included. They return to their stance and movement.",
 		send = "stop profession"};
 end
@@ -157,9 +157,9 @@ UnBotCommands = {
 		help = "Dead target bot(s) run back to their body and revive there.",
 		detail = "Releases the spirit first if needed. If the bot has to wait before it can revive, or cannot reach its body, the Playerbots channel says so.",
 		send = "reclaim"},
-	{id = 168, slot = "prep", icon = 5639, type = 5, todo = true, family = "Order", title = "Revive via Spell or Item",
-		help = "Target bot(s) revive the dead with their spells, then with items.",
-		detail = "Other revivers first, then players, then everyone else. Whoever is revived helps.",
+	{id = 168, slot = "prep", icon = 5639, type = 5, family = "Order", title = "Revive via Spell or Item",
+		help = "Target bot(s) revive the dead of your group within 30 yards of them, with a spell or else with an item.",
+		detail = "Those who can revive others come first, and players before bots. Bots drink when they are short of mana, and bots revived on the way help. Accept your own revive. The Playerbots channel says who was revived and why a bot had to stop.",
 		send = "revive party"},
 	{id = 18, slot = "prep", icon = 569, type = 5, family = "Order", title = "Release Spirit",
 		help = "Dead target bot(s) release their spirit.",
