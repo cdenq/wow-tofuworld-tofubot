@@ -36,9 +36,9 @@ UnBotSlots = {
 local ONE_STANCE = "Only one stance can be selected at a time. A stance never changes the movement.";
 local ONE_MOVEMENT = "Only one movement can be selected at a time. A movement never changes the stance.";
 local MOVEMENT_ENDS = " Also ends profession work, a quest giver errand, and a corpse run.";
-local BACK_TO_WORK = " If attacked, the bot fights, then goes back to work.";
+local FIGHT_ENDS = " A fight ends it too: press the button again afterwards.";
 local ONE_MOUNT = "Only one mount setting can be selected at a time.";
-local MOUNT_NOTE = " They get off to loot, eat, heal, cure, work, and fight.";
+local MOUNT_NOTE = " They get off to loot, rest up, heal, cure, work, and fight.";
 local ONE_FORMATION = "Only one formation can be selected at a time.";
 local SHAPE_NOTE = ONE_FORMATION.." Takes shape when you stop moving, out of combat only.";
 local OVERRIDE_NOTE = "Runs over the stance until the target is dead, then the stance returns. Follow, Pacifist, and Passive call it off, and so does moving more than 100 yards away. Bots on Full Stay fight only what is in reach; bots on Hold Ground stay within 10 yards of their spot.";
@@ -56,12 +56,12 @@ local function Attack(id, role, who, badge)
 		send = send};
 end
 
--- One Stop Action in both profession menus: "stop profession" ends every profession job, training included. An id belongs to one slot, so each menu has its own.
+-- One Stop Action in both profession menus: "stop" ends whatever task a bot is on. An id belongs to one slot, so each menu has its own.
 local function StopAction(id, slot)
 	return {id = id, slot = slot, icon = 5912, type = 5, family = "Control", title = "Stop Action",
-		help = "Target bot(s) stop training, fishing, gathering, getting tools, or reviving.",
-		detail = "Ends any profession work, riding training included. They return to their stance and movement.",
-		send = "stop profession"};
+		help = "Target bot(s) stop what they are doing: training, fishing, gathering, reviving, resting, or any other task.",
+		detail = "Ends any task. They return to their stance and movement.",
+		send = "stop"};
 end
 
 local function VehicleSpell(id, n)
@@ -78,7 +78,7 @@ local function Train(id, profession, icon, target, why)
 	return {id = id, slot = "trainprof", icon = icon, type = 5, family = "Order",
 		title = "Train "..profession,
 		help = "Target bot(s) level "..profession.." to "..target.." at the guild hub.",
-		detail = "Goal: "..why..". The bot first gets its tools, then uses materials from its bags and guild bank tabs 1 and 2, trains at the hub, and puts leftovers back. Missing gold, a recipe, or materials: it waits at the guild bank and says what it needs. Summon, any movement, or Stop Action ends it."..BACK_TO_WORK,
+		detail = "Goal: "..why..". The bot first gets its tools, then uses materials from its bags and guild bank tabs 1 and 2, trains at the hub, and puts leftovers back. Missing gold, a recipe, or materials: it waits at the guild bank and says what it needs. Summon, any movement, or Stop Action ends it."..FIGHT_ENDS,
 		send = "train "..string.lower(profession)};
 end
 
@@ -153,8 +153,8 @@ UnBotCommands = {
 		detail = "Out of combat only. They keep at it for up to 2 minutes and buff before they heal. Bots on Dailies skip their group buffs out of combat, and bots on Passive skip every buff.",
 		send = "rebuff"},
 	{id = 167, slot = "prep", icon = 1722, type = 5, family = "Order", title = "Rest Up",
-		help = "Target bot(s) sit down and restore health and mana.",
-		detail = "Out of combat and off their mounts only. Bots on Passive do not.",
+		help = "Target bot(s) sit down until their health and mana are full.",
+		detail = "Out of combat only. A fight, Stop Action, or any movement ends it. Manage Auto-Behaviors has a switch that does this for them at half health or mana.",
 		send = "eat"},
 	{id = 163, slot = "prep", icon = 5650, type = 5, family = "Order", title = "Revive at Corpse",
 		help = "Dead target bot(s) run back to their body and revive there.",
@@ -228,7 +228,7 @@ UnBotCommands = {
 	Train(142, "First Aid", 5662, 400, "the best bandages; it may stop a little short of 400"),
 	{id = 169, slot = "trainprof", icon = 1890, type = 5, family = "Order", title = "Train Fishing",
 		help = "Target bot(s) level Fishing to 450.",
-		detail = "The bot gets a pole if it has none, walks to water, visits the trainer for each new rank, and sells and banks when its bags fill up. At 450 it goes on fishing. Summon, any movement, or Stop Action ends it."..BACK_TO_WORK,
+		detail = "The bot gets a pole if it has none, walks to water, visits the trainer for each new rank, and sells and banks when its bags fill up. At 450 it goes on fishing. Summon, any movement, or Stop Action ends it."..FIGHT_ENDS,
 		send = "fish train"},
 	{id = 154, slot = "trainprof", icon = 3006, type = 5, family = "Control", title = "Check Skills",
 		help = "Lists the profession skills of target bot(s).", send = "skills"},
@@ -237,11 +237,11 @@ UnBotCommands = {
 	StopAction(171, "useprof"),
 	{id = 106, slot = "useprof", icon = 5993, type = 5, family = "Order", title = "Fish",
 		help = "Target bot(s) fish.",
-		detail = "The bot gets a pole if it has none, walks to water, opens what it catches, and sells and banks when its bags fill up. It trains no ranks. Summon, any movement, or Stop Action ends it."..BACK_TO_WORK,
+		detail = "The bot gets a pole if it has none, walks to water, opens what it catches, and sells and banks when its bags fill up. It trains no ranks. Summon, any movement, or Stop Action ends it."..FIGHT_ENDS,
 		send = "fish"},
 	{id = 150, slot = "useprof", icon = 5994, type = 5, family = "Order", title = "Gather",
 		help = "Target bot(s) gather the herbs, ore, and skins within 40 yards.",
-		detail = "Each bot takes what it has the skill and tool for, then returns to what it was doing. Summon, any movement, or Stop Action ends it."..BACK_TO_WORK,
+		detail = "Each bot takes what it has the skill and tool for, then returns to what it was doing. Summon, any movement, or Stop Action ends it."..FIGHT_ENDS,
 		send = "harvest"},
 	{id = 108, slot = "useprof", icon = 2051, type = 5, family = "Order", title = "Purchase Gathering Tools",
 		help = "Target bot(s) get the gathering tools they are missing.",

@@ -23,6 +23,7 @@ local ROWS = {
 	{key = "spells", title = "Learn Class Spells", when = "at level-up and at your class trainer", help = "Your bots buy their new class spells when they level up, and when you open your class trainer. After turning this back on, they catch up at the next of these."},
 	{key = "talents", title = "Spend Talent Points", when = "at level-up", help = "Your bots spend their talent points when they level up. After turning this back on, they spend the saved points at the next level-up."},
 	{key = "equip", title = "Equip Better Items", when = "when they get one", help = "Your bots put on quest rewards and loot that are better than what they wear. Ammo is always put on."},
+	{key = "rest", title = "Rest Up", when = "at half health or mana, out of combat", help = "Your bots sit down when their health or mana is at half or less, and get up when both are full. Not on Passive, and not while they are more than 30 yards behind you. While this is on, a bot you call away from a meal sits down again. Off: they rest only when you press Rest Up."},
 	{title = "Loot, Gather, and Roll", when = "work in progress", help = "Work in progress. Bots do not loot, gather, or roll on items by themselves yet. Loot Nearby and Gather do it on command."},
 };
 
