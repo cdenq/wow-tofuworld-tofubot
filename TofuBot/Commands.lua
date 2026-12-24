@@ -31,7 +31,7 @@ TofuBotSlots = {
 	{key = "behavior", name = "Behavior"},
 	{key = "formation", name = "Formation", default = 155},
 	{key = "mount", name = "Mount"},
-	{key = "grouping", name = "Grouping"},
+	{key = "grouping", name = "Grouping", default = 83},
 	{key = "admin", name = "Admin"},
 };
 
