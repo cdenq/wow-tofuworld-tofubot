@@ -11,7 +11,6 @@ local FONT = "Fonts\\FRIZQT__.TTF";
 
 local GOLD = {1, 0.82, 0};
 local WHITE = {0.95, 0.94, 0.90};
-local GREY = {0.60, 0.58, 0.54};
 local SOFT = {0.73, 0.71, 0.67};
 local GREEN = {0.37, 0.88, 0.37};
 local YELLOW = {1, 1, 0.4};
@@ -47,8 +46,8 @@ local SIDES = {
 	a = {name = "Alliance", icon = "Interface\\Icons\\INV_BannerPVP_02"},
 	h = {name = "Horde", icon = "Interface\\Icons\\INV_BannerPVP_01"},
 };
-local ROLES = {t = "Tank", h = "Healer", m = "mDPS", r = "rDPS", n = "None"};
-local ROLE_ORDER = {t = 1, h = 2, m = 3, r = 4, n = 5};
+local ROLES = {t = "Tank", h = "Healer", m = "mDPS", r = "rDPS", o = "Other", n = "None"};
+local ROLE_ORDER = {t = 1, h = 2, m = 3, r = 4, o = 5, n = 6};
 -- What the server can roll per class and role (BotInvite.cpp, ROLE_SPECS).
 local CLASS_ROLES = {
 	{1, "t", "Protection"}, {1, "m", "Arms or Fury"},
@@ -104,13 +103,37 @@ local function ReadGroup()
 	end
 end
 
-local function FromText(from)
-	if (bit.band(from, FROM_ACCOUNT) > 0) then
-		return "Account";
-	elseif (bit.band(from, FROM_FRIEND) > 0) then
-		return "Friend";
+-- Everything that is true of a character, so a guilded alt of his own is under Guild and under Account.
+local function FromList(from)
+	local list = {};
+	if (bit.band(from, FROM_GUILD) > 0) then
+		list[#list + 1] = "Guild";
 	end
-	return "Guild";
+	if (bit.band(from, FROM_FRIEND) > 0) then
+		list[#list + 1] = "Friend";
+	end
+	if (bit.band(from, FROM_ACCOUNT) > 0) then
+		list[#list + 1] = "Account";
+	end
+	if (#list == 0) then
+		list[1] = "Other";
+	end
+	return list;
+end
+
+-- None only when neither spec has talents: a missing second spec says nothing about the first.
+local function RoleList(main, off)
+	local list = {};
+	if (main ~= "n") then
+		list[#list + 1] = main;
+	end
+	if (off ~= "n") then
+		list[#list + 1] = off;
+	end
+	if (#list == 0) then
+		list[1] = "n";
+	end
+	return list;
 end
 
 local function ClassColor(classId)
@@ -150,12 +173,9 @@ local function PaintFilter(button)
 	button.text:SetTextColor(color[1], color[2], color[3]);
 end
 
--- A row is open to a value when nothing in it is picked, or that value is.
+-- A lit button shows its rows, a dark one hides them. A character with several values shows when one of them is lit.
 local function FilterAllows(window, group, ...)
 	local picked = window.filters[group];
-	if (next(picked) == nil) then
-		return true;
-	end
 	for i = 1, select("#", ...) do
 		if (picked[select(i, ...)]) then
 			return true;
@@ -164,7 +184,7 @@ local function FilterAllows(window, group, ...)
 	return false;
 end
 
--- groups: { {key, label, { {value, text, color}, ... }}, ... }. Returns the height used.
+-- groups: { {key, label, { {value, text, color}, ... }, dark = {[value] = true}}, ... }; every button not in dark starts lit. Returns the height used.
 local function BuildFilters(window, groups, width)
 	local y = -44;
 	window.filters = {};
@@ -197,17 +217,33 @@ local function BuildFilters(window, groups, width)
 				window.filters[key][choice[1]] = on or nil;
 				PaintFilter(self);
 			end;
-			button:SetScript("OnClick", function(self)
-				self:Pick(not self.on);
+			button:RegisterForClicks("LeftButtonUp", "RightButtonUp");
+			button:SetScript("OnClick", function(self, click)
+				if (click == "RightButton") then
+					-- Only this one; the whole row again when it was already the only one.
+					local lit = 0;
+					for _ in pairs(window.filters[key]) do
+						lit = lit + 1;
+					end
+					local all = self.on and lit == 1;
+					for _, other in ipairs(group[3]) do
+						window.filterButtons[key .. other[1]]:Pick(all or other[1] == choice[1]);
+					end
+				else
+					self:Pick(not self.on);
+				end
 				window:Refresh();
 			end);
-			PaintFilter(button);
+			button:Pick(not (group.dark and group.dark[choice[1]]));
 			window.filterButtons[key .. choice[1]] = button;
 			x = x + w + 5;
 		end
 		y = y - 26;
 	end
-	return -y;
+	local hint = NewText(window, 11, SOFT);
+	hint:SetPoint("TOPLEFT", window, "TOPLEFT", 76, y - 1);
+	hint:SetText("Left-click a filter to show or hide it; right-click to show only that one.");
+	return -y + 16;
 end
 
 local function SortRows(window, rows)
@@ -236,6 +272,11 @@ local function PaintHeaders(window)
 end
 
 local function PaintRows(window)
+	if (#window.shown == 0 and not window.loading) then
+		window.empty:Show();
+	else
+		window.empty:Hide();
+	end
 	-- The update first: it moves the offset when the list has become shorter.
 	FauxScrollFrame_Update(window.scroll, #window.shown, #window.rows, ROW_HEIGHT);
 	local offset = FauxScrollFrame_GetOffset(window.scroll);
@@ -253,7 +294,6 @@ local function PaintRows(window)
 					cell:SetTextColor(color[1], color[2], color[3]);
 				end
 			end
-			row:SetAlpha(window.dim and window.dim(entry) and 0.55 or 1);
 			row:Show();
 			if (GameTooltip:IsOwned(row)) then
 				window.tip(row);
@@ -271,6 +311,11 @@ local function BuildTable(window, top, bottom, width, height)
 	box:SetWidth(width - 32);
 	box:SetHeight(height - top - bottom);
 	Flat(box, 0.04, 0.04, 0.07, {0.29, 0.28, 0.25});
+
+	window.empty = NewText(box, 12, SOFT, "CENTER");
+	window.empty:SetPoint("TOP", box, "TOP", 0, -40);
+	window.empty:SetText("Nothing matches the filters.");
+	window.empty:Hide();
 
 	window.headers = {};
 	local x = 1;
@@ -404,8 +449,14 @@ local function ClassChoices()
 	return choices;
 end
 
+-- The faction row starts with only his own faction lit.
+local function OtherSide()
+	return {[UnitFactionGroup("player") == "Horde" and "a" or "h"] = true};
+end
+
 local SIDE_CHOICES = {{"a", "Alliance"}, {"h", "Horde"}};
 local ROLE_CHOICES = {{"t", "Tank"}, {"h", "Healer"}, {"m", "mDPS"}, {"r", "rDPS"}};
+local ALT_ROLE_CHOICES = {{"t", "Tank"}, {"h", "Healer"}, {"m", "mDPS"}, {"r", "rDPS"}, {"o", "Other"}, {"n", "None"}};
 
 -- ---------------- Invite Altbots
 
@@ -416,18 +467,16 @@ local function BuildAltWindow()
 
 	local legend = NewText(window, 12, WHITE, "RIGHT");
 	legend:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -18, 14);
-	legend:SetText("|cff5fe05fIn group|r   |cffffff66Joining|r   Offline   |cff98948aIn use by a player|r");
+	legend:SetText("|cff5fe05fIn group|r   |cffffff66Joining|r   Offline or free");
 
 	window.columns = {
 		{title = "Side", width = 48, icon = true, value = function(e) return e.side; end, paint = function(cell, e) SetIcon(cell, SIDES[e.side].icon); end},
-		{title = "From", width = 76, value = function(e) return e.fromText; end, paint = function(e) return e.fromText, SOFT; end},
+		{title = "From", width = 136, value = function(e) return e.fromText; end, paint = function(e) return e.fromText, SOFT; end},
 		{title = "Name", width = 130, value = function(e) return e.name; end, paint = function(e)
 			if (inGroup[e.name]) then
 				return e.name, GREEN;
 			elseif (joining[e.name]) then
 				return e.name, YELLOW;
-			elseif (used[e.name]) then
-				return e.name, GREY;
 			end
 			return e.name, WHITE;
 		end},
@@ -443,19 +492,18 @@ local function BuildAltWindow()
 		{title = "iLvl", width = 54, value = function(e) return e.itemLevel; end, paint = function(e) return e.itemLevel, WHITE; end},
 		{title = "Main", width = 66, value = function(e) return ROLE_ORDER[e.main]; end, paint = function(e) return ROLES[e.main], WHITE; end},
 		{title = "Off", width = 66, value = function(e) return ROLE_ORDER[e.off]; end, paint = function(e) return ROLES[e.off], SOFT; end},
-		{title = "Zone", width = 232, value = function(e) return e.zone; end, paint = function(e) return e.zone, SOFT; end},
+		{title = "Zone", width = 172, value = function(e) return e.zone; end, paint = function(e) return e.zone, SOFT; end},
 	};
 	window.sortColumn = 3;
 	window.sortDown = false;
 	window.shown = {};
 
 	local top = BuildFilters(window, {
-		{"side", "Faction", SIDE_CHOICES},
-		{"from", "From", {{"Guild", "Guild"}, {"Friend", "Friend"}, {"Account", "Account"}}},
+		{"side", "Faction", SIDE_CHOICES, dark = OtherSide()},
+		{"from", "From", {{"Guild", "Guild"}, {"Friend", "Friend"}, {"Account", "Account"}, {"Other", "Other"}}, dark = {Friend = true, Account = true, Other = true}},
 		{"class", "Class", ClassChoices()},
-		{"role", "Role", ROLE_CHOICES},
+		{"role", "Role", ALT_ROLE_CHOICES, dark = {o = true, n = true}},
 	}, width);
-	window.dim = function(e) return used[e.name] and not inGroup[e.name]; end;
 	window.tip = function(row)
 		local e = row.entry;
 		if (not e) then
@@ -471,8 +519,6 @@ local function BuildAltWindow()
 			state = "In your group.";
 		elseif (joining[e.name]) then
 			state = "Logging in or joining.";
-		elseif (used[e.name]) then
-			state = "In use by another player.";
 		elseif (mine[e.name]) then
 			state = "Online as your bot, not in your group.";
 		end
@@ -480,9 +526,6 @@ local function BuildAltWindow()
 		GameTooltip:Show();
 	end;
 	window.click = function(e, button)
-		if (used[e.name] and not inGroup[e.name]) then
-			return;
-		end
 		if (button == "RightButton") then
 			if (inGroup[e.name] or mine[e.name] or joining[e.name]) then
 				Send("remove " .. e.name);
@@ -497,15 +540,16 @@ local function BuildAltWindow()
 		self.shown = {};
 		local grouped = 0;
 		for _, e in ipairs(roster) do
-			if (inGroup[e.name]) then
+			if (inGroup[e.name] and not used[e.name]) then
 				grouped = grouped + 1;
 			end
-			if (FilterAllows(self, "side", e.side) and FilterAllows(self, "from", e.fromText) and FilterAllows(self, "class", e.classId) and FilterAllows(self, "role", e.main, e.off)) then
+			if (not used[e.name] and FilterAllows(self, "side", e.side) and FilterAllows(self, "from", unpack(e.from)) and FilterAllows(self, "class", e.classId) and FilterAllows(self, "role", unpack(e.roles))) then
 				table.insert(self.shown, e);
 			end
 		end
 		SortRows(self, self.shown);
 		PaintHeaders(self);
+		self.loading = not received;
 		PaintRows(self);
 		if (received) then
 			self.summary:SetText(#self.shown .. " shown, " .. grouped .. " in your group");
@@ -551,11 +595,10 @@ local function BuildClassWindow()
 	end
 
 	local top = BuildFilters(window, {
-		{"side", "Faction", SIDE_CHOICES},
+		{"side", "Faction", SIDE_CHOICES, dark = OtherSide()},
 		{"class", "Class", ClassChoices()},
 		{"role", "Role", ROLE_CHOICES},
 	}, width);
-	window.filterButtons["side" .. (UnitFactionGroup("player") == "Horde" and "h" or "a")]:Pick(true);
 	window.tip = function(row)
 		local e = row.entry;
 		if (not e) then
@@ -613,11 +656,13 @@ local function AddCharacters(body)
 	for _, text in ipairs(Split(body, "~")) do
 		local f = Split(text, "^");
 		local race, classId = tonumber(f[2]), tonumber(f[4]);
+		local from = FromList(tonumber(f[9]) or 0);
+		local main, off = ROLES[f[7]] and f[7] or "n", ROLES[f[8]] and f[8] or "n";
 		if (#f >= 10 and RACES[race] and CLASSES[classId]) then
 			table.insert(incoming, {
 				name = f[1], race = race, raceName = RACES[race].name, side = RACES[race].side, gender = tonumber(f[3]) or 0,
 				classId = classId, className = CLASSES[classId].name, level = tonumber(f[5]) or 0, itemLevel = tonumber(f[6]) or 0,
-				main = ROLES[f[7]] and f[7] or "n", off = ROLES[f[8]] and f[8] or "n", fromText = FromText(tonumber(f[9]) or 0), zone = f[10],
+				main = main, off = off, roles = RoleList(main, off), from = from, fromText = table.concat(from, ", "), zone = f[10],
 			});
 		end
 	end
