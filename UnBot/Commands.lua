@@ -284,9 +284,9 @@ UnBotCommands = {
 	Process(207, "Opening: Open All", "Open All", 1460, "Target bot(s) open the containers in their bags.", "open containers"),
 
 	-- S11 Gear Up
-	{id = 176, slot = "gearup", icon = 2888, type = 2, realize = "CommandUnBotItemList", family = "Control", title = "Manage Inventory",
-		help = "Opens one bot's bags.",
-		detail = "Pick what a click does: View, Equip, Use, Sell, or Destroy. The Equipment button shows what it wears.",
+	{id = 176, slot = "gearup", icon = 2888, type = 2, realize = "CommandShowInventory", family = "Control", title = "Manage Inventory",
+		help = "Opens one bot's gear, bags, and bank.",
+		detail = "Equip, open, use, or move its items, mark them for the next Sell and Restock, or destroy them. One bot at a time, never the whole group.",
 		send = "c"},
 	{id = 183, slot = "gearup", icon = 3057, type = 5, family = "Order", title = "Sell and Restock",
 		help = "Target bot(s) walk to a vendor, sell their junk, repair, and buy ammo and reagents.",

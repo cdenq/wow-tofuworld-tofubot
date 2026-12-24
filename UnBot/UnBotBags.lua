@@ -1,9 +1,6 @@
-﻿-- Window types: 1 bot bags ("c"), 2 bot spells ("spells"), 3 vehicle spells ("vcast ?", Tofu), 4 quest items ("qitem ?", Tofu).
--- What a click in the inventory window whispers, before the item link.
-local UNBOT_ITEM_EQUIP, UNBOT_ITEM_USE, UNBOT_ITEM_SELL, UNBOT_ITEM_DESTROY = "e ", "u ", "s ", "destroy ";
-
+﻿-- The inventory window is Inventory.lua. Window types: 2 bot spells ("spells"), 3 vehicle spells ("vcast ?", Tofu), 4 quest items ("qitem ?", Tofu).
 function UnBotIsItemBags(bagsType)
-	return bagsType == 1 or bagsType == 4;
+	return bagsType == 4;
 end
 
 function UnBotIsSpellBags(bagsType)
@@ -175,119 +172,6 @@ function UnBotShowButtonTips(newFrame, fromParent)
 	end
 end
 
-local function CreateBagsTypeOptions(fromParent, checkedIndex)
-	if (fromParent == nil or checkedIndex == nil) then
-		return nil;
-	end
-	local newFrame = CreateFrame("CheckButton",fromParent:GetName().."BagsType1",fromParent,"UnBotBagsTypeTemplate");
-	newFrame.title = newFrame:CreateFontString(newFrame:GetName().."Title","ARTWORK");
-	newFrame.title:SetFont("Fonts\\FRIZQT__.TTF",20);
-	newFrame.title:SetTextColor(1.0,0.8,0,1);
-	newFrame.title:SetText("View");
-	newFrame.title:SetPoint("TOPLEFT",newFrame,"TOPRIGHT",2,-5);
-	newFrame.title:SetShadowColor(0,0,0);
-	newFrame.title:SetShadowOffset(1,-1);
-	newFrame:Show();
-	newFrame.parentFrame = fromParent;
-	newFrame.command = nil;
-	newFrame.afterRemove = false;
-	newFrame.parentFrameText = UnBotBagsHeadFrameSetFontText(fromParent.raceName, fromParent.target, " View Items");
-	newFrame:SetPoint("TOPRIGHT", fromParent, "TOPRIGHT", -50, -36 * 1);
-	table.insert(fromParent.optionsType, newFrame);
-	if (checkedIndex == 1) then
-		BagsTypeOptionsClick(newFrame, fromParent, newFrame.afterRemove);
-	end
-	
-	newFrame = CreateFrame("CheckButton",fromParent:GetName().."BagsType2",fromParent,"UnBotBagsTypeTemplate");
-	newFrame.title = newFrame:CreateFontString(newFrame:GetName().."Title","ARTWORK");
-	newFrame.title:SetFont("Fonts\\FRIZQT__.TTF",20);
-	newFrame.title:SetTextColor(1.0,0.8,0,1);
-	newFrame.title:SetText("Equip");
-	newFrame.title:SetPoint("TOPLEFT",newFrame,"TOPRIGHT",2,-5);
-	newFrame.title:SetShadowColor(0,0,0);
-	newFrame.title:SetShadowOffset(1,-1);
-	newFrame:Show();
-	newFrame.parentFrame = fromParent;
-	newFrame.command = UNBOT_ITEM_EQUIP;
-	newFrame.afterRemove = true;
-	newFrame.parentFrameText = UnBotBagsHeadFrameSetFontText(fromParent.raceName, fromParent.target, " Equip Items");
-	newFrame:SetPoint("TOPRIGHT", fromParent, "TOPRIGHT", -50, -36 * 2);
-	table.insert(fromParent.optionsType, newFrame);
-	if (checkedIndex == 2) then
-		BagsTypeOptionsClick(newFrame, fromParent, newFrame.afterRemove);
-	end
-	
-	newFrame = CreateFrame("CheckButton",fromParent:GetName().."BagsType3",fromParent,"UnBotBagsTypeTemplate");
-	newFrame.title = newFrame:CreateFontString(newFrame:GetName().."Title","ARTWORK");
-	newFrame.title:SetFont("Fonts\\FRIZQT__.TTF",20);
-	newFrame.title:SetTextColor(1.0,0.8,0,1);
-	newFrame.title:SetText("Destroy");
-	newFrame.title:SetPoint("TOPLEFT",newFrame,"TOPRIGHT",2,-5);
-	newFrame.title:SetShadowColor(0,0,0);
-	newFrame.title:SetShadowOffset(1,-1);
-	newFrame:Show();
-	newFrame.parentFrame = fromParent;
-	newFrame.command = UNBOT_ITEM_DESTROY;
-	newFrame.afterRemove = true;
-	newFrame.parentFrameText = UnBotBagsHeadFrameSetFontText(fromParent.raceName, fromParent.target, " Destroy Items");
-	newFrame:SetPoint("TOPRIGHT", fromParent, "TOPRIGHT", -50, -36 * 3);
-	table.insert(fromParent.optionsType, newFrame);
-	if (checkedIndex == 3) then
-		BagsTypeOptionsClick(newFrame, fromParent, newFrame.afterRemove);
-	end
-	
-	newFrame = CreateFrame("CheckButton",fromParent:GetName().."BagsType4",fromParent,"UnBotBagsTypeTemplate");
-	newFrame.title = newFrame:CreateFontString(newFrame:GetName().."Title","ARTWORK");
-	newFrame.title:SetFont("Fonts\\FRIZQT__.TTF",20);
-	newFrame.title:SetTextColor(1.0,0.8,0,1);
-	newFrame.title:SetText("Sell");
-	newFrame.title:SetPoint("TOPLEFT",newFrame,"TOPRIGHT",2,-5);
-	newFrame.title:SetShadowColor(0,0,0);
-	newFrame.title:SetShadowOffset(1,-1);
-	newFrame:Show();
-	newFrame.parentFrame = fromParent;
-	newFrame.command = UNBOT_ITEM_SELL;
-	newFrame.afterRemove = true;
-	newFrame.parentFrameText = UnBotBagsHeadFrameSetFontText(fromParent.raceName, fromParent.target, " Sell Items");
-	newFrame:SetPoint("TOPRIGHT", fromParent, "TOPRIGHT", -50, -36 * 4);
-	table.insert(fromParent.optionsType, newFrame);
-	if (checkedIndex == 4) then
-		BagsTypeOptionsClick(newFrame, fromParent, newFrame.afterRemove);
-	end
-	
-	newFrame = CreateFrame("CheckButton",fromParent:GetName().."BagsType5",fromParent,"UnBotBagsTypeTemplate");
-	newFrame.title = newFrame:CreateFontString(newFrame:GetName().."Title","ARTWORK");
-	newFrame.title:SetFont("Fonts\\FRIZQT__.TTF",20);
-	newFrame.title:SetTextColor(1.0,0.8,0,1);
-	newFrame.title:SetText("Use");
-	newFrame.title:SetPoint("TOPLEFT",newFrame,"TOPRIGHT",2,-5);
-	newFrame.title:SetShadowColor(0,0,0);
-	newFrame.title:SetShadowOffset(1,-1);
-	newFrame:Show();
-	newFrame.parentFrame = fromParent;
-	newFrame.command = UNBOT_ITEM_USE;
-	newFrame.afterRemove = true;
-	newFrame.parentFrameText = UnBotBagsHeadFrameSetFontText(fromParent.raceName, fromParent.target, " Use Items");
-	newFrame:SetPoint("TOPRIGHT", fromParent, "TOPRIGHT", -50, -36 * 5);
-	table.insert(fromParent.optionsType, newFrame);
-	if (checkedIndex == 5) then
-		BagsTypeOptionsClick(newFrame, fromParent, newFrame.afterRemove);
-	end
-end
-
-function BagsTypeOptionsClick(self, bagsFrame, afterRemove)
-	for i=1, #(bagsFrame.optionsType) do
-		if (bagsFrame.optionsType[i] ~= self) then
-			bagsFrame.optionsType[i]:SetChecked(false);
-		else
-			bagsFrame.optionsType[i]:SetChecked(true);
-		end
-	end
-	bagsFrame.title:SetText(self.parentFrameText);
-	bagsFrame.command = self.command;
-	bagsFrame.afterRemove = afterRemove;
-end
-
 local function CreateOptionByParent(fromParent,flushFunc)
 	if (fromParent == nil) then
 		return nil;
@@ -346,23 +230,6 @@ local function CreateOptionByParent(fromParent,flushFunc)
 		end
 	end);
 
-	-- Tofu: the inventory window opens the bot's equipment (the client can inspect only a unit it has, so the bot must be targeted).
-	if (fromParent.bagsType == 1) then
-		local gearButton = CreateFrame("Button","BagsFrameGear"..fromParent:GetName(),fromParent,"UIPanelButtonTemplate");
-		gearButton:SetText("Equipment");
-		gearButton:SetWidth(80);
-		gearButton:SetHeight(26);
-		gearButton:SetPoint("BOTTOMLEFT", fromParent, "BOTTOMLEFT", 244, 9);
-		gearButton:SetScript("OnClick", function()
-			if (UnitName("target") ~= fromParent.target) then
-				DisplayInfomation("Target "..fromParent.target.." first.");
-				return;
-			end
-			InspectFrame_Show("target");
-		end);
-		gearButton:Show();
-	end
-
 	local closeFrame = CreateFrame("Button","BGIconsFrame",fromParent,"UIPanelCloseButton");
 	closeFrame:SetWidth(40);
 	closeFrame:SetHeight(40);
@@ -405,13 +272,8 @@ function CreateIconsByUnBotBagsFrame(checkedIndex, name,bagType,afterRemove,data
 	local bagsFrame = CreateFrame("Frame",name,UIParent,"UnBotBagsFrame");
 	local bagsHead = CreateFrame("Frame",bagsFrame:GetName().."Head",bagsFrame,"UnBotBagsFrameHeadFrame");
 	bagsHead:Show();
-	if (bagType == 1) then
-		bagsFrame:SetSize(330, 220);
-		bagsHead:SetSize(330, 32);
-	else
-		bagsFrame:SetSize(250, 220);
-		bagsHead:SetSize(250, 32);
-	end
+	bagsFrame:SetSize(250, 220);
+	bagsHead:SetSize(250, 32);
 	bagsFrame.bagsType = bagType;
 	bagsFrame.bgIconsGroup = CreateIconGroupByParent(bagsFrame,5,32,8,5,0,0,30);
 	if (bagsFrame.flushFunc ~= nil or datas == nil) then
@@ -426,9 +288,6 @@ function CreateIconsByUnBotBagsFrame(checkedIndex, name,bagType,afterRemove,data
 	bagsFrame.flushFunc = flushFunc;
 	bagsFrame.getFunc = getFunc;
 	CreateOptionByParent(bagsFrame,flushFunc);
-	if (bagType == 1) then
-		CreateBagsTypeOptions(bagsFrame, checkedIndex);
-	end
 	UpdateUnBotBagsFramePage(bagsFrame);
 	bagsFrame:Show();
 	bagsFrame:RegisterEvent("CHAT_MSG_WHISPER");
@@ -489,13 +348,6 @@ function ExecuteCommandByBagsItem(bagsFrame,index)
 		return false;
 	end
 	if (bagsFrame.command ~= nil and bagsFrame.command ~= "") then
-		if (bagsFrame.command == UNBOT_ITEM_SELL) then
-			local targetName = UnitName("target");
-			if (targetName == nil or targetName == "") then
-				DisplayInfomation("You have no merchant NPC target selected.");
-				return false;
-			end
-		end
 		if (UnBotIsItemBags(bagsFrame.bagsType)) then
 			local itemID = bagsFrame.dataGroup[index][2];
 			-- local itemName = bagsFrame.dataGroup[index][3];
@@ -531,9 +383,7 @@ function FlushItemsToBags(bagsFrame,command)
 		bagsFrame.command = "";
 	end
 	UpdateUnBotBagsFramePage(bagsFrame);
-	if (bagsFrame.bagsType == 1) then
-		SendChatMessage("c", "WHISPER", nil, bagsFrame.target);
-	elseif (bagsFrame.bagsType == 2) then
+	if (bagsFrame.bagsType == 2) then
 		SendChatMessage("spells", "WHISPER", nil, bagsFrame.target);
 	elseif (bagsFrame.bagsType == 3) then
 		SendChatMessage("vcast ?", "WHISPER", nil, bagsFrame.target);

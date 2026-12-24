@@ -23,6 +23,7 @@ function UnBotCloseAll()
 	UnBotHideInviteWindows();
 	UnBotHideAutoBehaviors();
 	UnBotHideProfession();
+	UnBotHideInventory();
 	UnBotFrame:Hide();
 	if (type(UnBotCharConfig) ~= "table") then
 		UnBotCharConfig = {};
