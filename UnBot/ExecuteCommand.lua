@@ -6,65 +6,18 @@ function CommandUnBotSetting(index)
 	UnBotHideAutoBehaviors();
 	UnBotHideProfession();
 	UnBotHideInventory();
+	UnBotHideStrategyEditor();
+	UnBotHideSpellbook();
 	
 	if (InspectFrame and InspectFrame:IsShown()) then
 		DisplayInfomation("InspectFrame_Show "..UnitName(InspectFrame.unit)..", Name "..InspectFrame:GetName());
 	end
 end
 
-function CommandShowStrategyFrame(index)
-	local _, targetClass = UnitClass("target");
-	local targetName = UnitName("target");
-	local isParty = UnitInParty("target");
-	local isRaid = UnitInRaid("target");
-	if (targetName == nil or targetName == "") then
-		DisplayInfomation("You have no target selected.");
-		return;
-	end
-	if (not UnitIsPlayer("target")) then
-		DisplayInfomation("You need to select a player bot as target.");
-		return;
-	end
-	if (isParty == nil and isRaid == nil) then
-		DisplayInfomation("Target is not in your party.");
-		return;
-	end
-	-- if (not IsRealPartyLeader()) then
-	-- 	DisplayInfomation("You are not the party leader.");
-	-- 	return;
-	-- end
-
-	UnBotShowStrategyFrame(targetName, targetClass);
-end
-
 function CommandListIcons(index)
 	local iconsList = {};
 	for i=1, #UnBotCommandIconsPath do iconsList[i] = {[1]=i} end
 	CreateIconsByUnBotBagsFrame(0, "UnBotBagsFrameIcon",0,false,iconsList,UnitName("player"),UnitClass("player"),"All Icons Display",nil,nil,GetIconFunc);
-end
-
-function CommandUnBotSpells(index)
-	local targetClass = UnitClass("target");
-	local targetName = UnitName("target");
-	local isParty = UnitInParty("target");
-	local isRaid = UnitInRaid("target");
-	if (targetName == nil or targetName == "") then
-		DisplayInfomation("You have no target selected.");
-		return;
-	end
-	if (not UnitIsPlayer("target")) then
-		DisplayInfomation("You need to select a player bot as target.");
-		return;
-	end
-	if (isParty == nil and isRaid == nil) then
-		DisplayInfomation("Target is not in your party.");
-		return;
-	end
-	-- if (not IsRealPartyLeader()) then
-	-- 	DisplayInfomation("You are not the party leader.");
-	-- 	return;
-	-- end
-	CreateIconsByUnBotBagsFrame(0, "UnBotSpells"..targetName,2,false,{},targetName,targetClass,"Cast Spells",FlushItemsToBags,UnBotExecuteCommand[index],GetItemFunc);
 end
 
 -- ---------------- Tofu Worldview windows (mod-tofubots-adjustments)

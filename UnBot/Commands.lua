@@ -4,7 +4,7 @@
 -- send: one chat line, or a list of lines sent one after the other.
 -- type: 1 say; 2 whisper the targeted bot (it must be in your group); 3 party chat, needs a target; 4 party chat to the whole group; 5 targeted bot, or Group (whisper the target when it is one of your bots, else party chat); 6 targeted bot, or group, as a server command said in /say (sendTarget with the bot's name in place of %s when the target is one of your bots, else send).
 -- sendTarget: type 6 only, the line said for a targeted bot; %s becomes its name.
--- Never reuse a retired id (a saved quick command would load the new button). Retired ids include 2, 11, 22, 41, 44, 45, 46, 64 to 68, 71, 78, 79, 81, 84, 86, 87, 104, 107, 123 to 127, 134, 138, 139, 143, 151, 153, 162, 169, 171, 172, 175, 179, and 181, and the upstream rows dropped in 0.5-tofu1.
+-- Never reuse a retired id (a saved quick command would load the new button). Retired ids include 2, 9, 11, 22, 41, 44, 45, 46, 64 to 68, 71, 78, 79, 81, 84, 85, 86, 87, 104, 107, 123 to 127, 134, 138, 139, 143, 151, 153, 162, 169, 171, 172, 175, 179, and 181, and the upstream rows dropped in 0.5-tofu1.
 -- realize: the name of a global function that runs instead of sending (ExecuteCommand.lua, or the window's own file).
 -- window: true for a button of the Profession window (Profession.lua), which has no place in its slot's flyout; label is its short text there.
 -- todo: true for a button whose server command does not exist yet: it is grey, and a click only says so. Remove the flag when the command is there.
@@ -226,8 +226,8 @@ UnBotCommands = {
 
 	-- S10 Profession: the flyout (the first button is the lowest, next to the slot)
 	{id = 170, slot = "profession", icon = 5912, type = 5, family = "Control", title = "Stop Action",
-		help = "Target bot(s) stop what they are doing: training, fishing, gathering, reviving, resting, or any other task.",
-		detail = "Ends any task. They return to their stance and movement.",
+		help = "Target bot(s) drop everything: their target, cast, and any task, such as training, fishing, gathering, reviving, or resting.",
+		detail = "Also gets a stuck bot going again. They return to their stance and movement, so an Aggressive bot may attack again.",
 		send = "stop"},
 	{id = 191, slot = "profession", icon = 330, type = 5, realize = "CommandShowProfession", family = "Order", title = "Profession",
 		targeting = "Its buttons go to the target bot only, or to the whole group if no target.",
@@ -325,16 +325,14 @@ UnBotCommands = {
 		send = ".playerbot bot init=auto *", sendTarget = ".playerbot bot init=auto %s"},
 
 	-- S12 Behavior
-	{id = 54, slot = "behavior", icon = 5678, type = 2, realize = "CommandShowStrategyFrame", family = "Setting: Strategies", title = "Bot Strategy Editor",
-		help = "Opens one bot's strategies, in and out of combat.", detail = "Lit strategies are on; click one to turn it on or off. Dailies is there for every class, and Gathering for paladins.",
-		send = "strategy"},
-	{id = 69, slot = "behavior", icon = 3003, type = 2, realize = "CommandUnBotSpells", family = "Order", title = "Bot Cast Spells", help = "Opens one bot's spells to cast.", detail = "Left-click a spell to cast it; right-click to hide it.", send = "cast "},
-	{id = 178, slot = "behavior", icon = 3512, type = 5, family = "Control", title = "Check Role",
-		help = "Target bot says its role; with no target, the roles of the whole group.",
-		detail = "Tank, healer, melee, or ranged, read from the talents. Players are listed too.",
-		send = "role", sendGroup = "role all"},
-	{id = 9, slot = "behavior", icon = 548, type = 5, family = "Control", title = "Reset AI", help = "Target bot(s) go back to their class defaults.", detail = "Clears saved strategy changes, so stance and movement return to their defaults. Dailies and Gathering stay on. Use it after changing a bot's talents.", send = "reset botAI"},
-	{id = 85, slot = "behavior", icon = 2065, type = 5, family = "Control", title = "Reset Action", help = "Target bot(s) drop their target and current cast.", detail = "Profession work goes on; Stop Action ends that.", send = "reset"},
+	{id = 54, slot = "behavior", icon = 5678, type = 2, realize = "CommandShowStrategyEditor", family = "Setting: Job and Role", title = "Strategy Editor", targeting = "Your bots in the group. Opens on your target when it is one of them.",
+		help = "Sets the job and the role of one bot, or of all your bots of one class.",
+		detail = "Jobs: Normal, Dailies, and Gathering. Roles: Auto follows the talents; Tank, Healer, Melee DPS, or Ranged DPS overrides them. Talents and gear are never changed.",
+		send = "role"},
+	{id = 69, slot = "behavior", icon = 3003, type = 2, realize = "CommandShowSpellbook", family = "Order", title = "Cast Spells",
+		help = "Opens one bot's spellbook. Click a spell and that bot casts it.",
+		detail = "For spells that need no target. Ground spells land at the bot's feet. The window stays on this bot when you change target.",
+		send = "selfcast"},
 
 	-- S13 Formation (shape: the line sent ends in the distance the Distance button shows, "close" or "wide")
 	{id = 155, slot = "formation", icon = 163, type = 4, family = "Setting: Formation", shape = true, title = "Single Follow", help = "Every bot stands on one spot straight behind you, like a pet.", detail = ONE_FORMATION.." This is the default. On Wide the bots hang back for scouting: they stand still until you are 25 yards ahead, then trail about 20 yards behind. Out of combat only.", send = "formation single"},
@@ -366,6 +364,10 @@ UnBotCommands = {
 		detail = ONE_MOUNT.." They stay on foot even when you ride or fly.", send = "set mount foot"},
 
 	-- S15 Grouping
+	{id = 178, slot = "grouping", icon = 3512, type = 4, family = "Control", title = "Group Roles",
+		help = "Counts your group's tanks, healers, melee DPS, and ranged DPS, and names who is what.",
+		detail = "Shown in your Bots tab. Players are counted by their talents, bots by the role they play.",
+		send = "role all"},
 	{id = 83, slot = "grouping", icon = 3596, type = 6, family = "Control", title = "Set Group Online", help = "Offline target bot(s) log in.", detail = "Click an offline bot's party or raid frame to target it.", send = ".playerbot bot add *", sendTarget = ".playerbot bot add %s"},
 	{id = 82, slot = "grouping", icon = 402, type = 6, family = "Control", title = "Set Group Offline", help = "Target bot(s) log out.", detail = "They stay in your party or raid and come back with Set Group Online.", send = ".playerbot bot remove *", sendTarget = ".playerbot bot remove %s"},
 	{id = 77, slot = "grouping", icon = 5760, type = 1, realize = "CommandShowInviteClassBot", family = "Control", title = "Invite ClassBots", help = "Opens a window to invite a bot by class and role.", detail = "It comes at your level with random gear.", send = "class bots"},

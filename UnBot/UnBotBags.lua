@@ -4,7 +4,7 @@ function UnBotIsItemBags(bagsType)
 end
 
 function UnBotIsSpellBags(bagsType)
-	return bagsType == 2 or bagsType == 3;
+	return bagsType == 3;
 end
 
 
@@ -383,9 +383,7 @@ function FlushItemsToBags(bagsFrame,command)
 		bagsFrame.command = "";
 	end
 	UpdateUnBotBagsFramePage(bagsFrame);
-	if (bagsFrame.bagsType == 2) then
-		SendChatMessage("spells", "WHISPER", nil, bagsFrame.target);
-	elseif (bagsFrame.bagsType == 3) then
+	if (bagsFrame.bagsType == 3) then
 		SendChatMessage("vcast ?", "WHISPER", nil, bagsFrame.target);
 	elseif (bagsFrame.bagsType == 4) then
 		SendChatMessage("qitem ?", "WHISPER", nil, bagsFrame.target);

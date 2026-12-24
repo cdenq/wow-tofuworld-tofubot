@@ -19,7 +19,8 @@ function UnBotCloseAll()
 	UnBotHideAllSubFrame();
 	UnBotCloseAllBagsFrame();
 	UnBotClearAllQRFrame();
-	UnBotClearAllStrategyFrame();
+	UnBotHideStrategyEditor();
+	UnBotHideSpellbook();
 	UnBotHideInviteWindows();
 	UnBotHideAutoBehaviors();
 	UnBotHideProfession();
@@ -221,8 +222,6 @@ function InitializeUnBotFrame()
 	UnBotFrame:SetWidth(closeX + BUTTON_SIZE + BAR_PAD + (SLOT_PITCH - BUTTON_SIZE) / 2);
 	UnBotFrame:SetHeight(6 + BUTTON_SIZE + 6);
 	UnBotUpdateHotkeys();
-
-	InitializeStrategy();
 end
 
 -- kind 1: a slot on the bar (or the close button); kind 2: a button in a flyout; kind 3: a button in the Profession window.
@@ -469,15 +468,6 @@ function UnBotClearAllQRFrame()
 	UnBotFrame.ShowedQRs = {};
 end
 
-function UnBotClearAllStrategyFrame()
-	for i=1, #(UnBotFrame.ShowedStrategy) do
-		local ss = UnBotFrame.ShowedStrategy[i];
-		ss:Hide();
-		ss:SetParent(nil);
-	end
-	UnBotFrame.ShowedStrategy = {};
-end
-
 function UnBotRemoveByQRFrame(targetQR)
 	for i=1, #(UnBotFrame.ShowedQRs) do
 		if (UnBotFrame.ShowedQRs[i]:GetName() == targetQR:GetName()) then
@@ -514,25 +504,6 @@ function RemoveFromUnBotFrame(bagsFrame)
 	for i=1, #(UnBotFrame.ShowedBags) do
 		if (UnBotFrame.ShowedBags[i]:GetName() == bagsFrame:GetName()) then
 			table.remove(UnBotFrame.ShowedBags,i);
-			return;
-		end
-	end
-end
-
-function AddToUnBotStrategyFrame(strategyFrame, targetName)
-	for i=1, #(UnBotFrame.ShowedStrategy) do
-		if (UnBotFrame.ShowedStrategy[i]:GetName() == targetName) then
-			return false;
-		end
-	end
-	table.insert(UnBotFrame.ShowedStrategy, strategyFrame);
-	return true;
-end
-
-function RemoveFromStrategyFrame(strategyFrame)
-	for i=1, #(UnBotFrame.ShowedStrategy) do
-		if (UnBotFrame.ShowedStrategy[i]:GetName() == strategyFrame:GetName()) then
-			table.remove(UnBotFrame.ShowedStrategy,i);
 			return;
 		end
 	end

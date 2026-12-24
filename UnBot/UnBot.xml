@@ -37,7 +37,6 @@
 				self.DelayInitTime = 0;
 				self.ShowedQRs = {};
 				self.ShowedBags = {};
-				self.ShowedStrategy = {};
 				self.currentRecvLinkFrame = nil;
 				self:RegisterEvent("ADDON_LOADED");
 				self:RegisterEvent("UPDATE_BINDINGS");
