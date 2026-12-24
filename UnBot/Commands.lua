@@ -368,7 +368,7 @@ UnBotCommands = {
 	-- S15 Grouping
 	{id = 83, slot = "grouping", icon = 3596, type = 6, family = "Control", title = "Set Group Online", help = "Offline target bot(s) log in.", detail = "Click an offline bot's party or raid frame to target it.", send = ".playerbot bot add *", sendTarget = ".playerbot bot add %s"},
 	{id = 82, slot = "grouping", icon = 402, type = 6, family = "Control", title = "Set Group Offline", help = "Target bot(s) log out.", detail = "They stay in your party or raid and come back with Set Group Online.", send = ".playerbot bot remove *", sendTarget = ".playerbot bot remove %s"},
-	{id = 77, slot = "grouping", icon = 5760, type = 1, realize = "CommandShowInviteClassBot", family = "Control", title = "Invite ClassBot", help = "Opens a window to invite a bot by class and role.", detail = "It comes at your level with random gear.", send = "class bots"},
+	{id = 77, slot = "grouping", icon = 5760, type = 1, realize = "CommandShowInviteClassBot", family = "Control", title = "Invite ClassBots", help = "Opens a window to invite a bot by class and role.", detail = "It comes at your level with random gear.", send = "class bots"},
 	{id = 74, slot = "grouping", icon = 3513, type = 1, realize = "CommandShowInviteAltbots", family = "Control", title = "Invite Altbots", help = "Opens a window with every character you can bring in as a bot.", detail = "Left-click a name to log it in and invite it; right-click to uninvite it and log it out.", send = "altbots"},
 
 	-- S16 Admin

@@ -1,4 +1,4 @@
--- The two invite windows (Tofu Worldview): Invite Altbots and Invite ClassBot.
+-- The two invite windows (Tofu Worldview): Invite Altbots and Invite ClassBots.
 -- The server's mod-tofubots-adjustments (BotInvite.cpp) sends what they show. Requests are ".tofuinvite ..." commands on the core's addon command channel; the answers are addon whispers with the prefix TofuInvite. Entries of one message are joined with "~", fields with "^".
 --   LB, LR<name^race^gender^class^level^item level^main role^off role^from^zone>, LE: the list. SB, SM<name> (his own bots), SU<name> (in use by someone else), SP<name> (joining), SC<a|h^class^role^count> (class bots in the group), SE: the state.
 -- Who is in the group comes from the client's own roster.
@@ -520,11 +520,11 @@ local function BuildAltWindow()
 	end);
 end
 
--- ---------------- Invite ClassBot
+-- ---------------- Invite ClassBots
 
 local function BuildClassWindow()
 	local width, height = 640, 640;
-	local window = BuildWindow("UnBotInviteClassBot", "Invite ClassBot", width, height, "Left-click to invite a bot of that class and role, at your level, with random gear.");
+	local window = BuildWindow("UnBotInviteClassBot", "Invite ClassBots", width, height, "Left-click to invite a bot of that class and role, at your level, with random gear.");
 	classWindow = window;
 
 	local function Count(e)

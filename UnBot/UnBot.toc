@@ -6,7 +6,7 @@
 ## Notes-zhCN: UnWOW Bot Controller(supports random and account bots from UnWOW, with basic NPC bot support. Only for 3.3.5a level 80 version)
 ## Notes-zhTW: UnWOW Bot Controller(supports random and account bots from UnWOW, with basic NPC bot support. Only for 3.3.5a level 80 version)
 ## Dependencies: YssBossLoot
-## Version: 0.5-tofu33
+## Version: 0.5-tofu34
 ## Author: GPD
 ## SavedVariables: UnBotCommandBarConfig, UnBotLogInfo
 ## SavedVariablesPerCharacter: UnBotCharConfig
