@@ -1,0 +1,36 @@
+<Bindings>
+	<Binding name="CLICK TofuBotCommandButton1:LeftButton" runOnUp="true" header="TofuBotFrame">
+	</Binding>
+	<Binding name="CLICK TofuBotCommandButton2:LeftButton" runOnUp="true">
+	</Binding>
+	<Binding name="CLICK TofuBotCommandButton3:LeftButton" runOnUp="true">
+	</Binding>
+	<Binding name="CLICK TofuBotCommandButton4:LeftButton" runOnUp="true">
+	</Binding>
+	<Binding name="CLICK TofuBotCommandButton5:LeftButton" runOnUp="true">
+	</Binding>
+	<Binding name="CLICK TofuBotCommandButton6:LeftButton" runOnUp="true">
+	</Binding>
+	<Binding name="CLICK TofuBotCommandButton7:LeftButton" runOnUp="true">
+	</Binding>
+	<Binding name="CLICK TofuBotCommandButton8:LeftButton" runOnUp="true">
+	</Binding>
+	<Binding name="CLICK TofuBotCommandButton9:LeftButton" runOnUp="true">
+	</Binding>
+	<Binding name="CLICK TofuBotCommandButton10:LeftButton" runOnUp="true">
+	</Binding>
+	<Binding name="CLICK TofuBotCommandButton11:LeftButton" runOnUp="true">
+	</Binding>
+	<Binding name="CLICK TofuBotCommandButton12:LeftButton" runOnUp="true">
+	</Binding>
+	<Binding name="CLICK TofuBotCommandButton13:LeftButton" runOnUp="true">
+	</Binding>
+	<Binding name="CLICK TofuBotCommandButton14:LeftButton" runOnUp="true">
+	</Binding>
+	<Binding name="CLICK TofuBotCommandButton15:LeftButton" runOnUp="true">
+	</Binding>
+	<Binding name="CLICK TofuBotCommandButton16:LeftButton" runOnUp="true">
+	</Binding>
+	<Binding name="CLICK TofuBotCommandButtonFunc:LeftButton" runOnUp="true">
+	</Binding>
+</Bindings>

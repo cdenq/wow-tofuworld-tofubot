@@ -1,10 +1,10 @@
 -- Tofu Worldview: the bar's slots and every command button, in one place.
--- UnBotSlots is the bar from left to right. UnBotCommands lists each button once: its row id (kept stable for /ubc <id> and the bag windows), its slot, its icon (index into UnBotCommandIconsPath in IconsFilename.lua), title, tooltip texts, what it sends, and how it sends it. A slot's flyout lists its buttons in the order they appear here, from the bottom up. A slot's "default" is the button on the bar until the player pins another (without one, its first button).
--- Tooltip, top to bottom: title; family (grey), what kind of button it is: "Setting: ..." (changes how the bot behaves from now on), "Order" (the bot does something a character can do itself, over its settings, until it is done), or "Control" (the server does it: summon, stop, sync, reports, windows); how to target (teal; set per type in UnBot.lua, "targeting" replaces it); help (white): what the player sees happen, one or two short sentences; detail (grey): the family's rule and technical details; the clicks.
+-- TofuBotSlots is the bar from left to right. TofuBotCommands lists each button once: its row id (kept stable for /tbc <id> and the bag windows), its slot, its icon (index into TofuBotCommandIconsPath in IconsFilename.lua), title, tooltip texts, what it sends, and how it sends it. A slot's flyout lists its buttons in the order they appear here, from the bottom up. A slot's "default" is the button on the bar until the player pins another (without one, its first button).
+-- Tooltip, top to bottom: title; family (grey), what kind of button it is: "Setting: ..." (changes how the bot behaves from now on), "Order" (the bot does something a character can do itself, over its settings, until it is done), or "Control" (the server does it: summon, stop, sync, reports, windows); how to target (teal; set per type in TofuBot.lua, "targeting" replaces it); help (white): what the player sees happen, one or two short sentences; detail (grey): the family's rule and technical details; the clicks.
 -- send: one chat line, or a list of lines sent one after the other.
 -- type: 1 say; 2 whisper the targeted bot (it must be in your group); 3 party chat, needs a target; 4 party chat to the whole group; 5 targeted bot, or Group (whisper the target when it is one of your bots, else party chat); 6 targeted bot, or group, as a server command said in /say (sendTarget with the bot's name in place of %s when the target is one of your bots, else send).
 -- sendTarget: type 6 only, the line said for a targeted bot; %s becomes its name.
--- Never reuse a retired id (a saved quick command would load the new button). Retired ids include 2, 9, 11, 22, 41, 44, 45, 46, 64 to 68, 71, 78, 79, 81, 84, 85, 86, 87, 104, 107, 123 to 127, 134, 138, 139, 143, 151, 153, 162, 169, 171, 172, 175, 179, and 181, and the upstream rows dropped in 0.5-tofu1.
+-- Never reuse a retired id (a saved quick command would load the new button). Retired ids include 2, 9, 11, 22, 41, 44, 45, 46, 64 to 68, 71, 78, 79, 81, 84, 85, 86, 87, 104, 107, 123 to 127, 134, 138, 139, 143, 151, 153, 162, 169, 171, 172, 175, 179, and 181; take a new id above the highest one in use.
 -- realize: the name of a global function that runs instead of sending (ExecuteCommand.lua, or the window's own file).
 -- window: true for a button of the Profession window (Profession.lua), which has no place in its slot's flyout; label is its short text there.
 -- todo: true for a button whose server command does not exist yet: it is grey, and a click only says so. Remove the flag when the command is there.
@@ -14,7 +14,7 @@
 -- badge: short text printed on the icon's corner (vehicle slot numbers, roles).
 -- Party chat reaches every bot of the whole group, raid included: the playerbots fork's group chat hook runs the command for every bot in the group.
 
-UnBotSlots = {
+TofuBotSlots = {
 	{key = "travel", name = "Travel"},
 	{key = "stance", name = "Stance"},
 	{key = "passive", name = "Pacifist and Passive"},
@@ -92,7 +92,7 @@ local function Process(id, title, label, icon, help, send)
 		title = title, label = label, help = help, send = send};
 end
 
-UnBotCommands = {
+TofuBotCommands = {
 	-- S1 Travel
 	{id = 13, slot = "travel", icon = 5945, type = 5, family = "Control", title = "Summon",
 		help = "Target bot(s) teleport to you, even in combat. Dead party members come too, but are not revived.",
@@ -380,29 +380,29 @@ UnBotCommands = {
 	{id = 72, slot = "admin", icon = 4662, type = 1, realize = "CommandListIcons", family = "Control", title = "Show All Icons", help = "Opens a window with every icon in the game.", send = "ICONS"},
 };
 
--- The button at the right end of the bar: left click closes every Unbot window, right click closes the bar.
-UnBotCloseCommand = {id = 0, icon = 5983, type = 0, realize = "CommandUnBotSetting", title = "Close Windows", help = "Closes every open bot window and menu.", detail = "After closing the bar, type /unbot to show it again."};
+-- The button at the right end of the bar: left click closes every TofuBot window, right click closes the bar.
+TofuBotCloseCommand = {id = 0, icon = 5983, type = 0, realize = "CommandTofuBotSetting", title = "Close Windows", help = "Closes every open bot window and menu.", detail = "After closing the bar, type /tofubot to show it again."};
 
 -- Lookups built from the lists above.
-UnBotCommandById = {};
-UnBotSlotByKey = {};
-UnBotExecuteCommand = {};
+TofuBotCommandById = {};
+TofuBotSlotByKey = {};
+TofuBotExecuteCommand = {};
 
-for i, slot in ipairs(UnBotSlots) do
+for i, slot in ipairs(TofuBotSlots) do
 	slot.index = i;
 	slot.commands = {};
-	UnBotSlotByKey[slot.key] = slot;
-	_G["BINDING_NAME_CLICK UnBotCommandButton"..i..":LeftButton"] = "Slot "..i..": "..slot.name;
+	TofuBotSlotByKey[slot.key] = slot;
+	_G["BINDING_NAME_CLICK TofuBotCommandButton"..i..":LeftButton"] = "Slot "..i..": "..slot.name;
 end
 
-UnBotCommandById[0] = UnBotCloseCommand;
-for _, command in ipairs(UnBotCommands) do
-	local slot = UnBotSlotByKey[command.slot];
+TofuBotCommandById[0] = TofuBotCloseCommand;
+for _, command in ipairs(TofuBotCommands) do
+	local slot = TofuBotSlotByKey[command.slot];
 	if (slot == nil) then
-		error("UnBot: command "..command.id.." names an unknown slot "..tostring(command.slot));
+		error("TofuBot: command "..command.id.." names an unknown slot "..tostring(command.slot));
 	end
-	if (UnBotCommandById[command.id] ~= nil) then
-		error("UnBot: command id "..command.id.." is used twice");
+	if (TofuBotCommandById[command.id] ~= nil) then
+		error("TofuBot: command id "..command.id.." is used twice");
 	end
 	if (type(command.send) == "string") then
 		command.lines = {command.send};
@@ -413,32 +413,32 @@ for _, command in ipairs(UnBotCommands) do
 	if (command.sendGroup ~= nil) then
 		command.groupLines = {command.sendGroup};
 	end
-	UnBotCommandById[command.id] = command;
-	UnBotExecuteCommand[command.id] = command.lines[1];
+	TofuBotCommandById[command.id] = command;
+	TofuBotExecuteCommand[command.id] = command.lines[1];
 	if (not command.window) then
 		table.insert(slot.commands, command);
 	end
 end
 
 -- The formation distance: which one the Distance button shows, and what every formation button sends with its name. Starts at close, as every bot does at its login.
-UnBotFormationWide = false;
+TofuBotFormationWide = false;
 
-function UnBotSetFormationWide(wide)
-	UnBotFormationWide = wide;
+function TofuBotSetFormationWide(wide)
+	TofuBotFormationWide = wide;
 	local word = wide and "wide" or "close";
-	for _, command in ipairs(UnBotCommands) do
+	for _, command in ipairs(TofuBotCommands) do
 		if (command.shape) then
 			command.lines = {command.send.." "..word};
-			UnBotExecuteCommand[command.id] = command.lines[1];
+			TofuBotExecuteCommand[command.id] = command.lines[1];
 		end
 	end
-	local distance = UnBotCommandById[182];
+	local distance = TofuBotCommandById[182];
 	distance.title = "Distance: "..(wide and "Wide" or "Close");
 	distance.badge = wide and "Wide" or "Close";
 end
-UnBotSetFormationWide(false);
+TofuBotSetFormationWide(false);
 
-for _, slot in ipairs(UnBotSlots) do
+for _, slot in ipairs(TofuBotSlots) do
 	if (slot.default == nil and slot.commands[1] ~= nil) then
 		slot.default = slot.commands[1].id;
 	end

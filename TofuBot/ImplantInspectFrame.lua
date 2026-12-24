@@ -1,12 +1,12 @@
 ﻿
-function UnBotCheckOffHand(dstFrame, targetName)
+function TofuBotCheckOffHand(dstFrame, targetName)
 	local slot16Linnk = GetInventoryItemLink(InspectFrame.unit, 16);
 	local slot17Linnk = GetInventoryItemLink(InspectFrame.unit, 17);
 	--DisplayInfomation("Check "..tostring(slot16Linnk).." and "..tostring(slot17Linnk));
 	if (slot17Linnk == nil and slot16Linnk ~= nil) then
-		local item = UnBotQueryItemByID(UnBotGetItemIDByLink(slot16Linnk));
+		local item = TofuBotQueryItemByID(TofuBotGetItemIDByLink(slot16Linnk));
 		if (item ~= nil and item[11] ~= "INVTYPE_2HWEAPON") then
-			local matchItems = UnBotMatchItemBySlotType(17, dstFrame.bagItems);
+			local matchItems = TofuBotMatchItemBySlotType(17, dstFrame.bagItems);
 			local selectItem = nil;
 			for i=1, #matchItems do
 				local item = matchItems[i];
@@ -35,7 +35,7 @@ function UnBotCheckOffHand(dstFrame, targetName)
 	end
 end
 
-function UnBotGetItemIDByLink(itemLink)
+function TofuBotGetItemIDByLink(itemLink)
 	local info = tostring(itemLink);
 	local i1,i2 = string.find(info,"Hitem:");
 	if (i1 == nil or i2 == nil) then
@@ -45,7 +45,7 @@ function UnBotGetItemIDByLink(itemLink)
 	return itemID;
 end
 
-function UnBotBindFrameFunction(frameName, srcFunc, dstFunc)
+function TofuBotBindFrameFunction(frameName, srcFunc, dstFunc)
 	if (frameName == nil or srcFunc == nil or dstFunc == nil) then
 		return;
 	end
@@ -59,30 +59,30 @@ function UnBotBindFrameFunction(frameName, srcFunc, dstFunc)
 	dstFrame:SetScript(srcFunc, dstFunc);
 end
 
-function UnBotInitInspectFrame()
-	UnBotBindFrameFunction("InspectPaperDollFrame", "OnShow", UnBotInspectPaperDollFrame_OnShow);
-	UnBotBindFrameFunction("InspectPaperDollFrame", "OnUpdate", UnBotInspectPaperDollFrame_OnUpdate);
-	UnBotBindFrameFunction("InspectPaperDollFrame", "OnEvent", UnBotInspectPaperDollFrame_OnEvent);
+function TofuBotInitInspectFrame()
+	TofuBotBindFrameFunction("InspectPaperDollFrame", "OnShow", TofuBotInspectPaperDollFrame_OnShow);
+	TofuBotBindFrameFunction("InspectPaperDollFrame", "OnUpdate", TofuBotInspectPaperDollFrame_OnUpdate);
+	TofuBotBindFrameFunction("InspectPaperDollFrame", "OnEvent", TofuBotInspectPaperDollFrame_OnEvent);
 
-	UnBotBindFrameFunction("InspectHeadSlot", "OnMouseUp", UnBotInspectHeadSlot_OnMouseUp);
-	UnBotBindFrameFunction("InspectNeckSlot", "OnMouseUp", UnBotInspectNeckSlot_OnMouseUp);
-	UnBotBindFrameFunction("InspectShoulderSlot", "OnMouseUp", UnBotInspectShoulderSlot_OnMouseUp);
-	UnBotBindFrameFunction("InspectBackSlot", "OnMouseUp", UnBotInspectBackSlot_OnMouseUp);
-	UnBotBindFrameFunction("InspectChestSlot", "OnMouseUp", UnBotInspectChestSlot_OnMouseUp);
-	UnBotBindFrameFunction("InspectShirtSlot", "OnMouseUp", UnBotInspectShirtSlot_OnMouseUp);
-	UnBotBindFrameFunction("InspectTabardSlot", "OnMouseUp", UnBotInspectTabardSlot_OnMouseUp);
-	UnBotBindFrameFunction("InspectWristSlot", "OnMouseUp", UnBotInspectWristSlot_OnMouseUp);
-	UnBotBindFrameFunction("InspectHandsSlot", "OnMouseUp", UnBotInspectHandsSlot_OnMouseUp);
-	UnBotBindFrameFunction("InspectWaistSlot", "OnMouseUp", UnBotInspectWaistSlot_OnMouseUp);
-	UnBotBindFrameFunction("InspectLegsSlot", "OnMouseUp", UnBotInspectLegsSlot_OnMouseUp);
-	UnBotBindFrameFunction("InspectFeetSlot", "OnMouseUp", UnBotInspectFeetSlot_OnMouseUp);
-	UnBotBindFrameFunction("InspectFinger0Slot", "OnMouseUp", UnBotInspectFinger0Slot_OnMouseUp);
-	UnBotBindFrameFunction("InspectFinger1Slot", "OnMouseUp", UnBotInspectFinger1Slot_OnMouseUp);
-	UnBotBindFrameFunction("InspectTrinket0Slot", "OnMouseUp", UnBotInspectTrinket0Slot_OnMouseUp);
-	UnBotBindFrameFunction("InspectTrinket1Slot", "OnMouseUp", UnBotInspectTrinket1Slot_OnMouseUp);
-	UnBotBindFrameFunction("InspectMainHandSlot", "OnMouseUp", UnBotInspectMainHandSlot_OnMouseUp);
-	UnBotBindFrameFunction("InspectSecondaryHandSlot", "OnMouseUp", UnBotInspectSecondaryHandSlot_OnMouseUp);
-	UnBotBindFrameFunction("InspectRangedSlot", "OnMouseUp", UnBotInspectRangedSlot_OnMouseUp);
+	TofuBotBindFrameFunction("InspectHeadSlot", "OnMouseUp", TofuBotInspectHeadSlot_OnMouseUp);
+	TofuBotBindFrameFunction("InspectNeckSlot", "OnMouseUp", TofuBotInspectNeckSlot_OnMouseUp);
+	TofuBotBindFrameFunction("InspectShoulderSlot", "OnMouseUp", TofuBotInspectShoulderSlot_OnMouseUp);
+	TofuBotBindFrameFunction("InspectBackSlot", "OnMouseUp", TofuBotInspectBackSlot_OnMouseUp);
+	TofuBotBindFrameFunction("InspectChestSlot", "OnMouseUp", TofuBotInspectChestSlot_OnMouseUp);
+	TofuBotBindFrameFunction("InspectShirtSlot", "OnMouseUp", TofuBotInspectShirtSlot_OnMouseUp);
+	TofuBotBindFrameFunction("InspectTabardSlot", "OnMouseUp", TofuBotInspectTabardSlot_OnMouseUp);
+	TofuBotBindFrameFunction("InspectWristSlot", "OnMouseUp", TofuBotInspectWristSlot_OnMouseUp);
+	TofuBotBindFrameFunction("InspectHandsSlot", "OnMouseUp", TofuBotInspectHandsSlot_OnMouseUp);
+	TofuBotBindFrameFunction("InspectWaistSlot", "OnMouseUp", TofuBotInspectWaistSlot_OnMouseUp);
+	TofuBotBindFrameFunction("InspectLegsSlot", "OnMouseUp", TofuBotInspectLegsSlot_OnMouseUp);
+	TofuBotBindFrameFunction("InspectFeetSlot", "OnMouseUp", TofuBotInspectFeetSlot_OnMouseUp);
+	TofuBotBindFrameFunction("InspectFinger0Slot", "OnMouseUp", TofuBotInspectFinger0Slot_OnMouseUp);
+	TofuBotBindFrameFunction("InspectFinger1Slot", "OnMouseUp", TofuBotInspectFinger1Slot_OnMouseUp);
+	TofuBotBindFrameFunction("InspectTrinket0Slot", "OnMouseUp", TofuBotInspectTrinket0Slot_OnMouseUp);
+	TofuBotBindFrameFunction("InspectTrinket1Slot", "OnMouseUp", TofuBotInspectTrinket1Slot_OnMouseUp);
+	TofuBotBindFrameFunction("InspectMainHandSlot", "OnMouseUp", TofuBotInspectMainHandSlot_OnMouseUp);
+	TofuBotBindFrameFunction("InspectSecondaryHandSlot", "OnMouseUp", TofuBotInspectSecondaryHandSlot_OnMouseUp);
+	TofuBotBindFrameFunction("InspectRangedSlot", "OnMouseUp", TofuBotInspectRangedSlot_OnMouseUp);
 
 	local ipdf = _G["InspectPaperDollFrame"];
 	if (ipdf ~= nil) then
@@ -93,7 +93,7 @@ function UnBotInitInspectFrame()
 	DisplayInfomation("Module embedded into character inspection window completed.");
 end
 
-function UnBotInspectFrameCanOperator()
+function TofuBotInspectFrameCanOperator()
 	local targetName = UnitName("target");
 	local isParty = UnitInParty("target");
 	local isRaid = UnitInRaid("target");
@@ -116,7 +116,7 @@ function UnBotInspectFrameCanOperator()
 	return true;
 end
 
-function UnBotStartReloadInspectFrame()
+function TofuBotStartReloadInspectFrame()
 	local dstFrame = _G["InspectPaperDollFrame"];
 	if (dstFrame == nil) then
 		return;
@@ -124,24 +124,24 @@ function UnBotStartReloadInspectFrame()
 	dstFrame.reloadTick = GetTime();
 end
 
-function UnBotFlushInspectPaperDollFrame(dstFrame)
+function TofuBotFlushInspectPaperDollFrame(dstFrame)
 	dstFrame.bagItems = {};
 	dstFrame.flushTick = GetTime();
 	dstFrame.reloadTick = 0;
 	dstFrame.canCheckEquip = true;
 	EquipInventoryFrame:Hide();
 	SetPortraitTexture(EquipInventoryFrame.titleIcon, InspectFrame.unit);
-	if (UnBotInspectFrameCanOperator() == true) then
+	if (TofuBotInspectFrameCanOperator() == true) then
 		SendChatMessage("c", "WHISPER", nil, UnitName(InspectFrame.unit));
 	end
 end
 
-function UnBotInspectPaperDollFrame_OnShow(...)
+function TofuBotInspectPaperDollFrame_OnShow(...)
 	local dstAction = _G["SRC_InspectPaperDollFrame_OnShow"];
 	if (dstAction ~= nil) then
 		dstAction(...);
 	end
-	--DisplayInfomation("UnBot UnBotInspectFrame_OnShow "..UnitName(InspectFrame.unit));
+	--DisplayInfomation("TofuBot TofuBotInspectFrame_OnShow "..UnitName(InspectFrame.unit));
 	local dstFrame = _G["InspectPaperDollFrame"];
 	if (dstFrame == nil) then
 		return;
@@ -152,7 +152,7 @@ function UnBotInspectPaperDollFrame_OnShow(...)
 	dstFrame.waitFlushTime = 2;
 	dstFrame.waitReloadTime = 0.5;
 	if (dstFrame.ubHelpText == nil) then
-		dstFrame.ubHelpText = dstFrame:CreateFontString(dstFrame:GetName().."UnBotHelp","ARTWORK");
+		dstFrame.ubHelpText = dstFrame:CreateFontString(dstFrame:GetName().."TofuBotHelp","ARTWORK");
 		dstFrame.ubHelpText:SetFont("Fonts\\FRIZQT__.TTF",12);
 		dstFrame.ubHelpText:SetTextColor(0,0.8,0.8,1);
 		dstFrame.ubHelpText:SetText("In equipment slots: Left click to change equipment, right click to unequip equipment");
@@ -167,15 +167,15 @@ function UnBotInspectPaperDollFrame_OnShow(...)
 		SetPortraitTexture(EquipInventoryFrame.titleIcon, "player");
 		EquipInventoryFrame.titleIcon:SetPoint("TOPLEFT", EquipInventoryFrame, "TOPLEFT", 8, -6);
 	end
-	UnBotFlushInspectPaperDollFrame(dstFrame);
+	TofuBotFlushInspectPaperDollFrame(dstFrame);
 end
 
-function UnBotInspectPaperDollFrame_OnEvent(...)
+function TofuBotInspectPaperDollFrame_OnEvent(...)
 	local dstAction = _G["SRC_InspectPaperDollFrame_OnEvent"];
 	if (dstAction ~= nil) then
 		dstAction(...);
 	end
-	if (UnBotInspectFrameCanOperator() == false) then
+	if (TofuBotInspectFrameCanOperator() == false) then
 		return;
 	end
 	local dstFrame = _G["InspectPaperDollFrame"];
@@ -185,15 +185,15 @@ function UnBotInspectPaperDollFrame_OnEvent(...)
 
 	if (dstFrame.flushTick > 0 and event == "CHAT_MSG_WHISPER") then
 		if (arg2 == UnitName(InspectFrame.unit)) then
-			UnBotInspectPaperDollFrameRecvItem(dstFrame, arg2, arg1);
+			TofuBotInspectPaperDollFrameRecvItem(dstFrame, arg2, arg1);
 		end
 	end
 	if ( event == "PLAYER_TARGET_CHANGED" ) then
-		UnBotFlushInspectPaperDollFrame(dstFrame);
+		TofuBotFlushInspectPaperDollFrame(dstFrame);
 	end
 end
 
-function UnBotInspectPaperDollFrame_OnUpdate(...)
+function TofuBotInspectPaperDollFrame_OnUpdate(...)
 	local dstAction = _G["SRC_InspectPaperDollFrame_OnUpdate"];
 	if (dstAction ~= nil) then
 		dstAction(...);
@@ -216,7 +216,7 @@ function UnBotInspectPaperDollFrame_OnUpdate(...)
 	end
 end
 
-function UnBotQueryItemByID(itemID)
+function TofuBotQueryItemByID(itemID)
 	if (itemID == nil) then
 		return nil;
 	end
@@ -245,7 +245,7 @@ function UnBotQueryItemByID(itemID)
 	return item;
 end
 
-function UnBotUpdateItems(items)
+function TofuBotUpdateItems(items)
 	for i=1, #items do
 		local item = items[i];
 		if (item[2] == true) then
@@ -261,7 +261,7 @@ function UnBotUpdateItems(items)
 	end
 end
 
-function UnBotGetEquipLocBySlotID(slot)
+function TofuBotGetEquipLocBySlotID(slot)
 	local locs = {};
 	if (slot == 1) then
 		table.insert(locs, "INVTYPE_HEAD");
@@ -312,10 +312,10 @@ function UnBotGetEquipLocBySlotID(slot)
 	return locs;
 end
 
-function UnBotMatchItemBySlotType(slot, items)
+function TofuBotMatchItemBySlotType(slot, items)
 	-- slot = 12 or 14 process
 	local outItems = {};
-	local equipLocs = UnBotGetEquipLocBySlotID(tonumber(slot));
+	local equipLocs = TofuBotGetEquipLocBySlotID(tonumber(slot));
 	for i=1, #items do
 		local item = items[i];
 		if (item[2] == false and item[11] ~= "") then
@@ -330,7 +330,7 @@ function UnBotMatchItemBySlotType(slot, items)
 	return outItems;
 end
 
-function UnBotInspectPaperDollFrameRecvItem(dstFrame, targetName, info)
+function TofuBotInspectPaperDollFrameRecvItem(dstFrame, targetName, info)
 	if (IsFilterInfo(info) == true) then
 		return;
 	end
@@ -343,24 +343,24 @@ function UnBotInspectPaperDollFrameRecvItem(dstFrame, targetName, info)
 		return;
 	end
 
-	table.insert(dstFrame.bagItems, UnBotQueryItemByID(itemID));
+	table.insert(dstFrame.bagItems, TofuBotQueryItemByID(itemID));
 	--DisplayInfomation("IPDF RecvItem itemName "..tostring(itemName)..", itemQuality "..tostring(itemQuality)..", itemLevel "..tostring(itemLevel)..", itemMinLevel "..tostring(itemMinLevel));
 	--DisplayInfomation("IPDF RecvItem itemType "..tostring(itemType)..", itemSubType "..tostring(itemSubType)..", itemEquipLoc "..tostring(itemEquipLoc)..", itemID "..tostring(itemID));
 	--if (dstFrame.canCheckEquip == true) then
-	--	UnBotCheckOffHand(dstFrame, targetName);
+	--	TofuBotCheckOffHand(dstFrame, targetName);
 	--end
 end
 
-function UnBotInspectSlotShowItemChange(dstFrame, itemLink)
-	if (UnBotInspectFrameCanOperator() == false) then
+function TofuBotInspectSlotShowItemChange(dstFrame, itemLink)
+	if (TofuBotInspectFrameCanOperator() == false) then
 		return;
 	end
 	local ipdf = _G["InspectPaperDollFrame"];
 	if (ipdf == nil) then
-		UnBotUpdateItems(ipdf.bagItems);
+		TofuBotUpdateItems(ipdf.bagItems);
 	end
 	EquipInventoryFrame.targetName = UnitName(InspectFrame.unit);
-	EquipInventoryFrame.inventoryItems = UnBotMatchItemBySlotType(dstFrame:GetID(), ipdf.bagItems);
+	EquipInventoryFrame.inventoryItems = TofuBotMatchItemBySlotType(dstFrame:GetID(), ipdf.bagItems);
 	for i=1, #(EquipInventoryFrame.inventoryItemButtons) do
 		local itemBtn = EquipInventoryFrame.inventoryItemButtons[i];
 		if (i > #(EquipInventoryFrame.inventoryItems)) then
@@ -376,16 +376,16 @@ function UnBotInspectSlotShowItemChange(dstFrame, itemLink)
 	EquipInventoryFrame:Show();
 end
 
-function UnBotInspectSlotUnItem(dstFrame, itemLink)
-	if (itemLink ~= nil and UnBotInspectFrameCanOperator() == true) then
+function TofuBotInspectSlotUnItem(dstFrame, itemLink)
+	if (itemLink ~= nil and TofuBotInspectFrameCanOperator() == true) then
 		SendChatMessage("ue "..tostring(itemLink), "WHISPER", nil, UnitName(InspectFrame.unit));
-		UnBotStartReloadInspectFrame();
+		TofuBotStartReloadInspectFrame();
 	end
 end
 
 ----------------------------------------------------------------------------------------
 
-function UnBotInspectHeadSlot_OnMouseUp(...)
+function TofuBotInspectHeadSlot_OnMouseUp(...)
 	local dstAction = _G["SRC_InspectHeadSlot_OnMouseUp"];
 	if (dstAction ~= nil) then
 		dstAction(...);
@@ -396,13 +396,13 @@ function UnBotInspectHeadSlot_OnMouseUp(...)
 	end
 
 	if (arg1 == "LeftButton") then
-		UnBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	elseif (arg1 == "RightButton") then
-		UnBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	end
 end
 
-function UnBotInspectNeckSlot_OnMouseUp(...)
+function TofuBotInspectNeckSlot_OnMouseUp(...)
 	local dstAction = _G["SRC_InspectNeckSlot_OnMouseUp"];
 	if (dstAction ~= nil) then
 		dstAction(...);
@@ -413,13 +413,13 @@ function UnBotInspectNeckSlot_OnMouseUp(...)
 	end
 
 	if (arg1 == "LeftButton") then
-		UnBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	elseif (arg1 == "RightButton") then
-		UnBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	end
 end
 
-function UnBotInspectShoulderSlot_OnMouseUp(...)
+function TofuBotInspectShoulderSlot_OnMouseUp(...)
 	local dstAction = _G["SRC_InspectShoulderSlot_OnMouseUp"];
 	if (dstAction ~= nil) then
 		dstAction(...);
@@ -430,13 +430,13 @@ function UnBotInspectShoulderSlot_OnMouseUp(...)
 	end
 
 	if (arg1 == "LeftButton") then
-		UnBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	elseif (arg1 == "RightButton") then
-		UnBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	end
 end
 
-function UnBotInspectBackSlot_OnMouseUp(...)
+function TofuBotInspectBackSlot_OnMouseUp(...)
 	local dstAction = _G["SRC_InspectBackSlot_OnMouseUp"];
 	if (dstAction ~= nil) then
 		dstAction(...);
@@ -447,13 +447,13 @@ function UnBotInspectBackSlot_OnMouseUp(...)
 	end
 
 	if (arg1 == "LeftButton") then
-		UnBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	elseif (arg1 == "RightButton") then
-		UnBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	end
 end
 
-function UnBotInspectChestSlot_OnMouseUp(...)
+function TofuBotInspectChestSlot_OnMouseUp(...)
 	local dstAction = _G["SRC_InspectChestSlot_OnMouseUp"];
 	if (dstAction ~= nil) then
 		dstAction(...);
@@ -464,13 +464,13 @@ function UnBotInspectChestSlot_OnMouseUp(...)
 	end
 
 	if (arg1 == "LeftButton") then
-		UnBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	elseif (arg1 == "RightButton") then
-		UnBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	end
 end
 
-function UnBotInspectShirtSlot_OnMouseUp(...)
+function TofuBotInspectShirtSlot_OnMouseUp(...)
 	local dstAction = _G["SRC_InspectShirtSlot_OnMouseUp"];
 	if (dstAction ~= nil) then
 		dstAction(...);
@@ -481,13 +481,13 @@ function UnBotInspectShirtSlot_OnMouseUp(...)
 	end
 
 	if (arg1 == "LeftButton") then
-		UnBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	elseif (arg1 == "RightButton") then
-		UnBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	end
 end
 
-function UnBotInspectTabardSlot_OnMouseUp(...)
+function TofuBotInspectTabardSlot_OnMouseUp(...)
 	local dstAction = _G["SRC_InspectTabardSlot_OnMouseUp"];
 	if (dstAction ~= nil) then
 		dstAction(...);
@@ -498,13 +498,13 @@ function UnBotInspectTabardSlot_OnMouseUp(...)
 	end
 
 	if (arg1 == "LeftButton") then
-		UnBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	elseif (arg1 == "RightButton") then
-		UnBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	end
 end
 
-function UnBotInspectWristSlot_OnMouseUp(...)
+function TofuBotInspectWristSlot_OnMouseUp(...)
 	local dstAction = _G["SRC_InspectWristSlot_OnMouseUp"];
 	if (dstAction ~= nil) then
 		dstAction(...);
@@ -515,13 +515,13 @@ function UnBotInspectWristSlot_OnMouseUp(...)
 	end
 
 	if (arg1 == "LeftButton") then
-		UnBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	elseif (arg1 == "RightButton") then
-		UnBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	end
 end
 
-function UnBotInspectHandsSlot_OnMouseUp(...)
+function TofuBotInspectHandsSlot_OnMouseUp(...)
 	local dstAction = _G["SRC_InspectHandsSlot_OnMouseUp"];
 	if (dstAction ~= nil) then
 		dstAction(...);
@@ -532,13 +532,13 @@ function UnBotInspectHandsSlot_OnMouseUp(...)
 	end
 
 	if (arg1 == "LeftButton") then
-		UnBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	elseif (arg1 == "RightButton") then
-		UnBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	end
 end
 
-function UnBotInspectWaistSlot_OnMouseUp(...)
+function TofuBotInspectWaistSlot_OnMouseUp(...)
 	local dstAction = _G["SRC_InspectWaistSlot_OnMouseUp"];
 	if (dstAction ~= nil) then
 		dstAction(...);
@@ -549,13 +549,13 @@ function UnBotInspectWaistSlot_OnMouseUp(...)
 	end
 
 	if (arg1 == "LeftButton") then
-		UnBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	elseif (arg1 == "RightButton") then
-		UnBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	end
 end
 
-function UnBotInspectLegsSlot_OnMouseUp(...)
+function TofuBotInspectLegsSlot_OnMouseUp(...)
 	local dstAction = _G["SRC_InspectLegsSlot_OnMouseUp"];
 	if (dstAction ~= nil) then
 		dstAction(...);
@@ -566,13 +566,13 @@ function UnBotInspectLegsSlot_OnMouseUp(...)
 	end
 
 	if (arg1 == "LeftButton") then
-		UnBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	elseif (arg1 == "RightButton") then
-		UnBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	end
 end
 
-function UnBotInspectFeetSlot_OnMouseUp(...)
+function TofuBotInspectFeetSlot_OnMouseUp(...)
 	local dstAction = _G["SRC_InspectFeetSlot_OnMouseUp"];
 	if (dstAction ~= nil) then
 		dstAction(...);
@@ -583,13 +583,13 @@ function UnBotInspectFeetSlot_OnMouseUp(...)
 	end
 
 	if (arg1 == "LeftButton") then
-		UnBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	elseif (arg1 == "RightButton") then
-		UnBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	end
 end
 
-function UnBotInspectFinger0Slot_OnMouseUp(...)
+function TofuBotInspectFinger0Slot_OnMouseUp(...)
 	local dstAction = _G["SRC_InspectFinger0Slot_OnMouseUp"];
 	if (dstAction ~= nil) then
 		dstAction(...);
@@ -600,13 +600,13 @@ function UnBotInspectFinger0Slot_OnMouseUp(...)
 	end
 
 	if (arg1 == "LeftButton") then
-		UnBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	elseif (arg1 == "RightButton") then
-		UnBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	end
 end
 
-function UnBotInspectFinger1Slot_OnMouseUp(...)
+function TofuBotInspectFinger1Slot_OnMouseUp(...)
 	local dstAction = _G["SRC_InspectFinger1Slot_OnMouseUp"];
 	if (dstAction ~= nil) then
 		dstAction(...);
@@ -617,13 +617,13 @@ function UnBotInspectFinger1Slot_OnMouseUp(...)
 	end
 
 	if (arg1 == "LeftButton") then
-		UnBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	elseif (arg1 == "RightButton") then
-		UnBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	end
 end
 
-function UnBotInspectTrinket0Slot_OnMouseUp(...)
+function TofuBotInspectTrinket0Slot_OnMouseUp(...)
 	local dstAction = _G["SRC_InspectTrinket0Slot_OnMouseUp"];
 	if (dstAction ~= nil) then
 		dstAction(...);
@@ -634,13 +634,13 @@ function UnBotInspectTrinket0Slot_OnMouseUp(...)
 	end
 
 	if (arg1 == "LeftButton") then
-		UnBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	elseif (arg1 == "RightButton") then
-		UnBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	end
 end
 
-function UnBotInspectTrinket1Slot_OnMouseUp(...)
+function TofuBotInspectTrinket1Slot_OnMouseUp(...)
 	local dstAction = _G["SRC_InspectTrinket1Slot_OnMouseUp"];
 	if (dstAction ~= nil) then
 		dstAction(...);
@@ -651,13 +651,13 @@ function UnBotInspectTrinket1Slot_OnMouseUp(...)
 	end
 
 	if (arg1 == "LeftButton") then
-		UnBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	elseif (arg1 == "RightButton") then
-		UnBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	end
 end
 
-function UnBotInspectMainHandSlot_OnMouseUp(...)
+function TofuBotInspectMainHandSlot_OnMouseUp(...)
 	local dstAction = _G["SRC_InspectMainHandSlot_OnMouseUp"];
 	if (dstAction ~= nil) then
 		dstAction(...);
@@ -668,13 +668,13 @@ function UnBotInspectMainHandSlot_OnMouseUp(...)
 	end
 
 	if (arg1 == "LeftButton") then
-		UnBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	elseif (arg1 == "RightButton") then
-		UnBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	end
 end
 
-function UnBotInspectSecondaryHandSlot_OnMouseUp(...)
+function TofuBotInspectSecondaryHandSlot_OnMouseUp(...)
 	local dstAction = _G["SRC_InspectSecondaryHandSlot_OnMouseUp"];
 	if (dstAction ~= nil) then
 		dstAction(...);
@@ -685,13 +685,13 @@ function UnBotInspectSecondaryHandSlot_OnMouseUp(...)
 	end
 
 	if (arg1 == "LeftButton") then
-		UnBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	elseif (arg1 == "RightButton") then
-		UnBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	end
 end
 
-function UnBotInspectRangedSlot_OnMouseUp(...)
+function TofuBotInspectRangedSlot_OnMouseUp(...)
 	local dstAction = _G["SRC_InspectRangedSlot_OnMouseUp"];
 	if (dstAction ~= nil) then
 		dstAction(...);
@@ -702,8 +702,8 @@ function UnBotInspectRangedSlot_OnMouseUp(...)
 	end
 
 	if (arg1 == "LeftButton") then
-		UnBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotShowItemChange(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	elseif (arg1 == "RightButton") then
-		UnBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
+		TofuBotInspectSlotUnItem(dstFrame, GetInventoryItemLink(InspectFrame.unit, dstFrame:GetID()));
 	end
 end

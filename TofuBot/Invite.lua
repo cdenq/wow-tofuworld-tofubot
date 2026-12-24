@@ -424,7 +424,7 @@ local function BuildWindow(name, title, width, height, footer)
 end
 
 -- The same look for other windows (AutoBehaviors.lua).
-UnBotWindowParts = {Text = NewText, Flat = Flat, Window = BuildWindow};
+TofuBotWindowParts = {Text = NewText, Flat = Flat, Window = BuildWindow};
 
 local function SetIcon(texture, path)
 	texture:SetTexture(path);
@@ -462,7 +462,7 @@ local ALT_ROLE_CHOICES = {{"t", "Tank"}, {"h", "Healer"}, {"m", "mDPS"}, {"r", "
 
 local function BuildAltWindow()
 	local width, height = 900, 640;
-	local window = BuildWindow("UnBotInviteAltbots", "Invite Altbots", width, height, "Left-click to log in and invite; right-click to uninvite and log out.");
+	local window = BuildWindow("TofuBotInviteAltbots", "Invite Altbots", width, height, "Left-click to log in and invite; right-click to uninvite and log out.");
 	altWindow = window;
 
 	local legend = NewText(window, 12, WHITE, "RIGHT");
@@ -568,7 +568,7 @@ end
 
 local function BuildClassWindow()
 	local width, height = 640, 640;
-	local window = BuildWindow("UnBotInviteClassBot", "Invite ClassBots", width, height, "Left-click to invite a bot of that class and role, at your level, with random gear.");
+	local window = BuildWindow("TofuBotInviteClassBot", "Invite ClassBots", width, height, "Left-click to invite a bot of that class and role, at your level, with random gear.");
 	classWindow = window;
 
 	local function Count(e)
@@ -701,7 +701,7 @@ local function OnServerMessage(message)
 	end
 end
 
-local watcher = CreateFrame("Frame", "UnBotInviteWatcher", UIParent);
+local watcher = CreateFrame("Frame", "TofuBotInviteWatcher", UIParent);
 watcher:RegisterEvent("CHAT_MSG_ADDON");
 watcher:RegisterEvent("PARTY_MEMBERS_CHANGED");
 watcher:RegisterEvent("RAID_ROSTER_UPDATE");
@@ -749,7 +749,7 @@ function CommandShowInviteClassBot()
 	Toggle(classWindow);
 end
 
-function UnBotHideInviteWindows()
+function TofuBotHideInviteWindows()
 	if (altWindow) then
 		altWindow:Hide();
 	end

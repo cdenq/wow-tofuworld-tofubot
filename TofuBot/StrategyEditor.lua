@@ -355,8 +355,8 @@ local function PanelText(parts, size, color, y, height)
 end
 
 local function Build()
-	local parts = UnBotWindowParts;
-	window = parts.Window("UnBotStrategyEditor", "Strategy Editor", WIDTH, HEIGHT, "Click a class to set all of its bots, or a name to set one bot.");
+	local parts = TofuBotWindowParts;
+	window = parts.Window("TofuBotStrategyEditor", "Strategy Editor", WIDTH, HEIGHT, "Click a class to set all of its bots, or a name to set one bot.");
 
 	local box = CreateFrame("Frame", nil, window);
 	box:SetPoint("TOPLEFT", window, "TOPLEFT", 16, -LIST_TOP);
@@ -450,7 +450,7 @@ local function OnServerMessage(message)
 	end
 end
 
-local watcher = CreateFrame("Frame", "UnBotEditorWatcher", UIParent);
+local watcher = CreateFrame("Frame", "TofuBotEditorWatcher", UIParent);
 watcher:RegisterEvent("CHAT_MSG_ADDON");
 watcher:RegisterEvent("PARTY_MEMBERS_CHANGED");
 watcher:RegisterEvent("RAID_ROSTER_UPDATE");
@@ -472,7 +472,7 @@ function CommandShowStrategyEditor()
 		DisplayInfomation("You are not in a group with any bots.");
 		return;
 	end
-	local target = UnBotTargetIsGroupBot() and UnitName("target") or nil;
+	local target = TofuBotTargetIsGroupBot() and UnitName("target") or nil;
 	if (window and window:IsShown() and (target == nil or (chosen and chosen.name == target))) then
 		window:Hide();
 		return;
@@ -491,7 +491,7 @@ function CommandShowStrategyEditor()
 	window:Show();
 end
 
-function UnBotHideStrategyEditor()
+function TofuBotHideStrategyEditor()
 	if (window) then
 		window:Hide();
 	end

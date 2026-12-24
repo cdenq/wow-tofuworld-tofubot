@@ -1,5 +1,5 @@
 
-function UnBotSplit(str, split_char)
+function TofuBotSplit(str, split_char)
     local sub_str_tab = {};
     while (true) do
         local pos = string.find(str, split_char);
@@ -15,25 +15,25 @@ function UnBotSplit(str, split_char)
     return sub_str_tab;
 end
 
-function UnBotCloseAll()
-	UnBotHideAllSubFrame();
-	UnBotCloseAllBagsFrame();
-	UnBotClearAllQRFrame();
-	UnBotHideStrategyEditor();
-	UnBotHideSpellbook();
-	UnBotHideInviteWindows();
-	UnBotHideAutoBehaviors();
-	UnBotHideProfession();
-	UnBotHideInventory();
-	UnBotFrame:Hide();
-	if (type(UnBotCharConfig) ~= "table") then
-		UnBotCharConfig = {};
+function TofuBotCloseAll()
+	TofuBotHideAllSubFrame();
+	TofuBotCloseAllBagsFrame();
+	TofuBotClearAllQRFrame();
+	TofuBotHideStrategyEditor();
+	TofuBotHideSpellbook();
+	TofuBotHideInviteWindows();
+	TofuBotHideAutoBehaviors();
+	TofuBotHideProfession();
+	TofuBotHideInventory();
+	TofuBotFrame:Hide();
+	if (type(TofuBotCharConfig) ~= "table") then
+		TofuBotCharConfig = {};
 	end
-	UnBotCharConfig.hidden = true;
-	DisplayInfomation("Bot action bar closed. It stays closed on this character until you type /unbot in chat.");
+	TofuBotCharConfig.hidden = true;
+	DisplayInfomation("Bot action bar closed. It stays closed on this character until you type /tofubot in chat.");
 end
 
--- ---------------- The bar (Tofu Worldview layout: slots from UnBotSlots in Commands.lua)
+-- ---------------- The bar (Tofu Worldview layout: slots from TofuBotSlots in Commands.lua)
 
 local SLOT_PITCH = 36;      -- distance between slot buttons (slot names show only in the key bindings)
 local BUTTON_SIZE = 32;
@@ -89,23 +89,23 @@ local function DecorateButton(button, command)
 end
 
 function GetIconPathByIndex(index)
-	return UnBotCommandIconsPath[index];
+	return TofuBotCommandIconsPath[index];
 end
 
 local function SlotButton(slotIndex)
-	return _G["UnBotCommandButton"..tostring(slotIndex)];
+	return _G["TofuBotCommandButton"..tostring(slotIndex)];
 end
 
 -- Makes command id the slot's quick command (its icon and left click); save remembers it account-wide by slot name.
-function UnBotSetSlotCommand(slotButton, id, save)
-	local command = UnBotCommandById[id];
+function TofuBotSetSlotCommand(slotButton, id, save)
+	local command = TofuBotCommandById[id];
 	if (slotButton == nil or slotButton.slot == nil or command == nil or command.slot ~= slotButton.slot.key) then
 		return;
 	end
 	slotButton.comIndex = id;
 	DecorateButton(slotButton, command);
 	if (save == true) then
-		UnBotCommandBarConfig[slotButton.slot.key] = id;
+		TofuBotCommandBarConfig[slotButton.slot.key] = id;
 	end
 end
 
@@ -115,17 +115,17 @@ function CommandToggleFormationDistance(index)
 		DisplayInfomation("You are not in a group with any bots.");
 		return;
 	end
-	UnBotSetFormationWide(not UnBotFormationWide);
-	UnBotSendLines({"formation "..(UnBotFormationWide and "wide" or "close")}, "PARTY");
-	local command = UnBotCommandById[index];
-	local button = _G["UnBotSubCommandButton"..tostring(index)];
+	TofuBotSetFormationWide(not TofuBotFormationWide);
+	TofuBotSendLines({"formation "..(TofuBotFormationWide and "wide" or "close")}, "PARTY");
+	local command = TofuBotCommandById[index];
+	local button = _G["TofuBotSubCommandButton"..tostring(index)];
 	if (button ~= nil) then
 		DecorateButton(button, command);
 		if (GameTooltip:IsOwned(button)) then
 			CommandButton_OnEnter(button, index, 2);
 		end
 	end
-	local slotButton = SlotButton(UnBotSlotByKey[command.slot].index);
+	local slotButton = SlotButton(TofuBotSlotByKey[command.slot].index);
 	if (slotButton ~= nil and slotButton.comIndex == index) then
 		DecorateButton(slotButton, command);
 		if (GameTooltip:IsOwned(slotButton)) then
@@ -136,12 +136,12 @@ end
 
 -- A flyout button's right click: it becomes its slot's quick command.
 function ResetCommandToAction(self, index, save)
-	UnBotSetSlotCommand(SlotButton(self.groupIndex), index, save);
-	UnBotHideAllSubFrame();
+	TofuBotSetSlotCommand(SlotButton(self.groupIndex), index, save);
+	TofuBotHideAllSubFrame();
 end
 
 local function BuildFlyout(slotButton, slot)
-	local flyout = CreateFrame("Frame", "UnBotSubFrame"..tostring(slot.index), slotButton);
+	local flyout = CreateFrame("Frame", "TofuBotSubFrame"..tostring(slot.index), slotButton);
 	flyout.groupIndex = slot.index;
 	flyout:EnableMouse(true);
 	local count = #slot.commands;
@@ -151,7 +151,7 @@ local function BuildFlyout(slotButton, slot)
 	flyout:SetHeight(rows * FLYOUT_STEP - (FLYOUT_STEP - BUTTON_SIZE));
 	flyout:SetPoint("BOTTOMLEFT", slotButton, "TOPLEFT", 0, 4);
 	for k, command in ipairs(slot.commands) do
-		local button = CreateFrame("Button", "UnBotSubCommandButton"..tostring(command.id), flyout, "UnBotCommandSubButtonTemplate");
+		local button = CreateFrame("Button", "TofuBotSubCommandButton"..tostring(command.id), flyout, "TofuBotCommandSubButtonTemplate");
 		button.groupIndex = slot.index;
 		button.comIndex = command.id;
 		local column = math.floor((k - 1) / FLYOUT_ROWS);
@@ -165,68 +165,68 @@ local function BuildFlyout(slotButton, slot)
 end
 
 local function BuildSlot(slot)
-	local slotButton = CreateFrame("Button", "UnBotCommandButton"..tostring(slot.index), UnBotFrame, "UnBotCommandButtonTemplate");
+	local slotButton = CreateFrame("Button", "TofuBotCommandButton"..tostring(slot.index), TofuBotFrame, "TofuBotCommandButtonTemplate");
 	slotButton.slot = slot;
 	slotButton.groupIndex = slot.index;
 	slotButton.showMenu = false;
-	slotButton:SetPoint("TOPLEFT", UnBotFrame, "TOPLEFT", BAR_PAD + (SLOT_PITCH - BUTTON_SIZE) / 2 + (slot.index - 1) * SLOT_PITCH, -6);
-	slotButton.Label = slotButton:CreateFontString("UnBotCommandButton"..tostring(slot.index).."Label", "OVERLAY", "NumberFontNormalSmallGray");
+	slotButton:SetPoint("TOPLEFT", TofuBotFrame, "TOPLEFT", BAR_PAD + (SLOT_PITCH - BUTTON_SIZE) / 2 + (slot.index - 1) * SLOT_PITCH, -6);
+	slotButton.Label = slotButton:CreateFontString("TofuBotCommandButton"..tostring(slot.index).."Label", "OVERLAY", "NumberFontNormalSmallGray");
 	slotButton.Label:SetPoint("TOPLEFT", slotButton, "TOPLEFT", 1, -2);
 	slotButton.Label:SetJustifyH("LEFT");
 	if (#slot.commands > 1) then
 		slotButton.flyout = BuildFlyout(slotButton, slot);
 	end
-	local saved = UnBotCommandBarConfig[slot.key];
-	if (saved ~= nil and UnBotCommandById[saved] ~= nil and UnBotCommandById[saved].slot == slot.key) then
-		UnBotSetSlotCommand(slotButton, saved, false);
+	local saved = TofuBotCommandBarConfig[slot.key];
+	if (saved ~= nil and TofuBotCommandById[saved] ~= nil and TofuBotCommandById[saved].slot == slot.key) then
+		TofuBotSetSlotCommand(slotButton, saved, false);
 	else
-		UnBotCommandBarConfig[slot.key] = nil;
-		UnBotSetSlotCommand(slotButton, slot.default, false);
+		TofuBotCommandBarConfig[slot.key] = nil;
+		TofuBotSetSlotCommand(slotButton, slot.default, false);
 	end
 	slotButton:Show();
 	return slotButton;
 end
 
 local function BuildCloseButton(x)
-	local button = CreateFrame("Button", "UnBotCommandButtonFunc", UnBotFrame, "UnBotCommandButtonTemplate");
+	local button = CreateFrame("Button", "TofuBotCommandButtonFunc", TofuBotFrame, "TofuBotCommandButtonTemplate");
 	button.groupIndex = 0;
 	button.comIndex = 0;
-	button:SetPoint("TOPLEFT", UnBotFrame, "TOPLEFT", x, -6);
-	button.Label = button:CreateFontString("UnBotCommandButtonFuncLabel", "OVERLAY", "NumberFontNormalSmallGray");
+	button:SetPoint("TOPLEFT", TofuBotFrame, "TOPLEFT", x, -6);
+	button.Label = button:CreateFontString("TofuBotCommandButtonFuncLabel", "OVERLAY", "NumberFontNormalSmallGray");
 	button.Label:SetPoint("TOPLEFT", button, "TOPLEFT", 1, -2);
-	DecorateButton(button, UnBotCloseCommand);
+	DecorateButton(button, TofuBotCloseCommand);
 	button:Show();
 end
 
-function InitializeUnBotFrame()
-	if (UnBotFrame.Inited == true) then
+function InitializeTofuBotFrame()
+	if (TofuBotFrame.Inited == true) then
 		return;
 	end
-	UnBotFrame.Inited = true;
+	TofuBotFrame.Inited = true;
 
-	if (type(UnBotCommandBarConfig) ~= "table") then
-		UnBotCommandBarConfig = {};
+	if (type(TofuBotCommandBarConfig) ~= "table") then
+		TofuBotCommandBarConfig = {};
 	end
 	-- Quick commands are saved by slot key; drop those of slots that do not exist.
-	for key, _ in pairs(UnBotCommandBarConfig) do
-		if (UnBotSlotByKey[key] == nil) then
-			UnBotCommandBarConfig[key] = nil;
+	for key, _ in pairs(TofuBotCommandBarConfig) do
+		if (TofuBotSlotByKey[key] == nil) then
+			TofuBotCommandBarConfig[key] = nil;
 		end
 	end
 
-	for _, slot in ipairs(UnBotSlots) do
+	for _, slot in ipairs(TofuBotSlots) do
 		BuildSlot(slot);
 	end
-	local closeX = BAR_PAD + #UnBotSlots * SLOT_PITCH + (SLOT_PITCH - BUTTON_SIZE) / 2;
+	local closeX = BAR_PAD + #TofuBotSlots * SLOT_PITCH + (SLOT_PITCH - BUTTON_SIZE) / 2;
 	BuildCloseButton(closeX);
-	UnBotFrame:SetWidth(closeX + BUTTON_SIZE + BAR_PAD + (SLOT_PITCH - BUTTON_SIZE) / 2);
-	UnBotFrame:SetHeight(6 + BUTTON_SIZE + 6);
-	UnBotUpdateHotkeys();
+	TofuBotFrame:SetWidth(closeX + BUTTON_SIZE + BAR_PAD + (SLOT_PITCH - BUTTON_SIZE) / 2);
+	TofuBotFrame:SetHeight(6 + BUTTON_SIZE + 6);
+	TofuBotUpdateHotkeys();
 end
 
 -- kind 1: a slot on the bar (or the close button); kind 2: a button in a flyout; kind 3: a button in the Profession window.
 function CommandButton_OnEnter(self, index, kind)
-	local command = UnBotCommandById[index];
+	local command = TofuBotCommandById[index];
 	if (command == nil) then
 		return;
 	end
@@ -264,9 +264,9 @@ function CommandButton_OnEnter(self, index, kind)
 end
 
 -- A slot's right click: opens its flyout (closing any other) or closes it.
-function UnBotToggleFlyout(slotButton)
+function TofuBotToggleFlyout(slotButton)
 	if (slotButton.groupIndex == 0) then
-		UnBotCloseAll();
+		TofuBotCloseAll();
 		return;
 	end
 	local flyout = slotButton.flyout;
@@ -274,16 +274,16 @@ function UnBotToggleFlyout(slotButton)
 		return;
 	end
 	if (flyout:IsShown()) then
-		UnBotHideAllSubFrame();
+		TofuBotHideAllSubFrame();
 	else
-		UnBotHideAllSubFrame();
+		TofuBotHideAllSubFrame();
 		flyout:Show();
 		slotButton.showMenu = true;
 	end
 end
 
-function UnBotHideAllSubFrame()
-	for i=1, #UnBotSlots do
+function TofuBotHideAllSubFrame()
+	for i=1, #TofuBotSlots do
 		local slotButton = SlotButton(i);
 		if (slotButton ~= nil) then
 			slotButton.showMenu = false;
@@ -294,17 +294,17 @@ function UnBotHideAllSubFrame()
 	end
 end
 
-function UnBotUpdateHotkeys()
-	for i=1, #UnBotSlots do
-		local label = _G["UnBotCommandButton"..tostring(i).."Label"];
+function TofuBotUpdateHotkeys()
+	for i=1, #TofuBotSlots do
+		local label = _G["TofuBotCommandButton"..tostring(i).."Label"];
 		if (label ~= nil) then
-			local key = GetBindingKey("CLICK UnBotCommandButton"..tostring(i)..":LeftButton");
+			local key = GetBindingKey("CLICK TofuBotCommandButton"..tostring(i)..":LeftButton");
 			label:SetText(key and GetBindingText(key, "KEY_", 1) or "");
 		end
 	end
-	local closeLabel = _G["UnBotCommandButtonFuncLabel"];
+	local closeLabel = _G["TofuBotCommandButtonFuncLabel"];
 	if (closeLabel ~= nil) then
-		local key = GetBindingKey("CLICK UnBotCommandButtonFunc:LeftButton");
+		local key = GetBindingKey("CLICK TofuBotCommandButtonFunc:LeftButton");
 		closeLabel:SetText(key and GetBindingText(key, "KEY_", 1) or "");
 	end
 end
@@ -315,14 +315,14 @@ local function InGroup()
 	return GetNumPartyMembers() > 0 or GetNumRaidMembers() > 0;
 end
 
-function UnBotSendLines(lines, channel, target)
+function TofuBotSendLines(lines, channel, target)
 	for _, line in ipairs(lines) do
 		SendChatMessage(line, channel, nil, target);
 	end
 end
 
 -- True when the target is a member of your party or raid other than you (one of your bots).
-function UnBotTargetIsGroupBot()
+function TofuBotTargetIsGroupBot()
 	if (not UnitExists("target") or not UnitIsPlayer("target") or UnitIsUnit("target", "player")) then
 		return false;
 	end
@@ -330,12 +330,12 @@ function UnBotTargetIsGroupBot()
 end
 
 -- Tofu: a command with a confirm text asks first ("%s" becomes the targeted bot or every bot in your group).
-StaticPopupDialogs["UNBOT_CONFIRM_COMMAND"] = {
+StaticPopupDialogs["TOFUBOT_CONFIRM_COMMAND"] = {
 	text = "%s",
 	button1 = YES,
 	button2 = NO,
 	OnAccept = function(self, data)
-		UnBotRunCommand(data);
+		TofuBotRunCommand(data);
 	end,
 	timeout = 0,
 	whileDead = 1,
@@ -343,7 +343,7 @@ StaticPopupDialogs["UNBOT_CONFIRM_COMMAND"] = {
 };
 
 function SubCommandButton_OnLeftClick(index)
-	local command = UnBotCommandById[index];
+	local command = TofuBotCommandById[index];
 	if (command == nil) then
 		DisplayInfomation("Command "..tostring(index).." not found.");
 		return;
@@ -354,20 +354,20 @@ function SubCommandButton_OnLeftClick(index)
 	end
 	if (command.confirm ~= nil) then
 		local who = "every bot in your group";
-		if (UnBotTargetIsGroupBot()) then
+		if (TofuBotTargetIsGroupBot()) then
 			who = UnitName("target");
 		end
-		local dialog = StaticPopup_Show("UNBOT_CONFIRM_COMMAND", string.format(command.confirm, who));
+		local dialog = StaticPopup_Show("TOFUBOT_CONFIRM_COMMAND", string.format(command.confirm, who));
 		if (dialog ~= nil) then
 			dialog.data = index;
 		end
 		return;
 	end
-	UnBotRunCommand(index);
+	TofuBotRunCommand(index);
 end
 
-function UnBotRunCommand(index)
-	local command = UnBotCommandById[index];
+function TofuBotRunCommand(index)
+	local command = TofuBotCommandById[index];
 	if (command == nil) then
 		return;
 	end
@@ -379,7 +379,7 @@ function UnBotRunCommand(index)
 		return;
 	end
 	if (command.type == 1) then
-		UnBotSendLines(command.lines, "SAY");
+		TofuBotSendLines(command.lines, "SAY");
 	elseif (command.type == 2) then
 		if (not UnitExists("target")) then
 			DisplayInfomation("You have no target selected.");
@@ -389,7 +389,7 @@ function UnBotRunCommand(index)
 			DisplayInfomation("Target is not in your group.");
 			return;
 		end
-		UnBotSendLines(command.lines, "WHISPER", UnitName("target"));
+		TofuBotSendLines(command.lines, "WHISPER", UnitName("target"));
 	elseif (command.type == 3) then
 		if (not UnitExists("target")) then
 			DisplayInfomation("You have no target selected.");
@@ -399,28 +399,28 @@ function UnBotRunCommand(index)
 			DisplayInfomation("You are not in a group with any bots.");
 			return;
 		end
-		UnBotSendLines(command.lines, "PARTY");
+		TofuBotSendLines(command.lines, "PARTY");
 	elseif (command.type == 4) then
 		if (not InGroup()) then
 			DisplayInfomation("You are not in a group with any bots.");
 			return;
 		end
-		UnBotSendLines(command.lines, "PARTY");
+		TofuBotSendLines(command.lines, "PARTY");
 	elseif (command.type == 5) then
-		if (UnBotTargetIsGroupBot()) then
-			UnBotSendLines(command.lines, "WHISPER", UnitName("target"));
+		if (TofuBotTargetIsGroupBot()) then
+			TofuBotSendLines(command.lines, "WHISPER", UnitName("target"));
 			DisplayInfomation("Sent '"..command.title.."' to "..UnitName("target")..".");
 		elseif (InGroup()) then
-			UnBotSendLines(command.groupLines or command.lines, "PARTY");
+			TofuBotSendLines(command.groupLines or command.lines, "PARTY");
 		else
 			DisplayInfomation("You are not in a group with any bots.");
 		end
 	elseif (command.type == 6) then
-		if (UnBotTargetIsGroupBot()) then
+		if (TofuBotTargetIsGroupBot()) then
 			SendChatMessage(string.format(command.sendTarget, UnitName("target")), "SAY");
 			DisplayInfomation("Sent '"..command.title.."' to "..UnitName("target")..".");
 		elseif (InGroup()) then
-			UnBotSendLines(command.lines, "SAY");
+			TofuBotSendLines(command.lines, "SAY");
 		else
 			DisplayInfomation("You are not in a group with any bots.");
 		end
@@ -458,20 +458,20 @@ end
 
 
 
-function UnBotClearAllQRFrame()
-	for i=1, #(UnBotFrame.ShowedQRs) do
-		local qr = UnBotFrame.ShowedQRs[i];
+function TofuBotClearAllQRFrame()
+	for i=1, #(TofuBotFrame.ShowedQRs) do
+		local qr = TofuBotFrame.ShowedQRs[i];
 		qr.showTick = 0;
 		qr:Hide();
 		qr:SetParent(nil);
 	end
-	UnBotFrame.ShowedQRs = {};
+	TofuBotFrame.ShowedQRs = {};
 end
 
-function UnBotRemoveByQRFrame(targetQR)
-	for i=1, #(UnBotFrame.ShowedQRs) do
-		if (UnBotFrame.ShowedQRs[i]:GetName() == targetQR:GetName()) then
-			table.remove(UnBotFrame.ShowedQRs,i);
+function TofuBotRemoveByQRFrame(targetQR)
+	for i=1, #(TofuBotFrame.ShowedQRs) do
+		if (TofuBotFrame.ShowedQRs[i]:GetName() == targetQR:GetName()) then
+			table.remove(TofuBotFrame.ShowedQRs,i);
 			return;
 		end
 	end
@@ -481,45 +481,45 @@ function DisplayInfomation(info)
 	DEFAULT_CHAT_FRAME:AddMessage("|cff00cccc"..info.."|r");--ChatFrame1
 end
 
-function CanAddToUnBotFrame(targetName)
-	for i=1, #(UnBotFrame.ShowedBags) do
-		if (UnBotFrame.ShowedBags[i]:GetName() == targetName) then
+function CanAddToTofuBotFrame(targetName)
+	for i=1, #(TofuBotFrame.ShowedBags) do
+		if (TofuBotFrame.ShowedBags[i]:GetName() == targetName) then
 			return false;
 		end
 	end
 	return true;
 end
 
-function AddToUnBotFrame(bagsFrame, targetName)
-	for i=1, #(UnBotFrame.ShowedBags) do
-		if (UnBotFrame.ShowedBags[i]:GetName() == targetName) then
+function AddToTofuBotFrame(bagsFrame, targetName)
+	for i=1, #(TofuBotFrame.ShowedBags) do
+		if (TofuBotFrame.ShowedBags[i]:GetName() == targetName) then
 			return false;
 		end
 	end
-	table.insert(UnBotFrame.ShowedBags, bagsFrame);
+	table.insert(TofuBotFrame.ShowedBags, bagsFrame);
 	return true;
 end
 
-function RemoveFromUnBotFrame(bagsFrame)
-	for i=1, #(UnBotFrame.ShowedBags) do
-		if (UnBotFrame.ShowedBags[i]:GetName() == bagsFrame:GetName()) then
-			table.remove(UnBotFrame.ShowedBags,i);
+function RemoveFromTofuBotFrame(bagsFrame)
+	for i=1, #(TofuBotFrame.ShowedBags) do
+		if (TofuBotFrame.ShowedBags[i]:GetName() == bagsFrame:GetName()) then
+			table.remove(TofuBotFrame.ShowedBags,i);
 			return;
 		end
 	end
 end
 
-function UnBotEnableAllFrameFlushButton()
-	for i=1, #(UnBotFrame.ShowedBags) do
-		local flushButton = _G["BagsFrameFlush"..(UnBotFrame.ShowedBags[i]:GetName())]
+function TofuBotEnableAllFrameFlushButton()
+	for i=1, #(TofuBotFrame.ShowedBags) do
+		local flushButton = _G["BagsFrameFlush"..(TofuBotFrame.ShowedBags[i]:GetName())]
 		if (flushButton ~= nil) then
 			flushButton:Enable();
 		end
 	end
 end
-function UnBotDisableAllFrameFlushButton()
-	for i=1, #(UnBotFrame.ShowedBags) do
-		local flushButton = _G["BagsFrameFlush"..(UnBotFrame.ShowedBags[i]:GetName())]
+function TofuBotDisableAllFrameFlushButton()
+	for i=1, #(TofuBotFrame.ShowedBags) do
+		local flushButton = _G["BagsFrameFlush"..(TofuBotFrame.ShowedBags[i]:GetName())]
 		if (flushButton ~= nil) then
 			flushButton:Disable();
 		end
@@ -533,9 +533,9 @@ function CaseNormalWhisperMsg(name, info)
 	end
 end
 
-function UnBotFrameUpdate(ubFrame, tick)
+function TofuBotFrameUpdate(ubFrame, tick)
 	if (ubFrame.DelayInitTime > 0 and tick > ubFrame.DelayInitTime) then
 		ubFrame.DelayInitTime = 0;
-		UnBotInitInspectFrame();
+		TofuBotInitInspectFrame();
 	end
 end

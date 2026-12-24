@@ -63,7 +63,7 @@
 			self.waitTime = 60;
 		</OnLoad>
 		<OnUpdate>
-			UnBotQuestRewardTick(self, GetTime());
+			TofuBotQuestRewardTick(self, GetTime());
 		</OnUpdate>
 	</Scripts>
     <Frames>
@@ -84,13 +84,13 @@
 			<OnShow>
 			</OnShow>
 			<OnEnter>
-				UnBotShowQuestRewardTips(self, self.item);
+				TofuBotShowQuestRewardTips(self, self.item);
 			</OnEnter>
 			<OnLeave>
 				GameTooltip:Hide();
 			</OnLeave>
 			<OnClick>
-				UnBotSelectQuestReward(self, self.item);
+				TofuBotSelectQuestReward(self, self.item);
 			</OnClick>
 		</Scripts>
         <NormalTexture setAllPoints="true" file="interface\glues\charactercreate\ui-charactercreate-classes">

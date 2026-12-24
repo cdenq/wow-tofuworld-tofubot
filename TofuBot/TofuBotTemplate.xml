@@ -1,7 +1,7 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
 ..\FrameXML\UI.xsd">
-	<!-- A slot on the bar (UnBot.lua builds one per entry of UnBotSlots in Commands.lua, plus the close button): left click runs the slot's quick command, right click opens its flyout. -->
-	<Button name="UnBotCommandButtonTemplate" virtual="true">
+	<!-- A slot on the bar (TofuBot.lua builds one per entry of TofuBotSlots in Commands.lua, plus the close button): left click runs the slot's quick command, right click opens its flyout. -->
+	<Button name="TofuBotCommandButtonTemplate" virtual="true">
 		<Size>
 			<AbsDimension y="32" x="32"/>
 		</Size>
@@ -14,7 +14,7 @@
 			</OnLeave>
 			<OnMouseUp>
 				if (arg1 == "RightButton") then
-					UnBotToggleFlyout(self);
+					TofuBotToggleFlyout(self);
 				end
 			</OnMouseUp>
 			<OnClick>
@@ -23,7 +23,7 @@
 		</Scripts>
 	</Button>
 	<!-- A button in a slot's flyout: left click runs it, right click makes it the slot's quick command. -->
-	<Button name="UnBotCommandSubButtonTemplate" virtual="true">
+	<Button name="TofuBotCommandSubButtonTemplate" virtual="true">
 		<Size>
 			<AbsDimension y="32" x="32"/>
 		</Size>

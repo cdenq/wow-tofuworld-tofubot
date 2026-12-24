@@ -5,7 +5,7 @@ function RecvQuestReward(name, info)
 		return;
 	end
 	
-	local textList = UnBotSplit(string.sub(info, i2), "Hitem:");
+	local textList = TofuBotSplit(string.sub(info, i2), "Hitem:");
 	local itemIDs = {};
 	for i=1, #textList do
 		local itemID = tonumber(string.match(textList[i],"%d+"));
@@ -58,15 +58,15 @@ function ShowQuestReward(name, items)
 		qrBtn:Show();
 	end
 	
-	local frameCount = #UnBotFrame.ShowedQRs;
+	local frameCount = #TofuBotFrame.ShowedQRs;
 	local startHeight = (UIParent:GetHeight() - (qrFrame:GetHeight() + 30) * 4) / 2;
 	local posY = startHeight + (frameCount % 4) * (qrFrame:GetHeight() + 30);
 	qrFrame:SetPoint("CENTER", UIParent, "TOPLEFT", UIParent:GetWidth() / 2, posY * (-1));
 	qrFrame:Show();
-	table.insert(UnBotFrame.ShowedQRs, qrFrame);
+	table.insert(TofuBotFrame.ShowedQRs, qrFrame);
 end
 
-function UnBotShowQuestRewardTips(self, item)
+function TofuBotShowQuestRewardTips(self, item)
 	if (self == nil or item == nil) then
 		return;
 	end
@@ -97,7 +97,7 @@ function UnBotShowQuestRewardTips(self, item)
 	GameTooltip:Show();
 end
 
-function UnBotSelectQuestReward(self, item)
+function TofuBotSelectQuestReward(self, item)
 	if (self == nil or item == nil or item[2] == nil or item[2] == true) then
 		return;
 	end
@@ -105,19 +105,19 @@ function UnBotSelectQuestReward(self, item)
 	_,itemLink,_,_,_,_,_,_,_,_ = GetItemInfo(tostring(item[1]));
 	SendChatMessage("r "..itemLink, "WHISPER", nil, item[3]);
 	local qr = self:GetParent();
-	UnBotRemoveByQRFrame(qr);
+	TofuBotRemoveByQRFrame(qr);
 	setglobal(qr:GetName().."TitleLabel", nil);
 	qr:Hide();
 	qr:SetParent(nil);
 end
 
-function UnBotQuestRewardTick(qrFrame, tick)
+function TofuBotQuestRewardTick(qrFrame, tick)
 	if (qrFrame.showTick > 0) then
 		if  ((tick - qrFrame.showTick) > qrFrame.waitTime) then
 			qrFrame.showTick = 0;
 			qrFrame.tickBar = nil;
 			if ((#qrFrame.rewardItems) > 0 and (#qrFrame.rewardBtns) > 0) then
-				UnBotSelectQuestReward(qrFrame.rewardBtns[1], qrFrame.rewardItems[1]);
+				TofuBotSelectQuestReward(qrFrame.rewardBtns[1], qrFrame.rewardItems[1]);
 			end
 		else
 			if (qrFrame.tickBar ~= nil and qrFrame.waitTime > 0) then

@@ -238,8 +238,8 @@ local function Click(row)
 end
 
 local function Build()
-	local parts = UnBotWindowParts;
-	window = parts.Window("UnBotAutoBehaviors", "Manage Auto-Behaviors", WIDTH, TOP + #ROWS * ROW_HEIGHT + 44, "These settings are for what happens by itself; the buttons always work.");
+	local parts = TofuBotWindowParts;
+	window = parts.Window("TofuBotAutoBehaviors", "Manage Auto-Behaviors", WIDTH, TOP + #ROWS * ROW_HEIGHT + 44, "These settings are for what happens by itself; the buttons always work.");
 	window.who = parts.Text(window, 12, WHITE);
 	window.who:SetPoint("TOPLEFT", window, "TOPLEFT", 18, -40);
 	window.rows = {};
@@ -309,7 +309,7 @@ local function OnServerMessage(message)
 	end
 end
 
-local watcher = CreateFrame("Frame", "UnBotAutoWatcher", UIParent);
+local watcher = CreateFrame("Frame", "TofuBotAutoWatcher", UIParent);
 watcher:RegisterEvent("CHAT_MSG_ADDON");
 watcher:RegisterEvent("PARTY_MEMBERS_CHANGED");
 watcher:RegisterEvent("RAID_ROSTER_UPDATE");
@@ -330,7 +330,7 @@ function CommandShowAutoBehaviors()
 		DisplayInfomation("You are not in a group with any bots.");
 		return;
 	end
-	local wanted = UnBotTargetIsGroupBot() and UnitName("target") or "";
+	local wanted = TofuBotTargetIsGroupBot() and UnitName("target") or "";
 	if (window and window:IsShown() and wanted == scope) then
 		window:Hide();
 		return;
@@ -344,7 +344,7 @@ function CommandShowAutoBehaviors()
 	window:Show();
 end
 
-function UnBotHideAutoBehaviors()
+function TofuBotHideAutoBehaviors()
 	if (window) then
 		window:Hide();
 	end

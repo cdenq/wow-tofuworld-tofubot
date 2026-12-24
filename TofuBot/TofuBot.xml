@@ -1,6 +1,6 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
 ..\FrameXML\UI.xsd">
-	<Frame name="UnBotFrame" movable="true" enableMouse="true" toplevel="true" frameStrata="LOW" virtual="false" hidden="false">
+	<Frame name="TofuBotFrame" movable="true" enableMouse="true" toplevel="true" frameStrata="LOW" virtual="false" hidden="false">
 		<TitleRegion setAllPoints="true"/>
 		<Size x="445" y="60"/>
 		<Anchors>
@@ -12,21 +12,20 @@
 		</Anchors>
 		<Scripts>
 			<OnLoad>
-				SLASH_UNBOT1 = "/unbot";
-				SLASH_UNBOT2 = "/ub";
-				SlashCmdList["UNBOT"] = function()
-					if (UnBotFrame:IsShown()) then
-						UnBotCloseAll();
+				SLASH_TOFUBOT1 = "/tofubot";
+				SLASH_TOFUBOT2 = "/tb";
+				SlashCmdList["TOFUBOT"] = function()
+					if (TofuBotFrame:IsShown()) then
+						TofuBotCloseAll();
 					else
-						UnBotFrame:Show();
-						if (type(UnBotCharConfig) == "table") then
-							UnBotCharConfig.hidden = nil;
+						TofuBotFrame:Show();
+						if (type(TofuBotCharConfig) == "table") then
+							TofuBotCharConfig.hidden = nil;
 						end
 					end
 				end
-				SLASH_UNBOTCOM1 = "/unbotcom";
-				SLASH_UNBOTCOM2 = "/ubc";
-				SlashCmdList["UNBOTCOM"] = function(msg)
+				SLASH_TOFUBOTCOM1 = "/tbc";
+				SlashCmdList["TOFUBOTCOM"] = function(msg)
 					local index = tonumber(msg);
 					if (index ~= nil) then
 						SubCommandButton_OnLeftClick(index);
@@ -44,25 +43,25 @@
 				self:RegisterEvent("RAID_TARGET_UPDATE");
 			</OnLoad>
 			<OnEvent>
-				if (event == "ADDON_LOADED" and arg1 == "UnBot") then
-					InitializeUnBotFrame();
-					UnBotLogInfo = {};
+				if (event == "ADDON_LOADED" and arg1 == "TofuBot") then
+					InitializeTofuBotFrame();
+					TofuBotLogInfo = {};
 					self.DelayInitTime = GetTime() + 3;
-					if (type(UnBotCharConfig) ~= "table") then
-						UnBotCharConfig = {};
+					if (type(TofuBotCharConfig) ~= "table") then
+						TofuBotCharConfig = {};
 					end
-					if (UnBotCharConfig.hidden) then
+					if (TofuBotCharConfig.hidden) then
 						self:Hide();
 					end
 				elseif (event == "UPDATE_BINDINGS") then
-					UnBotUpdateHotkeys();
+					TofuBotUpdateHotkeys();
 				elseif (event == "CHAT_MSG_WHISPER") then
 					CaseNormalWhisperMsg(arg2, arg1);
 				elseif (event == "RAID_TARGET_UPDATE") then
 				end
 			</OnEvent>
 			<OnUpdate>
-				UnBotFrameUpdate(self, GetTime());
+				TofuBotFrameUpdate(self, GetTime());
 			</OnUpdate>
 		</Scripts>
 		<Backdrop bgFile="Interface\Tooltips\UI-Tooltip-Background" edgeFile="Interface\Tooltips\UI-Tooltip-Border" tile="true">

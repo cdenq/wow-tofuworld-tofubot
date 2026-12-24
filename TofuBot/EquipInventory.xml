@@ -1,6 +1,6 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
 ..\..\FrameXML\UI.xsd">
-	<Button name="UnBotEquipInventoryButtonTemplate" frameStrata="HIGH" virtual="true">
+	<Button name="TofuBotEquipInventoryButtonTemplate" frameStrata="HIGH" virtual="true">
 		<Size>
 			<AbsDimension y="40" x="40"/>
 		</Size>
@@ -29,7 +29,7 @@
 					local itemLink
 				  _,itemLink,_,_,_,_,_,_,_,_ = GetItemInfo(tostring(self.item[3]));
 					SendChatMessage("e "..tostring(itemLink), "WHISPER", nil, self.targetName);
-					UnBotStartReloadInspectFrame();
+					TofuBotStartReloadInspectFrame();
 				end
 				EquipInventoryFrame:Hide();
 			</OnClick>
@@ -128,7 +128,7 @@
           </Layer>
         </Layers>
       </Frame>
-      <Button name="EquipInventoryItemSlot12" inherits="UnBotEquipInventoryButtonTemplate">
+      <Button name="EquipInventoryItemSlot12" inherits="TofuBotEquipInventoryButtonTemplate">
         <Size>
           <AbsDimension x="40" y="40" />
         </Size>
@@ -140,7 +140,7 @@
           </Anchor>
         </Anchors>
       </Button>
-      <Button name="EquipInventoryItemSlot11" inherits="UnBotEquipInventoryButtonTemplate">
+      <Button name="EquipInventoryItemSlot11" inherits="TofuBotEquipInventoryButtonTemplate">
         <Size>
           <AbsDimension x="40" y="40" />
         </Size>
@@ -152,7 +152,7 @@
           </Anchor>
         </Anchors>
       </Button>
-      <Button name="EquipInventoryItemSlot10" inherits="UnBotEquipInventoryButtonTemplate">
+      <Button name="EquipInventoryItemSlot10" inherits="TofuBotEquipInventoryButtonTemplate">
         <Size>
           <AbsDimension x="40" y="40" />
         </Size>
@@ -164,7 +164,7 @@
           </Anchor>
         </Anchors>
       </Button>
-      <Button name="EquipInventoryItemSlot9" inherits="UnBotEquipInventoryButtonTemplate">
+      <Button name="EquipInventoryItemSlot9" inherits="TofuBotEquipInventoryButtonTemplate">
         <Size>
           <AbsDimension x="40" y="40" />
         </Size>
@@ -176,7 +176,7 @@
           </Anchor>
         </Anchors>
       </Button>
-      <Button name="EquipInventoryItemSlot8" inherits="UnBotEquipInventoryButtonTemplate">
+      <Button name="EquipInventoryItemSlot8" inherits="TofuBotEquipInventoryButtonTemplate">
         <Size>
           <AbsDimension x="40" y="40" />
         </Size>
@@ -188,7 +188,7 @@
           </Anchor>
         </Anchors>
       </Button>
-      <Button name="EquipInventoryItemSlot7" inherits="UnBotEquipInventoryButtonTemplate">
+      <Button name="EquipInventoryItemSlot7" inherits="TofuBotEquipInventoryButtonTemplate">
         <Size>
           <AbsDimension x="40" y="40" />
         </Size>
@@ -200,7 +200,7 @@
           </Anchor>
         </Anchors>
       </Button>
-      <Button name="EquipInventoryItemSlot6" inherits="UnBotEquipInventoryButtonTemplate">
+      <Button name="EquipInventoryItemSlot6" inherits="TofuBotEquipInventoryButtonTemplate">
         <Size>
           <AbsDimension x="40" y="40" />
         </Size>
@@ -212,7 +212,7 @@
           </Anchor>
         </Anchors>
       </Button>
-      <Button name="EquipInventoryItemSlot5" inherits="UnBotEquipInventoryButtonTemplate">
+      <Button name="EquipInventoryItemSlot5" inherits="TofuBotEquipInventoryButtonTemplate">
         <Size>
           <AbsDimension x="40" y="40" />
         </Size>
@@ -224,7 +224,7 @@
           </Anchor>
         </Anchors>
       </Button>
-      <Button name="EquipInventoryItemSlot4" inherits="UnBotEquipInventoryButtonTemplate">
+      <Button name="EquipInventoryItemSlot4" inherits="TofuBotEquipInventoryButtonTemplate">
         <Size>
           <AbsDimension x="40" y="40" />
         </Size>
@@ -236,7 +236,7 @@
           </Anchor>
         </Anchors>
       </Button>
-      <Button name="EquipInventoryItemSlot3" inherits="UnBotEquipInventoryButtonTemplate">
+      <Button name="EquipInventoryItemSlot3" inherits="TofuBotEquipInventoryButtonTemplate">
         <Size>
           <AbsDimension x="40" y="40" />
         </Size>
@@ -248,7 +248,7 @@
           </Anchor>
         </Anchors>
       </Button>
-      <Button name="EquipInventoryItemSlot2" inherits="UnBotEquipInventoryButtonTemplate">
+      <Button name="EquipInventoryItemSlot2" inherits="TofuBotEquipInventoryButtonTemplate">
         <Size>
           <AbsDimension x="40" y="40" />
         </Size>
@@ -260,7 +260,7 @@
           </Anchor>
         </Anchors>
       </Button>
-      <Button name="EquipInventoryItemSlot1" inherits="UnBotEquipInventoryButtonTemplate">
+      <Button name="EquipInventoryItemSlot1" inherits="TofuBotEquipInventoryButtonTemplate">
         <Size>
           <AbsDimension x="40" y="40" />
         </Size>

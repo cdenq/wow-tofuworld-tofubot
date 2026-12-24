@@ -1,0 +1,27 @@
+## Interface: 30300
+## Title: |cff00ccccTofuBot|r
+## Notes: Tofu Worldview: controls your playerbots from one bar, with windows for gear, spells, jobs, roles, and invites.
+## Dependencies: YssBossLoot
+## Version: 2.0
+## Author: Tofu Worldview
+## SavedVariables: TofuBotCommandBarConfig, TofuBotLogInfo
+## SavedVariablesPerCharacter: TofuBotCharConfig
+Bindings.lua
+TofuBotTemplate.xml
+TofuBotBagsTemplate.xml
+TofuBot.xml
+ExecuteCommand.lua
+TofuBot.lua
+TofuBotBags.lua
+Commands.lua
+IconsFilename.lua
+Invite.lua
+AutoBehaviors.lua
+Profession.lua
+Inventory.lua
+StrategyEditor.lua
+Spellbook.lua
+QuestReward.lua
+QuestRewardFrame.xml
+ImplantInspectFrame.lua
+EquipInventory.xml

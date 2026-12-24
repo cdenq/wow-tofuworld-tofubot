@@ -244,8 +244,8 @@ local function BuildEntry(parts, i)
 end
 
 local function Build()
-	local parts = UnBotWindowParts;
-	window = parts.Window("UnBotSpellbook", "Cast Spells", WIDTH, HEIGHT, "Click a spell and the bot casts it. Ground spells land at its feet.");
+	local parts = TofuBotWindowParts;
+	window = parts.Window("TofuBotSpellbook", "Cast Spells", WIDTH, HEIGHT, "Click a spell and the bot casts it. Ground spells land at its feet.");
 	window.heading = parts.Text(window, 13, WHITE);
 	window.heading:SetPoint("TOPLEFT", window, "TOPLEFT", 18, -42);
 	window.filter = FlatButton(parts, 170, 24, "", function()
@@ -351,7 +351,7 @@ local function OnServerMessage(message)
 	end
 end
 
-local watcher = CreateFrame("Frame", "UnBotSpellbookWatcher", UIParent);
+local watcher = CreateFrame("Frame", "TofuBotSpellbookWatcher", UIParent);
 watcher:RegisterEvent("CHAT_MSG_ADDON");
 watcher:SetScript("OnEvent", function(self, event, prefix, message, channel, sender)
 	if (prefix == SPELL_PREFIX and message and sender == UnitName("player")) then
@@ -363,7 +363,7 @@ end);
 
 -- For the targeted bot; the window stays on it when the target changes. The button again closes it, or switches it to a new target.
 function CommandShowSpellbook()
-	local target = UnBotTargetIsGroupBot() and UnitName("target") or nil;
+	local target = TofuBotTargetIsGroupBot() and UnitName("target") or nil;
 	if (window and window:IsShown() and (target == nil or target == owner)) then
 		window:Hide();
 		return;
@@ -381,7 +381,7 @@ function CommandShowSpellbook()
 	window:Show();
 end
 
-function UnBotHideSpellbook()
+function TofuBotHideSpellbook()
 	if (window) then
 		window:Hide();
 	end

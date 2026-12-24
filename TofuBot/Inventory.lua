@@ -1,6 +1,6 @@
 -- The Manage Inventory window (Tofu Worldview): one bot's worn gear, bags, and bank, and what a click does with them. It opens for the targeted bot and stays on that bot.
 -- The server's mod-tofubots-adjustments (BotInventory.cpp) sends the state and does the work. Requests are ".tofubag open <bot>", ".tofubag close", and ".tofubag item <verb> <bot> <item GUID> [argument]" on the core's addon command channel; the answers are addon whispers with the prefix TofuBag, described at the top of that file. While the window is open the server sends a new state by itself whenever something changed.
--- UnBotItemParts at the end gives other windows (crafting, later) the same item cells, panes, and links.
+-- TofuBotItemParts at the end gives other windows (crafting, later) the same item cells, panes, and links.
 
 local CMD_PREFIX = "AzerothCore";
 local BAG_PREFIX = "TofuBag";
@@ -126,7 +126,7 @@ local function PickUp(cell)
 	GameTooltip:Hide();
 end
 
-StaticPopupDialogs["UNBOT_BAG_BIND"] = {
+StaticPopupDialogs["TOFUBOT_BAG_BIND"] = {
 	text = "Putting on %s binds it to %s. Do it?",
 	button1 = YES,
 	button2 = NO,
@@ -136,7 +136,7 @@ StaticPopupDialogs["UNBOT_BAG_BIND"] = {
 	hideOnEscape = 1,
 };
 
-StaticPopupDialogs["UNBOT_BAG_DESTROY"] = {
+StaticPopupDialogs["TOFUBOT_BAG_DESTROY"] = {
 	text = "Destroy %s? It belongs to %s and cannot be brought back.",
 	button1 = YES,
 	button2 = NO,
@@ -156,7 +156,7 @@ end
 
 local function EquipIt(item, slot)
 	if (Has(item, FLAG_BINDS)) then
-		Ask("UNBOT_BAG_BIND", item, slot);
+		Ask("TOFUBOT_BAG_BIND", item, slot);
 	else
 		Order("equip", item, slot);
 	end
@@ -188,7 +188,7 @@ local function RightClick(cell)
 		if (where == "g") then
 			Status("Take it off first.");
 		else
-			Ask("UNBOT_BAG_DESTROY", item);
+			Ask("TOFUBOT_BAG_DESTROY", item);
 		end
 	elseif (where == "g") then
 		Order("takeoff", item);
@@ -287,7 +287,7 @@ local function NewCell(parent, handlers)
 	local cell = CreateFrame("Button", nil, parent);
 	cell:SetWidth(CELL);
 	cell:SetHeight(CELL);
-	UnBotWindowParts.Flat(cell, 0.08, 0.08, 0.11, EDGE);
+	TofuBotWindowParts.Flat(cell, 0.08, 0.08, 0.11, EDGE);
 	cell.icon = cell:CreateTexture(nil, "ARTWORK");
 	cell.icon:SetPoint("TOPLEFT", cell, "TOPLEFT", 2, -2);
 	cell.icon:SetPoint("BOTTOMRIGHT", cell, "BOTTOMRIGHT", -2, 2);
@@ -357,7 +357,7 @@ local function NewPane(name, parent, where, columns, rows, handlers)
 	pane.where = where;
 	pane:SetWidth(columns * PITCH + 2);
 	pane:SetHeight(rows * PITCH + 2);
-	UnBotWindowParts.Flat(pane, 0.05, 0.05, 0.07, EDGE);
+	TofuBotWindowParts.Flat(pane, 0.05, 0.05, 0.07, EDGE);
 	pane:EnableMouse(true);
 	pane:SetScript("OnMouseUp", handlers.box);
 	pane.cells = {};
@@ -474,8 +474,8 @@ local function BuildMode(index, data)
 	button:SetWidth(100);
 	button:SetHeight(26);
 	button:SetPoint("TOPLEFT", window, "TOPLEFT", 18 + (index - 1) * 106, -62);
-	UnBotWindowParts.Flat(button, 0.11, 0.11, 0.15, {0.33, 0.32, 0.29});
-	button.text = UnBotWindowParts.Text(button, 13, WHITE, "CENTER");
+	TofuBotWindowParts.Flat(button, 0.11, 0.11, 0.15, {0.33, 0.32, 0.29});
+	button.text = TofuBotWindowParts.Text(button, 13, WHITE, "CENTER");
 	button.text:SetPoint("CENTER", button, "CENTER", 0, 0);
 	button.text:SetText(data.title);
 	button:SetScript("OnClick", function()
@@ -497,10 +497,10 @@ local function BuildMode(index, data)
 end
 
 local function BuildLabel(text, x)
-	local label = UnBotWindowParts.Text(window, 13, GOLD);
+	local label = TofuBotWindowParts.Text(window, 13, GOLD);
 	label:SetPoint("TOPLEFT", window, "TOPLEFT", x, -TOP + 20);
 	label:SetText(text);
-	local count = UnBotWindowParts.Text(window, 12, SOFT);
+	local count = TofuBotWindowParts.Text(window, 12, SOFT);
 	count:SetPoint("LEFT", label, "RIGHT", 8, 0);
 	return count;
 end
@@ -508,14 +508,14 @@ end
 local function Build()
 	local bankX = BAGS_X + BAG_COLUMNS * PITCH + 2 + 34;
 	local width = bankX + BANK_COLUMNS * PITCH + 2 + 34;
-	window = UnBotWindowParts.Window("UnBotInventory", "Manage Inventory", width, TOP + ROWS * PITCH + 44, "");
-	window.who = UnBotWindowParts.Text(window, 12, WHITE);
+	window = TofuBotWindowParts.Window("TofuBotInventory", "Manage Inventory", width, TOP + ROWS * PITCH + 44, "");
+	window.who = TofuBotWindowParts.Text(window, 12, WHITE);
 	window.who:SetPoint("TOPLEFT", window, "TOPLEFT", 18, -40);
 	window.modes = {};
 	for i, data in ipairs(MODES) do
 		window.modes[i] = BuildMode(i, data);
 	end
-	window.fetcher = CreateFrame("GameTooltip", "UnBotInventoryFetcher", UIParent, "GameTooltipTemplate");
+	window.fetcher = CreateFrame("GameTooltip", "TofuBotInventoryFetcher", UIParent, "GameTooltipTemplate");
 
 	local handlers = {
 		click = ClickCell,
@@ -552,10 +552,10 @@ local function Build()
 	AddGear(GEAR_BOTTOM, function(i) return 10 + (i - 1) * PITCH, 8 * PITCH + 10; end);
 
 	window.bagsCount = BuildLabel("Bags", BAGS_X);
-	window.bags = NewPane("UnBotInventoryBags", window, "b", BAG_COLUMNS, ROWS, handlers);
+	window.bags = NewPane("TofuBotInventoryBags", window, "b", BAG_COLUMNS, ROWS, handlers);
 	window.bags:SetPoint("TOPLEFT", window, "TOPLEFT", BAGS_X, -TOP);
 	window.bankCount = BuildLabel("Bank", bankX);
-	window.bank = NewPane("UnBotInventoryBank", window, "k", BANK_COLUMNS, ROWS, handlers);
+	window.bank = NewPane("TofuBotInventoryBank", window, "k", BANK_COLUMNS, ROWS, handlers);
 	window.bank:SetPoint("TOPLEFT", window, "TOPLEFT", bankX, -TOP);
 
 	window:SetScript("OnMouseUp", DropCarried);
@@ -569,8 +569,8 @@ local function Build()
 	end);
 	window:SetScript("OnHide", function()
 		DropCarried();
-		StaticPopup_Hide("UNBOT_BAG_BIND");
-		StaticPopup_Hide("UNBOT_BAG_DESTROY");
+		StaticPopup_Hide("TOFUBOT_BAG_BIND");
+		StaticPopup_Hide("TOFUBOT_BAG_DESTROY");
 		Send("close");
 	end);
 	window:SetScript("OnUpdate", function()
@@ -628,7 +628,7 @@ local function OnServerMessage(message)
 	end
 end
 
-local watcher = CreateFrame("Frame", "UnBotInventoryWatcher", UIParent);
+local watcher = CreateFrame("Frame", "TofuBotInventoryWatcher", UIParent);
 watcher:RegisterEvent("CHAT_MSG_ADDON");
 watcher:SetScript("OnEvent", function(self, event, prefix, message, channel, sender)
 	if (prefix == BAG_PREFIX and message and sender == UnitName("player") and window and window:IsShown()) then
@@ -638,10 +638,10 @@ end);
 
 -- ---------------- Used by the bar and other windows
 
-UnBotItemParts = {Cell = NewCell, PaintCell = PaintCell, Pane = NewPane, LinkString = LinkString};
+TofuBotItemParts = {Cell = NewCell, PaintCell = PaintCell, Pane = NewPane, LinkString = LinkString};
 
 function CommandShowInventory()
-	if (not UnBotTargetIsGroupBot()) then
+	if (not TofuBotTargetIsGroupBot()) then
 		if (window and window:IsShown()) then
 			window:Hide();
 		else
@@ -663,7 +663,7 @@ function CommandShowInventory()
 	window:Show();
 end
 
-function UnBotHideInventory()
+function TofuBotHideInventory()
 	if (window) then
 		window:Hide();
 	end

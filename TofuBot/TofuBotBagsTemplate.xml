@@ -1,11 +1,11 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
 ..\FrameXML\UI.xsd">
-	<Button name="UnBotBagsButtonTemplate" virtual="true">
+	<Button name="TofuBotBagsButtonTemplate" virtual="true">
 		<Size>
 			<AbsDimension y="30" x="30"/>
 		</Size>
 	</Button>
-	<Frame name="UnBotBagsFrameHeadFrame" toplevel="true" frameStrata="LOW" virtual="true" hidden="false">
+	<Frame name="TofuBotBagsFrameHeadFrame" toplevel="true" frameStrata="LOW" virtual="true" hidden="false">
 		<Size x="330" y="32"/>
 		<Anchors>
 			<Anchor point="TOPLEFT" relativePoint="TOPLEFT">
@@ -18,7 +18,7 @@
 			<Color r="0.1" g="0.1" b="0.1" a="0.1"/>
 		</Backdrop>
 	</Frame>
-	<Frame name="UnBotBagsFrame" movable="true" enableMouse="true" toplevel="true" frameStrata="LOW" virtual="true" hidden="false">
+	<Frame name="TofuBotBagsFrame" movable="true" enableMouse="true" toplevel="true" frameStrata="LOW" virtual="true" hidden="false">
 		<TitleRegion setAllPoints="true"/>
 		<Size x="330" y="220"/>
 		<Anchors>
@@ -56,17 +56,17 @@
 			</OnLoad>
 			<OnEvent>
 				if (event == "CHAT_MSG_WHISPER") then
-					if (UnBotCanFlushInfo(self) == true and arg2 == self.target) then
-						if (UnBotIsItemBags(self.bagsType)) then
+					if (TofuBotCanFlushInfo(self) == true and arg2 == self.target) then
+						if (TofuBotIsItemBags(self.bagsType)) then
 							RecvOnceItemToBags(self, arg1);
-						elseif (UnBotIsSpellBags(self.bagsType)) then
+						elseif (TofuBotIsSpellBags(self.bagsType)) then
 							RecvMuchSpellToBags(self, arg1);
 						end
 					end
 				end
 			</OnEvent>
 			<OnUpdate>
-				UnBotTick(self, GetTime());
+				TofuBotTick(self, GetTime());
 			</OnUpdate>
 		</Scripts>
 		<Frames>

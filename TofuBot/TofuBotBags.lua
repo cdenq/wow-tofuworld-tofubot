@@ -1,23 +1,23 @@
 ﻿-- The inventory window is Inventory.lua. Window types: 2 bot spells ("spells"), 3 vehicle spells ("vcast ?", Tofu), 4 quest items ("qitem ?", Tofu).
-function UnBotIsItemBags(bagsType)
+function TofuBotIsItemBags(bagsType)
 	return bagsType == 4;
 end
 
-function UnBotIsSpellBags(bagsType)
+function TofuBotIsSpellBags(bagsType)
 	return bagsType == 3;
 end
 
 
-function UnBotTick(bagsFrame, tick)
+function TofuBotTick(bagsFrame, tick)
 	if (bagsFrame.lastFlushTick > 0) then
 		if  ((tick - bagsFrame.lastFlushTick) > bagsFrame.waitFlushTime) then
 			bagsFrame.lastFlushTick = 0;
-			UnBotEnableAllFrameFlushButton();
+			TofuBotEnableAllFrameFlushButton();
 		end
 	end
 end
 
-function UnBotCanFlushInfo(bagsFrame)
+function TofuBotCanFlushInfo(bagsFrame)
 	if (bagsFrame == nil) then
 		return false;
 	end
@@ -28,7 +28,7 @@ function UnBotCanFlushInfo(bagsFrame)
 	end
 end
 
-function UnBotBagsHeadFrameSetFontText(rece, name, info)
+function TofuBotBagsHeadFrameSetFontText(rece, name, info)
 	local text = "|cff0000cc"..rece.."|r|cff00cccc"..name.."|r-|cffcccccc"..info.."|r";
 	return text;
 end
@@ -41,7 +41,7 @@ local function CreateIconGroupByParent(fromParent,hheadGap,vheadGap,hnum,vnum,hg
 	local iconsIndex = 1;
 	for v=1, vnum do
 		for h=1, hnum do
-			local newFrame = CreateFrame("Button","BGIconsFrame"..tostring(iconsIndex),fromParent,"UnBotBagsButtonTemplate");
+			local newFrame = CreateFrame("Button","BGIconsFrame"..tostring(iconsIndex),fromParent,"TofuBotBagsButtonTemplate");
 			newFrame.bagsIcon = nil;
 			newFrame.iconIndex = -1;
 			newFrame.Icon = newFrame:CreateTexture("BGIcons"..tostring(iconsIndex),"BACKGROUND");
@@ -67,7 +67,7 @@ local function CreateIconGroupByParent(fromParent,hheadGap,vheadGap,hnum,vnum,hg
 			newFrame.countLabel:SetJustifyV("BOTTOM");
 			newFrame.countLabel:SetShadowColor(0.1,0.1,0.1);
 			newFrame.countLabel:SetShadowOffset(1,-1);
-			newFrame:SetScript("OnEnter", function() UnBotShowButtonTips(newFrame, fromParent) end);
+			newFrame:SetScript("OnEnter", function() TofuBotShowButtonTips(newFrame, fromParent) end);
 			newFrame:SetScript("OnLeave", function() GameTooltip:Hide() end);
 			newFrame:SetScript("OnClick", function(self, button)
 				local over = ExecuteCommandByBagsItem(fromParent,newFrame.dataIndex);
@@ -85,7 +85,7 @@ local function CreateIconGroupByParent(fromParent,hheadGap,vheadGap,hnum,vnum,hg
 	return iconsGroup;
 end
 
-function UnBotGetCostEnergyText(costType, costValue)
+function TofuBotGetCostEnergyText(costType, costValue)
 	if (costValue <= 0) then
 		return " ";
 	end
@@ -107,27 +107,27 @@ end
 	--item [8] = costMana
 	--item [9] = castTime
 	--item [10] = distance
-function UnBotShowButtonTips(newFrame, fromParent)
+function TofuBotShowButtonTips(newFrame, fromParent)
 	if (newFrame.bagsIcon ~= nil) then
 		GameTooltip:SetOwner(newFrame, "ANCHOR_TOPRIGHT");
 		local itemID = fromParent.dataGroup[newFrame.dataIndex][2];
 		if (itemID ~= nil and itemID > 0) then
 			local needQuery = fromParent.dataGroup[newFrame.dataIndex][5];
 			if (needQuery == false) then
-				if (UnBotIsItemBags(fromParent.bagsType)) then
+				if (TofuBotIsItemBags(fromParent.bagsType)) then
 					GameTooltip:SetHyperlink("item:"..itemID..":0:0:0:0:0:0:0");
 					if (fromParent.dataGroup[newFrame.dataIndex][7] ~= nil and fromParent.dataGroup[newFrame.dataIndex][7] > 1) then
 						GameTooltip:AddLine(" ",1,1,1,1);
 						GameTooltip:AddDoubleLine("Quantity:",tostring(fromParent.dataGroup[newFrame.dataIndex][7]),0,0.8,0.8,0.8,0.8,0);
 					end
-				elseif (UnBotIsSpellBags(fromParent.bagsType)) then
+				elseif (TofuBotIsSpellBags(fromParent.bagsType)) then
 					local spellLink = GetSpellLink(itemID);
 					if (spellLink ~= nil) then
 						GameTooltip:SetHyperlink(spellLink);
 					else
 						local spellData = fromParent.dataGroup[newFrame.dataIndex];
 						GameTooltip:AddLine(spellData[3],1,0,0,1);
-						GameTooltip:AddDoubleLine(UnBotGetCostEnergyText(spellData[7],spellData[8]),tostring(spellData[6]),1,1,1,0.5,0.5,0.5);
+						GameTooltip:AddDoubleLine(TofuBotGetCostEnergyText(spellData[7],spellData[8]),tostring(spellData[6]),1,1,1,0.5,0.5,0.5);
 						local castDis = "";
 						if (spellData[10] <= 0) then
 							castDis = "Self Cast";
@@ -153,14 +153,14 @@ function UnBotShowButtonTips(newFrame, fromParent)
 			elseif (fromParent.command ~= nil and fromParent.command ~= "") then
 				GameTooltip:AddLine("Left Click: Make "..fromParent.target.." "..fromParent.activeText,0.65,0.55,0,1);
 			end
-			if (UnBotIsItemBags(fromParent.bagsType)) then
+			if (TofuBotIsItemBags(fromParent.bagsType)) then
 				GameTooltip:AddLine("Right Click: Hide this item",0.65,0.55,0,1);
-			elseif (UnBotIsSpellBags(fromParent.bagsType)) then
+			elseif (TofuBotIsSpellBags(fromParent.bagsType)) then
 				GameTooltip:AddLine("Right Click: Hide this spell",0.65,0.55,0,1);
 			else
 				GameTooltip:AddLine("Right Click: Hide this icon",0.65,0.55,0,1);
 			end
-			if (UnBotIsSpellBags(fromParent.bagsType)) then
+			if (TofuBotIsSpellBags(fromParent.bagsType)) then
 				GameTooltip:AddDoubleLine("Spell ID:",tostring(itemID),0,0.8,0.8,0.8,0,0);
 			end
 		else
@@ -180,7 +180,7 @@ local function CreateOptionByParent(fromParent,flushFunc)
 	fromParent.title = fromParent:CreateFontString(fromParent:GetName().."Title","ARTWORK");
 	fromParent.title:SetFont("Fonts\\FRIZQT__.TTF",15);
 	fromParent.title:SetTextColor(1.0,1.0,1.0,1);
-	fromParent.title:SetText(UnBotBagsHeadFrameSetFontText(fromParent.raceName, fromParent.target, fromParent.activeText));
+	fromParent.title:SetText(TofuBotBagsHeadFrameSetFontText(fromParent.raceName, fromParent.target, fromParent.activeText));
 	fromParent.title:SetPoint("TOPLEFT",fromParent,"TOPLEFT",10,-8);
 	fromParent.title:SetShadowColor(0,0,0);
 	fromParent.title:SetShadowOffset(1,-1);
@@ -193,7 +193,7 @@ local function CreateOptionByParent(fromParent,flushFunc)
 	fromParent.page:SetShadowColor(0,0,0);
 	fromParent.page:SetShadowOffset(1,-1);
 
-	local newFrame = CreateFrame("Button","BGIconsFrame",fromParent,"UnBotBagsButtonTemplate");
+	local newFrame = CreateFrame("Button","BGIconsFrame",fromParent,"TofuBotBagsButtonTemplate");
 	newFrame.Icon = newFrame:CreateTexture("BGIcons","BACKGROUND");
 	newFrame.Icon:SetTexture([[Interface\BUTTONS\UI-SpellbookIcon-PrevPage-Up]]);
 	newFrame.Icon:SetAllPoints(newFrame);
@@ -205,7 +205,7 @@ local function CreateOptionByParent(fromParent,flushFunc)
 	newFrame.parentFrame = fromParent;
 	newFrame:SetScript("OnClick", function() PickPrevOrNextButton(fromParent,true) end);
 
-	newFrame = CreateFrame("Button","BGIconsFrame",fromParent,"UnBotBagsButtonTemplate");
+	newFrame = CreateFrame("Button","BGIconsFrame",fromParent,"TofuBotBagsButtonTemplate");
 	newFrame.Icon = newFrame:CreateTexture("BGIcons","BACKGROUND");
 	newFrame.Icon:SetTexture([[Interface\BUTTONS\UI-SpellbookIcon-NextPage-Up]]);
 	newFrame.Icon:SetAllPoints(newFrame);
@@ -226,7 +226,7 @@ local function CreateOptionByParent(fromParent,flushFunc)
 	newFrame:SetScript("OnClick", function()
 		if (flushFunc ~= nil) then
 			flushFunc(fromParent,fromParent.command);
-			UnBotDisableAllFrameFlushButton();
+			TofuBotDisableAllFrameFlushButton();
 		end
 	end);
 
@@ -236,7 +236,7 @@ local function CreateOptionByParent(fromParent,flushFunc)
 	closeFrame:Show();
 	closeFrame:SetPoint("TOPRIGHT", fromParent, "TOPRIGHT", 5, 5);
 	closeFrame:SetScript("OnClick", function()
-		RemoveFromUnBotFrame(fromParent)
+		RemoveFromTofuBotFrame(fromParent)
 		fromParent:Hide()
 		fromParent:SetParent(nil)
 	end);
@@ -255,22 +255,22 @@ function PickPrevOrNextButton(bagsFrame, pn)
 	if (pn == true) then
 		if (bagsFrame.currentPage > firstIndex) then
 			bagsFrame.currentPage = bagsFrame.currentPage - 1;
-			UpdateUnBotBagsFramePage(bagsFrame);
+			UpdateTofuBotBagsFramePage(bagsFrame);
 		end
 	else
 		if (bagsFrame.currentPage < overIndex) then
 			bagsFrame.currentPage = bagsFrame.currentPage + 1;
-			UpdateUnBotBagsFramePage(bagsFrame);
+			UpdateTofuBotBagsFramePage(bagsFrame);
 		end
 	end
 end
 
-function CreateIconsByUnBotBagsFrame(checkedIndex, name,bagType,afterRemove,datas,target,race,activeText,flushFunc,command,getFunc)
-	if (CanAddToUnBotFrame(name) == false) then
+function CreateIconsByTofuBotBagsFrame(checkedIndex, name,bagType,afterRemove,datas,target,race,activeText,flushFunc,command,getFunc)
+	if (CanAddToTofuBotFrame(name) == false) then
 		return nil;
 	end
-	local bagsFrame = CreateFrame("Frame",name,UIParent,"UnBotBagsFrame");
-	local bagsHead = CreateFrame("Frame",bagsFrame:GetName().."Head",bagsFrame,"UnBotBagsFrameHeadFrame");
+	local bagsFrame = CreateFrame("Frame",name,UIParent,"TofuBotBagsFrame");
+	local bagsHead = CreateFrame("Frame",bagsFrame:GetName().."Head",bagsFrame,"TofuBotBagsFrameHeadFrame");
 	bagsHead:Show();
 	bagsFrame:SetSize(250, 220);
 	bagsHead:SetSize(250, 32);
@@ -288,28 +288,28 @@ function CreateIconsByUnBotBagsFrame(checkedIndex, name,bagType,afterRemove,data
 	bagsFrame.flushFunc = flushFunc;
 	bagsFrame.getFunc = getFunc;
 	CreateOptionByParent(bagsFrame,flushFunc);
-	UpdateUnBotBagsFramePage(bagsFrame);
+	UpdateTofuBotBagsFramePage(bagsFrame);
 	bagsFrame:Show();
 	bagsFrame:RegisterEvent("CHAT_MSG_WHISPER");
 	
-	AddToUnBotFrame(bagsFrame, name);
+	AddToTofuBotFrame(bagsFrame, name);
 	if (bagsFrame.flushFunc ~= nil) then
 		bagsFrame.flushFunc(bagsFrame,command);
-		UnBotDisableAllFrameFlushButton();
+		TofuBotDisableAllFrameFlushButton();
 	end
 	return bagsFrame;
 end
 
-function UnBotCloseAllBagsFrame()
-	for i=1, #(UnBotFrame.ShowedBags) do
-		UnBotFrame.ShowedBags[i]:Hide();
-		UnBotFrame.ShowedBags[i]:SetParent(nil);
+function TofuBotCloseAllBagsFrame()
+	for i=1, #(TofuBotFrame.ShowedBags) do
+		TofuBotFrame.ShowedBags[i]:Hide();
+		TofuBotFrame.ShowedBags[i]:SetParent(nil);
 	end
-	UnBotFrame.ShowedBags = {};
-	--UnBotFrame.currentRecvLinkFrame = nil;
+	TofuBotFrame.ShowedBags = {};
+	--TofuBotFrame.currentRecvLinkFrame = nil;
 end
 
-function UpdateUnBotBagsFramePage(bagsFrame)
+function UpdateTofuBotBagsFramePage(bagsFrame)
 	if (bagsFrame == nil) then
 		return;
 	end
@@ -327,7 +327,7 @@ function UpdateUnBotBagsFramePage(bagsFrame)
 			bagsFrame.bgIconsGroup[groupIndex].Icon:SetTexture(icon);
 			bagsFrame.bgIconsGroup[groupIndex].bagsIcon = name;
 			bagsFrame.bgIconsGroup[groupIndex].iconIndex = bagsFrame.dataGroup[i][1];
-			if (UnBotIsItemBags(bagsFrame.bagsType) and bagsFrame.dataGroup[i][7] ~= nil and bagsFrame.dataGroup[i][7] > 1) then
+			if (TofuBotIsItemBags(bagsFrame.bagsType) and bagsFrame.dataGroup[i][7] ~= nil and bagsFrame.dataGroup[i][7] > 1) then
 				bagsFrame.bgIconsGroup[groupIndex].countLabel:SetText(tostring(bagsFrame.dataGroup[i][7]));
 			else
 				bagsFrame.bgIconsGroup[groupIndex].countLabel:SetText(" ");
@@ -348,13 +348,13 @@ function ExecuteCommandByBagsItem(bagsFrame,index)
 		return false;
 	end
 	if (bagsFrame.command ~= nil and bagsFrame.command ~= "") then
-		if (UnBotIsItemBags(bagsFrame.bagsType)) then
+		if (TofuBotIsItemBags(bagsFrame.bagsType)) then
 			local itemID = bagsFrame.dataGroup[index][2];
 			-- local itemName = bagsFrame.dataGroup[index][3];
 			local itemLink
 			_,itemLink,_,_,_,_,_,_,_,_ = GetItemInfo(tostring(itemID));
 			SendChatMessage(bagsFrame.command..itemLink, "WHISPER", nil, bagsFrame.target);
-		elseif (UnBotIsSpellBags(bagsFrame.bagsType)) then
+		elseif (TofuBotIsSpellBags(bagsFrame.bagsType)) then
 			local itemID = bagsFrame.dataGroup[index][2];
 			SendChatMessage(bagsFrame.command..tostring(itemID), "WHISPER", nil, bagsFrame.target);
 		end
@@ -367,7 +367,7 @@ function RemoveByIndex(bagsFrame,index)
 		return;
 	end
 	table.remove(bagsFrame.dataGroup,index);
-	UpdateUnBotBagsFramePage(bagsFrame);
+	UpdateTofuBotBagsFramePage(bagsFrame);
 end
 
 function FlushItemsToBags(bagsFrame,command)
@@ -375,14 +375,14 @@ function FlushItemsToBags(bagsFrame,command)
 		return;
 	end
 
-	--UnBotFrame.currentRecvLinkFrame = bagsFrame:GetName();
+	--TofuBotFrame.currentRecvLinkFrame = bagsFrame:GetName();
 	bagsFrame.dataGroup = {};
 	if (command ~= nil) then
 		bagsFrame.command = command;
 	else
 		bagsFrame.command = "";
 	end
-	UpdateUnBotBagsFramePage(bagsFrame);
+	UpdateTofuBotBagsFramePage(bagsFrame);
 	if (bagsFrame.bagsType == 3) then
 		SendChatMessage("vcast ?", "WHISPER", nil, bagsFrame.target);
 	elseif (bagsFrame.bagsType == 4) then
@@ -447,7 +447,7 @@ function RecvOnceItemToBags(bagsFrame,info)
 	if (bagsFrame == nil) then
 		return;
 	end
-	--if (UnBotFrame.currentRecvLinkFrame == nil or UnBotFrame.currentRecvLinkFrame ~= bagsFrame:GetName()) then
+	--if (TofuBotFrame.currentRecvLinkFrame == nil or TofuBotFrame.currentRecvLinkFrame ~= bagsFrame:GetName()) then
 	--	return;
 	--end
 	
@@ -481,7 +481,7 @@ function RecvOnceItemToBags(bagsFrame,info)
 	item[1] = #(bagsFrame.dataGroup);
 	--DisplayInfomation("Recv itemIndex "..tostring(item[1])..",item "..tostring(item[2])..",name "..tostring(item[3])..",icon "..tostring(item[4])..",itemLink "..tostring(itemLink)..",itemQuality "..tostring(itemQuality));
 	
-	UpdateUnBotBagsFramePage(bagsFrame);
+	UpdateTofuBotBagsFramePage(bagsFrame);
 end
 
 function RecvMuchSpellToBags(bagsFrame,info)
@@ -496,7 +496,7 @@ function RecvMuchSpellToBags(bagsFrame,info)
 	--item [8] = costMana
 	--item [9] = castTime
 	--item [10] = distance
-	--if (UnBotFrame.currentRecvLinkFrame == nil or UnBotFrame.currentRecvLinkFrame ~= bagsFrame:GetName()) then
+	--if (TofuBotFrame.currentRecvLinkFrame == nil or TofuBotFrame.currentRecvLinkFrame ~= bagsFrame:GetName()) then
 	--	return;
 	--end
 	local i1,i2 = string.find(info,"Hspell:");
@@ -504,7 +504,7 @@ function RecvMuchSpellToBags(bagsFrame,info)
 		return;
 	end
 
-	local textList = UnBotSplit(string.sub(info, i2), "Hspell:");
+	local textList = TofuBotSplit(string.sub(info, i2), "Hspell:");
 	local ids = {};
 	for i=1, #textList do
 		local idText = tonumber(string.match(textList[i],"%d+"));
@@ -527,5 +527,5 @@ function RecvMuchSpellToBags(bagsFrame,info)
 		end
 	end
 	
-	UpdateUnBotBagsFramePage(bagsFrame);
+	UpdateTofuBotBagsFramePage(bagsFrame);
 end

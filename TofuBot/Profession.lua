@@ -1,5 +1,5 @@
 -- The Profession window (Tofu Worldview): one button per profession, and a switch between Train (level it) and Ply (use it). What each button sends is its command in Commands.lua (window = true there); this file only lays them out.
--- A row: title, icon (index into UnBotCommandIconsPath), train = the command id under Train (none: the row is grey there), ply = the command ids under Ply. With two ply ids, the row shows one small button for each instead of being clickable itself.
+-- A row: title, icon (index into TofuBotCommandIconsPath), train = the command id under Train (none: the row is grey there), ply = the command ids under Ply. With two ply ids, the row shows one small button for each instead of being clickable itself.
 
 local WIDTH = 520;
 local COLUMN_WIDTH = 241;
@@ -54,7 +54,7 @@ local function HideTip()
 end
 
 local function LabelOf(id)
-	local command = UnBotCommandById[id];
+	local command = TofuBotCommandById[id];
 	return command.label .. (command.todo and WIP or "");
 end
 
@@ -137,7 +137,7 @@ end
 
 -- Every button follows the target at the moment of the click, so the line under the title does too.
 local function PaintWho()
-	if (UnBotTargetIsGroupBot()) then
+	if (TofuBotTargetIsGroupBot()) then
 		window.who:SetText("For " .. UnitName("target") .. " only.");
 	elseif (GetNumPartyMembers() > 0 or GetNumRaidMembers() > 0) then
 		window.who:SetText("For your whole group.");
@@ -225,10 +225,10 @@ local function BuildRow(parts, data, x, y)
 end
 
 local function Build()
-	local parts = UnBotWindowParts;
+	local parts = TofuBotWindowParts;
 	local groupHeight = LABEL_HEIGHT + GROUP_ROWS * ROW_HEIGHT;
 	local lines = math.ceil(#GROUPS / 2);
-	window = parts.Window("UnBotProfession", "Profession", WIDTH, TOP + lines * (groupHeight + GROUP_GAP) + 30, "");
+	window = parts.Window("TofuBotProfession", "Profession", WIDTH, TOP + lines * (groupHeight + GROUP_GAP) + 30, "");
 	window.who = parts.Text(window, 12, WHITE);
 	window.who:SetPoint("TOPLEFT", window, "TOPLEFT", 18, -40);
 	window.toggles = {BuildToggle(parts, 1, "train", "Train"), BuildToggle(parts, 2, "ply", "Ply")};
@@ -272,7 +272,7 @@ function CommandShowProfession()
 	window:Show();
 end
 
-function UnBotHideProfession()
+function TofuBotHideProfession()
 	if (window) then
 		window:Hide();
 	end
