@@ -14,6 +14,8 @@
 -- badge: short text printed on the icon's corner (vehicle slot numbers, roles).
 -- Party chat reaches every bot of the whole group, raid included: the playerbots fork's group chat hook runs the command for every bot in the group.
 
+TofuBotShortBarSlots = 9; -- the short bar shows slots 1 to this one; the arrow at its right end shows the rest
+
 TofuBotSlots = {
 	{key = "travel", name = "Travel"},
 	{key = "stance", name = "Stance"},
@@ -381,7 +383,7 @@ TofuBotCommands = {
 };
 
 -- The button at the right end of the bar: left click closes every TofuBot window, right click closes the bar.
-TofuBotCloseCommand = {id = 0, icon = 5983, type = 0, realize = "CommandTofuBotSetting", title = "Close Windows", help = "Closes every open bot window and menu.", detail = "After closing the bar, type /tofubot to show it again."};
+TofuBotCloseCommand = {id = 0, texture = [[Interface\RaidFrame\ReadyCheck-NotReady]], type = 0, realize = "CommandTofuBotSetting", title = "Close Windows", help = "Closes every open bot window and menu.", detail = "After closing the bar, type /tofubot to show it again."};
 
 -- Lookups built from the lists above.
 TofuBotCommandById = {};

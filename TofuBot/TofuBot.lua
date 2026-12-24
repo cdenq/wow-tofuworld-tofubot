@@ -40,6 +40,8 @@ local BUTTON_SIZE = 32;
 local FLYOUT_STEP = 34;     -- distance between buttons in a flyout
 local FLYOUT_ROWS = 10;     -- a flyout starts a new column after this many buttons
 local BAR_PAD = 6;
+local ARROW_WIDTH = 16;     -- the arrow at the far right, half as wide as a slot
+local ARROW_ICON = 20;
 
 -- The targeting line of a button's tooltip, by command type; a command's own "targeting" replaces it.
 local TARGET_BOT_OR_GROUP = "Send command to target bot only, or to the whole group if no target.";
@@ -79,7 +81,7 @@ local function DecorateButton(button, command)
 		button.Badge:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -2, 2);
 		button.Badge:SetJustifyH("RIGHT");
 	end
-	button.Icon:SetTexture(GetIconPathByIndex(command.icon));
+	button.Icon:SetTexture(command.texture or GetIconPathByIndex(command.icon));
 	button.Icon:Show();
 	-- Tofu: a button whose server command does not exist yet is grey.
 	local shade = command.todo and 0.45 or 1;
@@ -187,14 +189,88 @@ local function BuildSlot(slot)
 	return slotButton;
 end
 
-local function BuildCloseButton(x)
+local function BuildCloseButton()
 	local button = CreateFrame("Button", "TofuBotCommandButtonFunc", TofuBotFrame, "TofuBotCommandButtonTemplate");
 	button.groupIndex = 0;
 	button.comIndex = 0;
-	button:SetPoint("TOPLEFT", TofuBotFrame, "TOPLEFT", x, -6);
 	button.Label = button:CreateFontString("TofuBotCommandButtonFuncLabel", "OVERLAY", "NumberFontNormalSmallGray");
 	button.Label:SetPoint("TOPLEFT", button, "TOPLEFT", 1, -2);
 	DecorateButton(button, TofuBotCloseCommand);
+	button:Show();
+end
+
+-- ---------------- Short and full bar: slots 1 to TofuBotShortBarSlots (Commands.lua), or all of them
+
+-- Sets the bar's width and keeps its left end where it is on screen; it moves left only as far as it must to stay on the screen. Before the bar has a place on screen only the width is set.
+local function SetBarWidth(width)
+	local left, top = TofuBotFrame:GetLeft(), TofuBotFrame:GetTop();
+	local screenRight = UIParent:GetRight();
+	if (math.abs(TofuBotFrame:GetWidth() - width) < 0.5) then
+		return;
+	end
+	TofuBotFrame:SetWidth(width);
+	if (left == nil or top == nil or screenRight == nil) then
+		return;
+	end
+	screenRight = screenRight * UIParent:GetEffectiveScale() / TofuBotFrame:GetEffectiveScale();
+	left = math.max(0, math.min(left, screenRight - width));
+	TofuBotFrame:ClearAllPoints();
+	TofuBotFrame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top);
+	-- The client saves the place of a frame only when the player placed it.
+	TofuBotFrame:SetUserPlaced(true);
+end
+
+function TofuBotLayoutBar()
+	local expanded = TofuBotCharConfig.expanded == true;
+	local shown = expanded and #TofuBotSlots or TofuBotShortBarSlots;
+	for i=1, #TofuBotSlots do
+		local slotButton = SlotButton(i);
+		if (i <= shown) then
+			slotButton:Show();
+		else
+			slotButton:Hide();
+			slotButton.showMenu = false;
+			if (slotButton.flyout ~= nil) then
+				slotButton.flyout:Hide();
+			end
+		end
+	end
+	local gap = (SLOT_PITCH - BUTTON_SIZE) / 2;
+	local x = BAR_PAD + shown * SLOT_PITCH + gap;
+	TofuBotCommandButtonFunc:ClearAllPoints();
+	TofuBotCommandButtonFunc:SetPoint("TOPLEFT", TofuBotFrame, "TOPLEFT", x, -6);
+	x = x + BUTTON_SIZE + gap;
+	TofuBotExpandButton:ClearAllPoints();
+	TofuBotExpandButton:SetPoint("TOPLEFT", TofuBotFrame, "TOPLEFT", x, -6);
+	TofuBotExpandButton.Icon:SetTexture(expanded and [[Interface\Buttons\UI-SpellbookIcon-PrevPage-Up]] or [[Interface\Buttons\UI-SpellbookIcon-NextPage-Up]]);
+	SetBarWidth(x + ARROW_WIDTH + gap + BAR_PAD);
+end
+
+function TofuBotToggleBar()
+	TofuBotCharConfig.expanded = not TofuBotCharConfig.expanded or nil;
+	GameTooltip:Hide();
+	TofuBotLayoutBar();
+end
+
+local function BuildExpandButton()
+	local button = CreateFrame("Button", "TofuBotExpandButton", TofuBotFrame);
+	button:SetWidth(ARROW_WIDTH);
+	button:SetHeight(BUTTON_SIZE);
+	button.Icon = button:CreateTexture(nil, "ARTWORK");
+	button.Icon:SetWidth(ARROW_ICON);
+	button.Icon:SetHeight(ARROW_ICON);
+	button.Icon:SetPoint("CENTER", button, "CENTER", 0, 0);
+	button:SetHighlightTexture([[Interface\Buttons\UI-Common-MouseHilight]], "ADD");
+	button:SetScript("OnClick", TofuBotToggleBar);
+	button:SetScript("OnEnter", function(self)
+		local first, last = TofuBotShortBarSlots + 1, #TofuBotSlots;
+		GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT");
+		GameTooltip:AddLine(TofuBotCharConfig.expanded and "Show Fewer Slots" or "Show More Slots", 1, 0.82, 0, 1);
+		GameTooltip:AddLine((TofuBotCharConfig.expanded and "Hides" or "Shows").." slots "..first.." to "..last..", "..TofuBotSlots[first].name.." to "..TofuBotSlots[last].name..".", 1, 1, 1, 1);
+		GameTooltip:AddLine("Key bindings of hidden slots keep working. The bar stays as you leave it on this character.", 0.6, 0.6, 0.6, 1);
+		GameTooltip:Show();
+	end);
+	button:SetScript("OnLeave", function() GameTooltip:Hide(); end);
 	button:Show();
 end
 
@@ -207,6 +283,9 @@ function InitializeTofuBotFrame()
 	if (type(TofuBotCommandBarConfig) ~= "table") then
 		TofuBotCommandBarConfig = {};
 	end
+	if (type(TofuBotCharConfig) ~= "table") then
+		TofuBotCharConfig = {};
+	end
 	-- Quick commands are saved by slot key; drop those of slots that do not exist.
 	for key, _ in pairs(TofuBotCommandBarConfig) do
 		if (TofuBotSlotByKey[key] == nil) then
@@ -217,10 +296,10 @@ function InitializeTofuBotFrame()
 	for _, slot in ipairs(TofuBotSlots) do
 		BuildSlot(slot);
 	end
-	local closeX = BAR_PAD + #TofuBotSlots * SLOT_PITCH + (SLOT_PITCH - BUTTON_SIZE) / 2;
-	BuildCloseButton(closeX);
-	TofuBotFrame:SetWidth(closeX + BUTTON_SIZE + BAR_PAD + (SLOT_PITCH - BUTTON_SIZE) / 2);
+	BuildCloseButton();
+	BuildExpandButton();
 	TofuBotFrame:SetHeight(6 + BUTTON_SIZE + 6);
+	TofuBotLayoutBar();
 	TofuBotUpdateHotkeys();
 end
 

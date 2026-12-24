@@ -38,6 +38,7 @@
 				self.ShowedBags = {};
 				self.currentRecvLinkFrame = nil;
 				self:RegisterEvent("ADDON_LOADED");
+				self:RegisterEvent("PLAYER_LOGIN");
 				self:RegisterEvent("UPDATE_BINDINGS");
 				self:RegisterEvent("CHAT_MSG_WHISPER");
 				self:RegisterEvent("RAID_TARGET_UPDATE");
@@ -47,12 +48,12 @@
 					InitializeTofuBotFrame();
 					TofuBotLogInfo = {};
 					self.DelayInitTime = GetTime() + 3;
-					if (type(TofuBotCharConfig) ~= "table") then
-						TofuBotCharConfig = {};
-					end
 					if (TofuBotCharConfig.hidden) then
 						self:Hide();
 					end
+				elseif (event == "PLAYER_LOGIN") then
+					-- The client may have restored a saved size with the saved place.
+					TofuBotLayoutBar();
 				elseif (event == "UPDATE_BINDINGS") then
 					TofuBotUpdateHotkeys();
 				elseif (event == "CHAT_MSG_WHISPER") then
