@@ -22,6 +22,7 @@ function UnBotCloseAll()
 	UnBotClearAllStrategyFrame();
 	UnBotHideInviteWindows();
 	UnBotHideAutoBehaviors();
+	UnBotHideProfession();
 	UnBotFrame:Hide();
 	if (type(UnBotCharConfig) ~= "table") then
 		UnBotCharConfig = {};
@@ -204,9 +205,9 @@ function InitializeUnBotFrame()
 	if (type(UnBotCommandBarConfig) ~= "table") then
 		UnBotCommandBarConfig = {};
 	end
-	-- Quick commands are saved by slot name since the 14-slot layout; the old per-group numbers point at other slots now, so drop them.
+	-- Quick commands are saved by slot key; drop those of slots that do not exist.
 	for key, _ in pairs(UnBotCommandBarConfig) do
-		if (type(key) == "number") then
+		if (UnBotSlotByKey[key] == nil) then
 			UnBotCommandBarConfig[key] = nil;
 		end
 	end
@@ -223,7 +224,7 @@ function InitializeUnBotFrame()
 	InitializeStrategy();
 end
 
--- kind 1: a slot on the bar (or the close button); kind 2: a button in a flyout.
+-- kind 1: a slot on the bar (or the close button); kind 2: a button in a flyout; kind 3: a button in the Profession window.
 function CommandButton_OnEnter(self, index, kind)
 	local command = UnBotCommandById[index];
 	if (command == nil) then

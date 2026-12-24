@@ -4,8 +4,9 @@
 -- send: one chat line, or a list of lines sent one after the other.
 -- type: 1 say; 2 whisper the targeted bot (it must be in your group); 3 party chat, needs a target; 4 party chat to the whole group; 5 targeted bot, or Group (whisper the target when it is one of your bots, else party chat); 6 targeted bot, or group, as a server command said in /say (sendTarget with the bot's name in place of %s when the target is one of your bots, else send).
 -- sendTarget: type 6 only, the line said for a targeted bot; %s becomes its name.
--- Never reuse a retired id (a saved quick command would load the new button). Retired ids include 2, 11, 22, 41, 44, 45, 64 to 68, 71, 78, 79, 81, 84, 86, 87, 104, 107, 123 to 127, 134, 138, 139, 143, 151, 153, 162, 179, and 181, and the upstream rows dropped in 0.5-tofu1.
--- realize: the name of a function in ExecuteCommand.lua that runs instead of sending.
+-- Never reuse a retired id (a saved quick command would load the new button). Retired ids include 2, 11, 22, 41, 44, 45, 64 to 68, 71, 78, 79, 81, 84, 86, 87, 104, 107, 123 to 127, 134, 138, 139, 143, 151, 153, 162, 169, 171, 172, 175, 179, and 181, and the upstream rows dropped in 0.5-tofu1.
+-- realize: the name of a global function that runs instead of sending (ExecuteCommand.lua, or the window's own file).
+-- window: true for a button of the Profession window (Profession.lua), which has no place in its slot's flyout; label is its short text there.
 -- todo: true for a button whose server command does not exist yet: it is grey, and a click only says so. Remove the flag when the command is there.
 -- confirm: a Yes/No question asked before the command runs ("%s" becomes the targeted bot or every bot in your group).
 -- clickText: the tooltip's left-click text when it is neither sending nor opening a window.
@@ -23,8 +24,7 @@ UnBotSlots = {
 	{key = "prep", name = "Prep and Recover", default = 165},
 	{key = "quests", name = "Quests"},
 	{key = "vehicle", name = "Vehicle"},
-	{key = "trainprof", name = "Train Profession", default = 130},
-	{key = "useprof", name = "Use Profession", default = 106},
+	{key = "profession", name = "Profession", default = 191},
 	{key = "gearup", name = "Gear Up"},
 	{key = "behavior", name = "Behavior"},
 	{key = "formation", name = "Formation", default = 155},
@@ -56,14 +56,6 @@ local function Attack(id, role, who, badge)
 		send = send};
 end
 
--- One Stop Action in both profession menus: "stop" ends whatever task a bot is on. An id belongs to one slot, so each menu has its own.
-local function StopAction(id, slot)
-	return {id = id, slot = slot, icon = 5912, type = 5, family = "Control", title = "Stop Action",
-		help = "Target bot(s) stop what they are doing: training, fishing, gathering, reviving, resting, or any other task.",
-		detail = "Ends any task. They return to their stance and movement.",
-		send = "stop"};
-end
-
 local function VehicleSpell(id, n)
 	local detail = "Repeat Vehicle Spells lists what each slot is.";
 	if (n == 1) then
@@ -74,12 +66,30 @@ local function VehicleSpell(id, n)
 		help = "Your bots in vehicles cast their vehicle's spell "..n.." on your target.", detail = detail, send = "vcast "..n};
 end
 
-local function Train(id, profession, icon, target, why)
-	return {id = id, slot = "trainprof", icon = icon, type = 5, family = "Order",
-		title = "Train "..profession,
+local WORK_ENDS = " Summon, any movement, or Stop Action ends it."..FIGHT_ENDS;
+
+-- Profession window, Train. goal is the window's short form of why.
+local function Train(id, profession, icon, target, goal, why)
+	return {id = id, slot = "profession", window = true, icon = icon, type = 5, family = "Order",
+		title = "Train "..profession, label = "To "..target..": "..goal,
 		help = "Target bot(s) level "..profession.." to "..target.." at the guild hub.",
-		detail = "Goal: "..why..". The bot first gets its tools, then uses materials from its bags and guild bank tabs 1 and 2, trains at the hub, and puts leftovers back. Missing gold, a recipe, or materials: it waits at the guild bank and says what it needs. Summon, any movement, or Stop Action ends it."..FIGHT_ENDS,
+		detail = "Goal: "..why..". The bot first gets its tools, then uses materials from its bags and guild bank tabs 1 and 2, trains at the hub, and puts leftovers back. Missing gold, a recipe, or materials: it waits at the guild bank and says what it needs."..WORK_ENDS,
 		send = "train "..string.lower(profession)};
+end
+
+-- Profession window, Ply: a bot's recipes of one profession. Not built yet.
+local function Craft(id, profession, icon)
+	return {id = id, slot = "profession", window = true, icon = icon, type = 2, todo = true, family = "Order",
+		title = profession..": Craft", label = "Craft",
+		help = "Opens one bot's "..profession.." recipes to craft from.",
+		detail = "The bot will take materials from its bags and guild bank tabs 1 and 2, buy the rest from vendors, and keep what it makes.",
+		send = "craftlist "..string.lower(profession)};
+end
+
+-- Profession window, Ply: turns items into others, or opens them. Not built yet.
+local function Process(id, title, label, icon, help, send)
+	return {id = id, slot = "profession", window = true, icon = icon, type = 5, todo = true, family = "Order",
+		title = title, label = label, help = help, send = send};
 end
 
 UnBotCommands = {
@@ -214,53 +224,66 @@ UnBotCommands = {
 	VehicleSpell(97, 5),
 	VehicleSpell(98, 6),
 
-	-- S10 Train Profession (the first button is the lowest in the flyout, next to the slot)
-	StopAction(170, "trainprof"),
-	Train(130, "Alchemy", 5988, 435, "the Northrend flasks"),
-	Train(131, "Blacksmithing", 5989, 400, "Socket Bracer and Socket Gloves"),
-	Train(132, "Enchanting", 5992, 400, "the ring enchants; it enchants its own gear on the way"),
-	Train(133, "Engineering", 5991, 410, "every tinker up to Mind Amplification Dish"),
-	Train(135, "Inscription", 2374, 400, "the Master's Inscription shoulder enchants"),
-	Train(136, "Jewelcrafting", 3430, 375, "the Dalaran jewelcrafting dailies"),
-	Train(137, "Leatherworking", 5995, 400, "the fur linings"),
-	Train(140, "Tailoring", 5997, 420, "the embroideries"),
-	Train(141, "Cooking", 3325, 350, "the Dalaran cooking dailies"),
-	Train(142, "First Aid", 5662, 400, "the best bandages; it may stop a little short of 400"),
-	{id = 169, slot = "trainprof", icon = 1890, type = 5, family = "Order", title = "Train Fishing",
-		help = "Target bot(s) level Fishing to 450.",
-		detail = "The bot gets a pole if it has none, walks to water, visits the trainer for each new rank, and sells and banks when its bags fill up. At 450 it goes on fishing. Summon, any movement, or Stop Action ends it."..FIGHT_ENDS,
-		send = "fish train"},
-	{id = 154, slot = "trainprof", icon = 3006, type = 5, family = "Control", title = "Check Skills",
+	-- S10 Profession: the flyout (the first button is the lowest, next to the slot)
+	{id = 170, slot = "profession", icon = 5912, type = 5, family = "Control", title = "Stop Action",
+		help = "Target bot(s) stop what they are doing: training, fishing, gathering, reviving, resting, or any other task.",
+		detail = "Ends any task. They return to their stance and movement.",
+		send = "stop"},
+	{id = 191, slot = "profession", icon = 330, type = 5, realize = "CommandShowProfession", family = "Order", title = "Profession",
+		targeting = "Its buttons go to the target bot only, or to the whole group if no target.",
+		help = "Opens a window to train your bots' professions or put them to use.",
+		detail = "Train levels a profession. Ply crafts, gathers, and processes with it.",
+		send = "profession"},
+	{id = 154, slot = "profession", icon = 3006, type = 5, family = "Control", title = "Check Skills",
 		help = "Lists the profession skills of target bot(s).", send = "skills"},
-
-	-- S11 Use Profession
-	StopAction(171, "useprof"),
-	{id = 106, slot = "useprof", icon = 5993, type = 5, family = "Order", title = "Fish",
-		help = "Target bot(s) fish.",
-		detail = "The bot gets a pole if it has none, walks to water, opens what it catches, and sells and banks when its bags fill up. It trains no ranks. Summon, any movement, or Stop Action ends it."..FIGHT_ENDS,
-		send = "fish"},
-	{id = 150, slot = "useprof", icon = 5994, type = 5, family = "Order", title = "Gather",
-		help = "Target bot(s) gather the herbs, ore, and skins within 40 yards.",
-		detail = "Each bot takes what it has the skill and tool for, then returns to what it was doing. Summon, any movement, or Stop Action ends it."..FIGHT_ENDS,
-		send = "harvest"},
-	{id = 108, slot = "useprof", icon = 2051, type = 5, family = "Order", title = "Purchase Gathering Tools",
+	{id = 108, slot = "profession", icon = 2051, type = 5, family = "Order", title = "Purchase Gathering Tools",
 		help = "Target bot(s) get the gathering tools they are missing.",
 		detail = "Skinning Knife, Mining Pick, and Fishing Pole, each only with that skill. The bot looks in its bags, its bank, and the guild bank before it buys one. Summon, any movement, or Stop Action ends it.",
 		send = "buy tools"},
-	{id = 172, slot = "useprof", icon = 330, type = 2, todo = true, family = "Order", title = "Craft",
-		help = "Opens one bot's recipes to craft from.",
-		detail = "The bot will take materials from its bags and guild bank tabs 1 and 2, buy the rest from vendors, and keep what it makes.",
-		send = "craftlist"},
-	{id = 174, slot = "useprof", icon = 5992, type = 2, todo = true, family = "Order", title = "Enchant",
+
+	-- S10 Profession: the window's Train buttons
+	Train(130, "Alchemy", 5988, 435, "Northrend flasks", "the Northrend flasks"),
+	Train(131, "Blacksmithing", 5989, 400, "bracer and glove sockets", "Socket Bracer and Socket Gloves"),
+	Train(132, "Enchanting", 5992, 400, "ring enchants", "the ring enchants; it enchants its own gear on the way"),
+	Train(133, "Engineering", 5991, 410, "every tinker", "every tinker up to Mind Amplification Dish"),
+	Train(135, "Inscription", 2374, 400, "shoulder enchants", "the Master's Inscription shoulder enchants"),
+	Train(136, "Jewelcrafting", 3430, 375, "Dalaran dailies", "the Dalaran jewelcrafting dailies"),
+	Train(137, "Leatherworking", 5995, 400, "fur linings", "the fur linings"),
+	Train(140, "Tailoring", 5997, 420, "embroideries", "the embroideries"),
+	Train(141, "Cooking", 3325, 350, "Dalaran dailies", "the Dalaran cooking dailies"),
+	Train(142, "First Aid", 5662, 400, "best bandages", "the best bandages; it may stop a little short of 400"),
+
+	-- S10 Profession: the window's Ply buttons
+	{id = 106, slot = "profession", window = true, icon = 5993, type = 5, family = "Order", title = "Fish", label = "Fish",
+		help = "Target bot(s) fish.",
+		detail = "The bot gets a pole if it has none, walks to water, opens what it catches, and sells and banks when its bags fill up. It trains no ranks."..WORK_ENDS,
+		send = "fish"},
+	{id = 150, slot = "profession", window = true, icon = 5994, type = 5, family = "Order", title = "Gather", label = "Gather",
+		help = "Target bot(s) gather the herbs, ore, and skins within 40 yards.",
+		detail = "One order for all three: each bot takes what it has the skill and tool for, then returns to what it was doing."..WORK_ENDS,
+		send = "harvest"},
+	Craft(192, "Blacksmithing", 5989),
+	Craft(193, "Leatherworking", 5995),
+	Craft(194, "Tailoring", 5997),
+	Craft(195, "Jewelcrafting", 3430),
+	Craft(196, "Engineering", 5991),
+	Craft(197, "Alchemy", 5988),
+	Craft(198, "Inscription", 2374),
+	Craft(199, "Cooking", 3325),
+	Craft(200, "First Aid", 5662),
+	{id = 174, slot = "profession", window = true, icon = 5992, type = 2, todo = true, family = "Order", title = "Enchanting: Enchant", label = "Enchant",
 		help = "Opens one bot's enchants for your gear.",
 		detail = "Pick an enchant, then your item, and the bot trades you to cast it.",
 		send = "enchantlist"},
-	{id = 175, slot = "useprof", icon = 3429, type = 1, todo = true, family = "Order", title = "Group Process",
-		help = "Opens a window to process your bots' items.",
-		detail = "Lockpicking, opening, prospecting, smelting, leather, disenchanting, and milling.",
-		send = "process"},
+	Process(201, "Enchanting: Disenchant", "Disenchant", 1798, "Target bot(s) turn spare gear into enchanting materials.", "disenchant"),
+	Process(202, "Leatherworking: Combine", "Combine", 3622, "Target bot(s) turn leather scraps and lighter leather into better leather.", "combine leather"),
+	Process(203, "Jewelcrafting: Prospect", "Prospect", 3429, "Target bot(s) turn ore into gems.", "prospect"),
+	Process(204, "Inscription: Mill", "Mill", 216, "Target bot(s) turn herbs into pigments.", "mill"),
+	Process(205, "Mining: Smelt", "Smelt", 5493, "Target bot(s) turn ore into bars.", "smelt"),
+	Process(206, "Lockpicking: Pick Locks", "Pick Locks", 5762, "Target rogue(s) open the group's locked boxes.", "pick locks"),
+	Process(207, "Opening: Open All", "Open All", 1460, "Target bot(s) open the containers in their bags.", "open containers"),
 
-	-- S12 Gear Up
+	-- S11 Gear Up
 	{id = 176, slot = "gearup", icon = 2888, type = 2, realize = "CommandUnBotItemList", family = "Control", title = "Manage Inventory",
 		help = "Opens one bot's bags.",
 		detail = "Pick what a click does: View, Equip, Use, Sell, or Destroy. The Equipment button shows what it wears.",
@@ -298,7 +321,7 @@ UnBotCommands = {
 		confirm = "Wipe and rebuild the class bots among: %s?\n\nGear, bags, spells, quests, and talents are replaced.",
 		send = ".playerbot bot init=auto *", sendTarget = ".playerbot bot init=auto %s"},
 
-	-- S13 Behavior
+	-- S12 Behavior
 	{id = 54, slot = "behavior", icon = 5678, type = 2, realize = "CommandShowStrategyFrame", family = "Setting: Strategies", title = "Bot Strategy Editor",
 		help = "Opens one bot's strategies, in and out of combat.", detail = "Lit strategies are on; click one to turn it on or off. Dailies is there for every class, and Gathering for paladins.",
 		send = "strategy"},
@@ -310,7 +333,7 @@ UnBotCommands = {
 	{id = 9, slot = "behavior", icon = 548, type = 5, family = "Control", title = "Reset AI", help = "Target bot(s) go back to their class defaults.", detail = "Clears saved strategy changes, so stance and movement return to their defaults. Dailies and Gathering stay on. Use it after changing a bot's talents.", send = "reset botAI"},
 	{id = 85, slot = "behavior", icon = 2065, type = 5, family = "Control", title = "Reset Action", help = "Target bot(s) drop their target and current cast.", detail = "Profession work goes on; Stop Action ends that.", send = "reset"},
 
-	-- S14 Formation (shape: the line sent ends in the distance the Distance button shows, "close" or "wide")
+	-- S13 Formation (shape: the line sent ends in the distance the Distance button shows, "close" or "wide")
 	{id = 155, slot = "formation", icon = 163, type = 4, family = "Setting: Formation", shape = true, title = "Single Follow", help = "Every bot stands on one spot straight behind you, like a pet.", detail = ONE_FORMATION.." This is the default. On Wide the bots hang back for scouting: they stand still until you are 25 yards ahead, then trail about 20 yards behind. Out of combat only.", send = "formation single"},
 	{id = 42, slot = "formation", icon = 474, type = 4, family = "Setting: Formation", shape = true, title = "Phalanx", help = "Your bots line up in rows of five, with you in the middle of the front row.", detail = SHAPE_NOTE, send = "formation line"},
 	{id = 152, slot = "formation", icon = 4666, type = 4, family = "Setting: Formation", shape = true, title = "Horizontal Line", help = "Your bots stand in one row, with you in the middle.", detail = SHAPE_NOTE.." With more bots the row gets tighter, not longer.", send = "formation row"},
@@ -323,7 +346,7 @@ UnBotCommands = {
 	{id = 182, slot = "formation", icon = 3868, type = 4, family = "Setting: Formation", realize = "CommandToggleFormationDistance", clickText = "Left-click to switch", title = "Distance", help = "Switches your bots between Close and Wide, in the formation they are in.", detail = "Wide puts circles, Arrow, and Single File twice as far out, spreads rows to 8 yards between bots, and makes Single Follow hang back. The button shows the setting for every formation you pick next. Starts at Close each time you log in.", send = "formation wide"},
 	{id = 46, slot = "formation", icon = 562, type = 5, family = "Control", title = "Show Formation", help = "Target bot(s) say which formation they are using.", send = "formation"},
 
-	-- S15 Mount
+	-- S14 Mount
 	{id = 186, slot = "mount", icon = 134, type = 5, family = "Setting: Mount", title = "Auto Mount",
 		help = "Target bot(s) ride when you ride, on the best match for your mount.",
 		detail = ONE_MOUNT.." This is the default. They get off when you do.", send = "set mount auto"},
@@ -340,13 +363,13 @@ UnBotCommands = {
 		help = "Target bot(s) never mount.",
 		detail = ONE_MOUNT.." They stay on foot even when you ride or fly.", send = "set mount foot"},
 
-	-- S16 Grouping
+	-- S15 Grouping
 	{id = 83, slot = "grouping", icon = 3596, type = 6, family = "Control", title = "Set Group Online", help = "Offline target bot(s) log in.", detail = "Click an offline bot's party or raid frame to target it.", send = ".playerbot bot add *", sendTarget = ".playerbot bot add %s"},
 	{id = 82, slot = "grouping", icon = 402, type = 6, family = "Control", title = "Set Group Offline", help = "Target bot(s) log out.", detail = "They stay in your party or raid and come back with Set Group Online.", send = ".playerbot bot remove *", sendTarget = ".playerbot bot remove %s"},
 	{id = 77, slot = "grouping", icon = 5760, type = 1, realize = "CommandShowInviteClassBot", family = "Control", title = "Invite ClassBot", help = "Opens a window to invite a bot by class and role.", detail = "It comes at your level with random gear.", send = "class bots"},
 	{id = 74, slot = "grouping", icon = 3513, type = 1, realize = "CommandShowInviteAltbots", family = "Control", title = "Invite Altbots", help = "Opens a window with every character you can bring in as a bot.", detail = "Left-click a name to log it in and invite it; right-click to uninvite it and log it out.", send = "altbots"},
 
-	-- S17 Admin
+	-- S16 Admin
 	{id = 73, slot = "admin", icon = 5946, type = 1, family = "Control", title = "Teleport to Player (GM)", targeting = "Target a player first.", help = "You teleport to your target.", detail = "GM accounts only.", send = ".appear"},
 	{id = 5, slot = "admin", icon = 1125, type = 2, family = "Control", title = "Reset Talents (GM)", help = "Resets one bot's talents.", detail = "GM accounts only.", send = ".reset talents"},
 	{id = 72, slot = "admin", icon = 4662, type = 1, realize = "CommandListIcons", family = "Control", title = "Show All Icons", help = "Opens a window with every icon in the game.", send = "ICONS"},
@@ -387,7 +410,9 @@ for _, command in ipairs(UnBotCommands) do
 	end
 	UnBotCommandById[command.id] = command;
 	UnBotExecuteCommand[command.id] = command.lines[1];
-	table.insert(slot.commands, command);
+	if (not command.window) then
+		table.insert(slot.commands, command);
+	end
 end
 
 -- The formation distance: which one the Distance button shows, and what every formation button sends with its name. Starts at close, as every bot does at its login.

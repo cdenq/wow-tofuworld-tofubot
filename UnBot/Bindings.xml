@@ -31,8 +31,6 @@
 	</Binding>
 	<Binding name="CLICK UnBotCommandButton16:LeftButton" runOnUp="true">
 	</Binding>
-	<Binding name="CLICK UnBotCommandButton17:LeftButton" runOnUp="true">
-	</Binding>
 	<Binding name="CLICK UnBotCommandButtonFunc:LeftButton" runOnUp="true">
 	</Binding>
 </Bindings>
