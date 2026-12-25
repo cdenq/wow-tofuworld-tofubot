@@ -1,5 +1,5 @@
 -- The Profession window (Tofu Worldview): one button per profession, and a switch between Train (level it) and Ply (use it). What each button sends is its command in Commands.lua (window = true there); this file only lays them out.
--- A row: title, icon (index into TofuBotCommandIconsPath), train = the command id under Train (none: the row is grey there), ply = the command ids under Ply. With two ply ids, the row shows one small button for each instead of being clickable itself.
+-- A row: title, icon (index into TofuBotCommandIconsPath), train = the command id under Train (none: the row is grey there), ply = the command ids under Ply, each a small button: the first column crafts, the second gathers, processes, or opens (false: none in that column).
 
 local WIDTH = 520;
 local COLUMN_WIDTH = 241;
@@ -10,7 +10,6 @@ local TEXT_X = 46;
 local ACTION_WIDTH = 94;
 local LABEL_HEIGHT = 20;
 local TOP = 98;              -- where the first group starts
-local GROUP_ROWS = 4;        -- rows kept free for each group
 local GROUP_GAP = 8;
 
 local GOLD = {1, 0.82, 0};
@@ -19,30 +18,33 @@ local GREY = {0.50, 0.49, 0.46};
 local SOFT = {0.73, 0.71, 0.67};
 local WIP = " |cffe0a458WIP|r";
 
--- Left to right, then down: two groups on each line.
+-- Left to right, then down: two groups on each line, which is as tall as the longer one.
 local GROUPS = {
 	{title = "Gear", rows = {
-		{title = "Blacksmithing", icon = 5989, train = 131, ply = {192}},
+		{title = "Blacksmithing", icon = 5989, train = 131, ply = {192, false}},
 		{title = "Leatherworking", icon = 5995, train = 137, ply = {193, 202}},
-		{title = "Tailoring", icon = 5997, train = 140, ply = {194}},
+		{title = "Tailoring", icon = 5997, train = 140, ply = {194, false}},
 		{title = "Jewelcrafting", icon = 3430, train = 136, ply = {195, 203}},
 	}},
 	{title = "Enhancement", rows = {
 		{title = "Enchanting", icon = 5992, train = 132, ply = {174, 201}},
-		{title = "Engineering", icon = 5991, train = 133, ply = {196}},
-		{title = "Alchemy", icon = 5988, train = 130, ply = {197}},
+		{title = "Engineering", icon = 5991, train = 133, ply = {196, false}},
+		{title = "Alchemy", icon = 5988, train = 130, ply = {197, false}},
 		{title = "Inscription", icon = 2374, train = 135, ply = {198, 204}},
 	}},
 	{title = "Gathering", rows = {
-		{title = "Herbalism", icon = 5994, ply = {150}},
-		{title = "Mining", icon = 5996, ply = {150, 205}},
-		{title = "Fishing", icon = 5993, ply = {106}},
+		{title = "Herbalism", icon = 5994, ply = {false, 214}},
+		{title = "Mining", icon = 5996, ply = {205, 215}},
+		{title = "Skinning", icon = 3783, ply = {false, 216}},
+		{title = "Fishing", icon = 5993, ply = {false, 106}},
+		{title = "All Gathering", icon = 2894, ply = {false, 150}},
 	}},
 	{title = "Other", rows = {
-		{title = "Cooking", icon = 3325, train = 141, ply = {199}},
-		{title = "First Aid", icon = 5662, train = 142, ply = {200}},
-		{title = "Lockpicking", icon = 5762, ply = {206}},
-		{title = "Opening", icon = 1460, ply = {207}},
+		{title = "Cooking", icon = 3325, train = 141, ply = {199, false}},
+		{title = "First Aid", icon = 5662, train = 142, ply = {200, false}},
+		{title = "Lockpicking", icon = 5762, train = 220, ply = {false, 206}},
+		{title = "Containers", icon = 1460, ply = {false, 207}},
+		{title = "Motes and Essences", icon = 1785, ply = {false, 217}},
 	}},
 };
 
@@ -58,34 +60,25 @@ local function LabelOf(id)
 	return command.label .. (command.todo and WIP or "");
 end
 
--- The command a click on the row itself runs now, or nil (grey under Train, or two buttons under Ply).
-local function RowCommand(data)
-	if (mode == "train") then
-		return data.train;
-	elseif (#data.ply == 1) then
-		return data.ply[1];
-	end
-	return nil;
-end
-
+-- Under Train the row itself is the button; under Ply its small buttons are.
 local function ClickRow(row)
-	local id = RowCommand(row.data);
-	if (id ~= nil) then
-		SubCommandButton_OnLeftClick(id);
+	if (mode == "train" and row.data.train ~= nil) then
+		SubCommandButton_OnLeftClick(row.data.train);
 	end
 end
 
 local function EnterRow(row)
-	local data = row.data;
-	local id = RowCommand(data);
-	if (id ~= nil) then
-		CommandButton_OnEnter(row, id, 3);
-	elseif (mode == "train") then
-		GameTooltip:SetOwner(row, "ANCHOR_TOPRIGHT");
-		GameTooltip:AddLine(data.title, 1, 0.82, 0, 1);
-		GameTooltip:AddLine("No training here. Switch to Ply to use it.", 1, 1, 1, 1);
-		GameTooltip:Show();
+	if (mode ~= "train") then
+		return;
 	end
+	if (row.data.train ~= nil) then
+		CommandButton_OnEnter(row, row.data.train, 3);
+		return;
+	end
+	GameTooltip:SetOwner(row, "ANCHOR_TOPRIGHT");
+	GameTooltip:AddLine(row.data.title, 1, 0.82, 0, 1);
+	GameTooltip:AddLine("No training here. Switch to Ply to use it.", 1, 1, 1, 1);
+	GameTooltip:Show();
 end
 
 local function ClickAction(button)
@@ -98,7 +91,7 @@ end
 
 local function PaintRow(row)
 	local data = row.data;
-	local split = mode == "ply" and #data.ply > 1;
+	local ply = mode == "ply";
 	local off = mode == "train" and data.train == nil;
 	local shade = off and 0.45 or 1;
 	row.icon:SetDesaturated(off and 1 or nil);
@@ -107,15 +100,19 @@ local function PaintRow(row)
 	row.title:SetTextColor(titleColor[1], titleColor[2], titleColor[3]);
 	local detailColor = off and GREY or SOFT;
 	row.detail:SetTextColor(detailColor[1], detailColor[2], detailColor[3]);
-	if (split) then
+	if (ply) then
 		row.detail:SetText("");
+		row.light:Hide();
 	elseif (off) then
 		row.detail:SetText("Ply only");
 	else
-		row.detail:SetText(LabelOf(RowCommand(data)));
+		row.detail:SetText(LabelOf(data.train));
+	end
+	if (not ply) then
+		row.light:Show();
 	end
 	for _, button in ipairs(row.actions) do
-		if (split) then
+		if (ply) then
 			button:Show();
 		else
 			button:Hide();
@@ -154,7 +151,7 @@ local function Refresh()
 	for _, row in ipairs(window.rows) do
 		PaintRow(row);
 	end
-	window.footer:SetText(mode == "train" and "Click a profession to level it." or "Click a profession to use it.");
+	window.footer:SetText(mode == "train" and "Click a profession to level it." or "Click a button to put the profession to use.");
 end
 
 local function ClickToggle(button)
@@ -183,9 +180,9 @@ local function BuildRow(parts, data, x, y)
 	row:SetPoint("TOPLEFT", window, "TOPLEFT", x, y);
 	row:SetWidth(COLUMN_WIDTH);
 	row:SetHeight(ROW_HEIGHT - 2);
-	local light = row:CreateTexture(nil, "HIGHLIGHT");
-	light:SetTexture(0.35, 0.33, 0.46, 0.3);
-	light:SetAllPoints(row);
+	row.light = row:CreateTexture(nil, "HIGHLIGHT");
+	row.light:SetTexture(0.35, 0.33, 0.46, 0.3);
+	row.light:SetAllPoints(row);
 	row.icon = row:CreateTexture(nil, "ARTWORK");
 	row.icon:SetWidth(ICON_SIZE);
 	row.icon:SetHeight(ICON_SIZE);
@@ -198,8 +195,8 @@ local function BuildRow(parts, data, x, y)
 	row.detail = parts.Text(row, 11, SOFT);
 	row.detail:SetPoint("TOPLEFT", row, "TOPLEFT", TEXT_X, -23);
 	row.actions = {};
-	if (#data.ply > 1) then
-		for i, id in ipairs(data.ply) do
+	for i, id in ipairs(data.ply) do
+		if (id) then
 			local button = CreateFrame("Button", nil, row);
 			button.comIndex = id;
 			button:SetWidth(ACTION_WIDTH);
@@ -215,7 +212,7 @@ local function BuildRow(parts, data, x, y)
 			button:SetScript("OnClick", ClickAction);
 			button:SetScript("OnEnter", EnterAction);
 			button:SetScript("OnLeave", HideTip);
-			row.actions[i] = button;
+			table.insert(row.actions, button);
 		end
 	end
 	row:SetScript("OnClick", ClickRow);
@@ -226,16 +223,20 @@ end
 
 local function Build()
 	local parts = TofuBotWindowParts;
-	local groupHeight = LABEL_HEIGHT + GROUP_ROWS * ROW_HEIGHT;
-	local lines = math.ceil(#GROUPS / 2);
-	window = parts.Window("TofuBotProfession", "Profession", WIDTH, TOP + lines * (groupHeight + GROUP_GAP) + 30, "");
+	local tops, bottom = {}, TOP;
+	for i = 1, #GROUPS, 2 do
+		local rows = math.max(#GROUPS[i].rows, GROUPS[i + 1] and #GROUPS[i + 1].rows or 0);
+		tops[i], tops[i + 1] = bottom, bottom;
+		bottom = bottom + LABEL_HEIGHT + rows * ROW_HEIGHT + GROUP_GAP;
+	end
+	window = parts.Window("TofuBotProfession", "Profession", WIDTH, bottom + 30, "");
 	window.who = parts.Text(window, 12, WHITE);
 	window.who:SetPoint("TOPLEFT", window, "TOPLEFT", 18, -40);
 	window.toggles = {BuildToggle(parts, 1, "train", "Train"), BuildToggle(parts, 2, "ply", "Ply")};
 	window.rows = {};
 	for i, group in ipairs(GROUPS) do
 		local x = 12 + ((i - 1) % 2) * (COLUMN_WIDTH + COLUMN_GAP);
-		local y = -TOP - math.floor((i - 1) / 2) * (groupHeight + GROUP_GAP);
+		local y = -tops[i];
 		local label = parts.Text(window, 12, SOFT);
 		label:SetPoint("TOPLEFT", window, "TOPLEFT", x + 6, y);
 		label:SetText(group.title);

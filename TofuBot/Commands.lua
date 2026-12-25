@@ -89,10 +89,19 @@ local function Craft(id, profession, icon)
 		send = "craftlist "..string.lower(profession)};
 end
 
--- Profession window, Ply: turns items into others, or opens them. Not built yet.
-local function Process(id, title, label, icon, help, send)
-	return {id = id, slot = "profession", window = true, icon = icon, type = 5, todo = true, family = "Order",
-		title = title, label = label, help = help, send = send};
+-- Profession window, Ply: picks, mines, or skins what is near the bot.
+local function Gather(id, title, label, icon, help, send)
+	return {id = id, slot = "profession", window = true, icon = icon, type = 5, family = "Order",
+		title = title, label = label, help = help,
+		detail = "Each bot needs the skill and its tool, and returns to what it was doing afterwards."..WORK_ENDS, send = send};
+end
+
+-- Profession window, Ply: works through what lies in guild bank tabs 1 and 2. ask: the Yes/No question, for work that destroys something.
+local function Process(id, title, label, icon, help, send, ask)
+	return {id = id, slot = "profession", window = true, icon = icon, type = 5, family = "Order",
+		title = title, label = label, help = help,
+		detail = "Target bot(s) walk to the nearest guild vault, take what they need from guild bank tabs 1 and 2, and put the results back there, until nothing is left. Several bots share the work. What binds on pickup stays with the bot."..WORK_ENDS,
+		confirm = ask and (ask.." in guild bank tabs 1 and 2 with %s?\n\nThis cannot be undone.") or nil, send = send};
 end
 
 TofuBotCommands = {
@@ -267,21 +276,23 @@ TofuBotCommands = {
 	Train(132, "Enchanting", 5992, 400, "ring enchants", "the ring enchants; it enchants its own gear on the way"),
 	Train(133, "Engineering", 5991, 410, "every tinker", "every tinker up to Mind Amplification Dish"),
 	Train(135, "Inscription", 2374, 400, "shoulder enchants", "the Master's Inscription shoulder enchants"),
-	Train(136, "Jewelcrafting", 3430, 375, "Dalaran dailies", "the Dalaran jewelcrafting dailies"),
+	Train(136, "Jewelcrafting", 3430, 375, "Dalaran dailies", "the Dalaran jewelcrafting dailies. Also enough skill for the Dragon's Eye cuts; the designs cost daily tokens, and the bot does not buy them itself"),
 	Train(137, "Leatherworking", 5995, 400, "fur linings", "the fur linings"),
 	Train(140, "Tailoring", 5997, 420, "embroideries", "the embroideries"),
 	Train(141, "Cooking", 3325, 350, "Dalaran dailies", "the Dalaran cooking dailies"),
 	Train(142, "First Aid", 5662, 400, "best bandages", "the best bandages; it may stop a little short of 400"),
+	{id = 220, slot = "profession", window = true, icon = 5762, type = 5, todo = true, family = "Order", title = "Train Lockpicking", label = "Train",
+		help = "Train on nearby lockboxes.", send = "train lockpicking"},
 
 	-- S10 Profession: the window's Ply buttons
 	{id = 106, slot = "profession", window = true, icon = 5993, type = 5, family = "Order", title = "Fish", label = "Fish",
 		help = "Target bot(s) fish.",
 		detail = "The bot gets a pole if it has none, walks to water, opens what it catches, and sells and banks when its bags fill up. It trains no ranks."..WORK_ENDS,
 		send = "fish"},
-	{id = 150, slot = "profession", window = true, icon = 5994, type = 5, family = "Order", title = "Gather", label = "Gather",
-		help = "Target bot(s) gather the herbs, ore, and skins within 40 yards.",
-		detail = "One order for all three: each bot takes what it has the skill and tool for, then returns to what it was doing."..WORK_ENDS,
-		send = "harvest"},
+	Gather(214, "Herbalism: Pick", "Pick", 5994, "Picks every herb within 40 yards.", "harvest herbs"),
+	Gather(215, "Mining: Mine", "Mine", 5996, "Mines every ore vein within 40 yards.", "harvest ore"),
+	Gather(216, "Skinning: Skin", "Skin", 3783, "Skins every skinnable corpse within 40 yards.", "harvest skins"),
+	Gather(150, "All Gathering", "Gather", 2894, "Picks herbs, mines ore, and skins corpses within 40 yards, all in one order. Each bot does only what it has the skill and tool for.", "harvest"),
 	Craft(192, "Blacksmithing", 5989),
 	Craft(193, "Leatherworking", 5995),
 	Craft(194, "Tailoring", 5997),
@@ -295,13 +306,15 @@ TofuBotCommands = {
 		help = "Opens one bot's enchants for your gear.",
 		detail = "Pick an enchant, then your item, and the bot trades you to cast it.",
 		send = "enchantlist"},
-	Process(201, "Enchanting: Disenchant", "Disenchant", 1798, "Target bot(s) turn spare gear into enchanting materials.", "disenchant"),
-	Process(202, "Leatherworking: Combine", "Combine", 3622, "Target bot(s) turn leather scraps and lighter leather into better leather.", "combine leather"),
-	Process(203, "Jewelcrafting: Prospect", "Prospect", 3429, "Target bot(s) turn ore into gems.", "prospect"),
-	Process(204, "Inscription: Mill", "Mill", 216, "Target bot(s) turn herbs into pigments.", "mill"),
-	Process(205, "Mining: Smelt", "Smelt", 5493, "Target bot(s) turn ore into bars.", "smelt"),
-	Process(206, "Lockpicking: Pick Locks", "Pick Locks", 5762, "Target rogue(s) open the group's locked boxes.", "pick locks"),
-	Process(207, "Opening: Open All", "Open All", 1460, "Target bot(s) open the containers in their bags.", "open containers"),
+	Process(201, "Enchanting: Disenchant", "Disenchant", 1798, "Destroys green, blue, and epic gear for enchanting materials.", "disenchant", "Disenchant all green, blue, and epic gear"),
+	Process(202, "Leatherworking: Combine", "Combine", 3622, "Turns leather scraps into whole leather. Does not make heavier leather.", "combine leather"),
+	Process(203, "Jewelcrafting: Prospect", "Prospect", 3429, "Destroys ore, 5 at a time, for a chance at gems.", "prospect", "Prospect all ore"),
+	Process(204, "Inscription: Mill", "Mill", 216, "Destroys herbs, 5 at a time, for pigments.", "mill", "Mill all herbs"),
+	{id = 205, slot = "profession", window = true, icon = 5493, type = 5, todo = true, family = "Order", title = "Mining: Smelt", label = "Smelt",
+		help = "Turns ore into bars.", send = "smelt"},
+	Process(206, "Lockpicking: Pick Locks", "Pick Locks", 5762, "Picks every lockbox the bot has the skill for, and banks what is inside.", "pick locks"),
+	Process(207, "Containers: Open", "Open", 1460, "Opens every clam, crate, and unlocked box, and banks what is inside. Locked boxes need Pick Locks.", "open containers"),
+	Process(217, "Motes and Essences: Combine", "Combine", 1785, "Combines motes, crystallized elements, lesser essences, and small dream shards into their bigger form.", "combine motes"),
 
 	-- S11 Gear Up
 	{id = 176, slot = "gearup", icon = 2888, type = 2, realize = "CommandShowInventory", family = "Control", title = "Manage Inventory",
@@ -353,6 +366,9 @@ TofuBotCommands = {
 		help = "Opens one bot's spellbook. Click a spell and that bot casts it.",
 		detail = "For spells that need no target. Ground spells land at the bot's feet. The window stays on this bot when you change target.",
 		send = "selfcast"},
+	{id = 213, slot = "behavior", icon = 214, type = 2, todo = true, family = "Control", title = "Manage Talent Points",
+		help = "Opens a window to see and spend one bot's talent points.",
+		send = "talents"},
 
 	-- S13 Formation (shape: the line sent ends in the distance the Distance button shows, "close" or "wide")
 	{id = 155, slot = "formation", icon = 163, type = 4, family = "Setting: Formation", shape = true, title = "Single Follow", help = "Every bot stands on one spot straight behind you, like a pet.", detail = ONE_FORMATION.." This is the default. On Wide the bots hang back for scouting: they stand still until you are 25 yards ahead, then trail about 20 yards behind. Out of combat only.", send = "formation single"},
