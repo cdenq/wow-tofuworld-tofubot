@@ -4,7 +4,7 @@
 -- send: one chat line, or a list of lines sent one after the other.
 -- type: 1 say; 2 whisper the targeted bot (it must be in your group); 3 party chat, needs a target; 4 party chat to the whole group; 5 targeted bot, or Group (whisper the target when it is one of your bots, else party chat); 6 targeted bot, or group, as a server command said in /say (sendTarget with the bot's name in place of %s when the target is one of your bots, else send).
 -- sendTarget: type 6 only, the line said for a targeted bot; %s becomes its name.
--- Never reuse a retired id (a saved quick command would load the new button). Retired ids include 2, 9, 11, 22, 41, 44, 45, 46, 64 to 68, 71, 78, 79, 81, 84, 85, 86, 87, 104, 107, 123 to 127, 134, 138, 139, 143, 151, 153, 162, 169, 171, 172, 175, 179, and 181; take a new id above the highest one in use.
+-- Never reuse a retired id (a saved quick command would load the new button). Retired ids include 2, 5, 9, 11, 22, 41, 44, 45, 46, 64 to 68, 71, 72, 73, 78, 79, 81, 84, 85, 86, 87, 102, 104, 107, 123 to 127, 134, 138, 139, 143, 151, 153, 162, 169, 171, 172, 175, 179, and 181; take a new id above the highest one in use.
 -- realize: the name of a global function that runs instead of sending (ExecuteCommand.lua, or the window's own file).
 -- window: true for a button of the Profession window (Profession.lua), which has no place in its slot's flyout; label is its short text there.
 -- todo: true for a button whose server command does not exist yet: it is grey, and a click only says so. Remove the flag when the command is there.
@@ -32,7 +32,7 @@ TofuBotSlots = {
 	{key = "formation", name = "Formation", default = 155},
 	{key = "mount", name = "Mount"},
 	{key = "grouping", name = "Grouping", default = 83},
-	{key = "admin", name = "Admin"},
+	{key = "check", name = "Check and Sync", default = 99},
 };
 
 local ONE_STANCE = "Only one stance can be selected at a time. A stance never changes the movement.";
@@ -183,10 +183,6 @@ TofuBotCommands = {
 		help = "Target bot(s) get ready for a big fight.",
 		detail = "For example Army of the Dead or a potion just before the pull.",
 		send = "combat setup"},
-	{id = 164, slot = "prep", icon = 3796, type = 5, todo = true, family = "Control", title = "Check Cooldowns",
-		help = "Target bot(s) report their big cooldowns and the debuffs that block them.",
-		detail = "For example Bloodlust and Sated, Avenging Wrath, Innervate, and combat resurrections.",
-		send = "cooldowns"},
 	{id = 165, slot = "prep", icon = 5595, type = 5, family = "Order", title = "Re-Buff",
 		help = "Target bot(s) refresh every buff that is not near its full duration.",
 		detail = "Out of combat only. They keep at it for up to 2 minutes and buff before they heal. Bots on Dailies skip their group buffs out of combat, and bots on Passive skip every buff.",
@@ -209,15 +205,6 @@ TofuBotCommands = {
 		send = "release"},
 
 	-- S8 Quests
-	{id = 99, slot = "quests", icon = 926, type = 5, family = "Control", title = "Sync Quests",
-		help = "Target bot(s) get every quest in your quest log that they can take.",
-		detail = "With your progress and quest items. The Playerbots channel lists what each bot got, and what it still needs for the rest. With a full quest log, a bot moves a quest to its quest shelf.",
-		send = "qsync"},
-	{id = 160, slot = "quests", icon = 925, type = 5, family = "Control", title = "Wipe Quests",
-		help = "Target bot(s) will abandon all quests in their quest log and quest shelf.",
-		detail = "Asks you first. This cannot be undone.",
-		send = "qhard", sendGroup = "qhard all",
-		confirm = "Wipe the quests of %s?\n\nEvery quest in the quest log and on the quest shelf is abandoned. This cannot be undone."},
 	{id = 105, slot = "quests", icon = 3730, type = 3, family = "Order", title = "Interact with Target", targeting = "Target a quest giver or flight master first. Sent to the whole group.",
 		help = "Your bots walk to your target, turn in their finished quests, take the quests you have, and learn the flight path there.",
 		detail = "Quests you do not have are left there. Bots on Stay or Guard go only if it is in reach of their spot. A bot in combat waits until the fight ends. Creatures only, not wanted posters.",
@@ -263,8 +250,6 @@ TofuBotCommands = {
 		help = "Opens a window to train your bots' professions or put them to use.",
 		detail = "Train levels a profession. Ply crafts, gathers, and processes with it.",
 		send = "profession"},
-	{id = 154, slot = "profession", icon = 3006, type = 5, family = "Control", title = "Check Skills",
-		help = "Lists the profession skills of target bot(s).", detail = "Also the riding skill of a bot whose riding does not match yours.", send = "skills"},
 	{id = 108, slot = "profession", icon = 2051, type = 5, family = "Order", title = "Purchase Gathering Tools",
 		help = "Target bot(s) get the gathering tools they are missing.",
 		detail = "Skinning Knife, Mining Pick, and Fishing Pole, each only with that skill. The bot looks in its bags, its bank, and the guild bank before it buys one. Follow, Stay, Guard, or Stop Action ends it.",
@@ -400,20 +385,35 @@ TofuBotCommands = {
 		detail = ONE_MOUNT.." They stay on foot even when you ride or fly.", send = "set mount foot"},
 
 	-- S15 Grouping
-	{id = 178, slot = "grouping", icon = 3512, type = 4, family = "Control", title = "Group Roles",
-		help = "Counts your group's tanks, healers, melee DPS, and ranged DPS, and names who is what.",
-		detail = "Shown in your Bots tab. Players are counted by their talents, bots by the role they play.",
-		send = "role all"},
 	{id = 83, slot = "grouping", icon = 3596, type = 6, family = "Control", title = "Set Group Online", help = "Offline target bot(s) log in.", detail = "Click an offline bot's party or raid frame to target it.", send = ".playerbot bot add *", sendTarget = ".playerbot bot add %s"},
 	{id = 82, slot = "grouping", icon = 402, type = 6, family = "Control", title = "Set Group Offline", help = "Target bot(s) log out.", detail = "They stay in your party or raid and come back with Set Group Online.", send = ".playerbot bot remove *", sendTarget = ".playerbot bot remove %s"},
 	{id = 77, slot = "grouping", icon = 5760, type = 1, realize = "CommandShowInviteClassBot", family = "Control", title = "Invite ClassBots", help = "Opens a window to invite a bot by class and role.", detail = "It comes at your level with random gear.", send = "class bots"},
 	{id = 74, slot = "grouping", icon = 3513, type = 1, realize = "CommandShowInviteAltbots", family = "Control", title = "Invite Altbots", help = "Opens a window with every character you can bring in as a bot.", detail = "Left-click a name to log it in and invite it; right-click to uninvite it and log it out.", send = "altbots"},
 
-	-- S16 Admin
-	{id = 73, slot = "admin", icon = 5946, type = 1, family = "Control", title = "Teleport to Player (GM)", targeting = "Target a player first.", help = "You teleport to your target.", detail = "GM accounts only.", send = ".appear"},
-	{id = 5, slot = "admin", icon = 1125, type = 2, family = "Control", title = "Reset Talents (GM)", help = "Resets one bot's talents.", detail = "GM accounts only.", send = ".reset talents"},
-	{id = 208, slot = "admin", icon = 3867, type = 1, family = "Control", title = "Inspect Behavior (GM)", targeting = "Target a random bot first.", help = "Tells you what your target is up to: its role, temperament, PvP flag, and mode.", detail = "GM accounts only. Random bots only, not your own.", send = ".autoalt bot"},
-	{id = 72, slot = "admin", icon = 4662, type = 1, realize = "CommandListIcons", family = "Control", title = "Show All Icons", help = "Opens a window with every icon in the game.", send = "ICONS"},
+	-- S16 Check and Sync
+	{id = 99, slot = "check", icon = 926, type = 5, family = "Control", title = "Sync Quests",
+		help = "Target bot(s) get every quest in your quest log that they can take.",
+		detail = "With your progress and quest items. The Playerbots channel lists what each bot got, and what it still needs for the rest. With a full quest log, a bot moves a quest to its quest shelf.",
+		send = "qsync"},
+	{id = 154, slot = "check", icon = 3006, type = 5, family = "Control", title = "Check Skills",
+		help = "Lists the professions of target bot(s), with the bots that have each one.",
+		detail = "One line per skill, the highest first: skill and rank cap, then the specialization. Primary professions, Cooking, First Aid, Fishing, Riding (with yours to compare), and Lockpicking.", send = "skills"},
+	{id = 178, slot = "check", icon = 3512, type = 4, family = "Control", title = "Group Roles",
+		help = "Counts your group's tanks, healers, melee DPS, and ranged DPS, and names who is what.",
+		detail = "Shown in your Bots tab. Players are counted by their talents, bots by the role they play. Off-tanks are melee DPS whose class can tank; on the job Dailies, only Unholy death knights. Off-healers are ranged DPS whose class can heal.",
+		send = "role all"},
+	{id = 164, slot = "check", icon = 3796, type = 5, todo = true, family = "Control", title = "Check Cooldowns",
+		help = "Target bot(s) report their big cooldowns and the debuffs that block them.",
+		detail = "For example Bloodlust and Sated, Avenging Wrath, Innervate, and combat resurrections.",
+		send = "cooldowns"},
+	{id = 208, slot = "check", icon = 3867, type = 1, family = "Control", title = "Inspect Behavior", targeting = "Target a random bot first.",
+		help = "Tells you what your target is up to: its role, temperament, PvP flag, and mode.",
+		detail = "Random bots only, not your own.", send = ".autoalt bot"},
+	{id = 160, slot = "check", icon = 925, type = 5, family = "Control", title = "Wipe Quests",
+		help = "Target bot(s) will abandon all quests in their quest log and quest shelf.",
+		detail = "Asks you first. This cannot be undone.",
+		send = "qhard", sendGroup = "qhard all",
+		confirm = "Wipe the quests of %s?\n\nEvery quest in the quest log and on the quest shelf is abandoned. This cannot be undone."},
 };
 
 -- The button at the right end of the bar: left click closes every TofuBot window, right click closes the bar.

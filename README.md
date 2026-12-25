@@ -27,16 +27,16 @@ Every slot and button is defined once, in `TofuBot/Commands.lua` (`TofuBotSlots`
 | 4 Follow | Follow (`nc +follow,-stay,-hold ground`, `co -stay,-hold ground`) |
 | 5 Stay | Stay (`nc +stay,-follow,-hold ground`, `co +stay,-follow,-hold ground`), Guard (`nc +hold ground,-follow,-stay`, `co +hold ground,-stay,-follow`) |
 | 6 Attack | Group Attack Target (`attack`), Tanks Attack Target (`@tank attack`), DPS Attack Target (`@dps attack`), Healers Attack Target (`@heal attack`), Melee Attack Target (`@melee attack`), Ranged Attack Target (`@ranged attack`), Group Mark (`mark`), Group Tag (`tag`) |
-| 7 Prep and Recover | Combat Setup (not built yet) (`combat setup`), Check Cooldowns (not built yet) (`cooldowns`), Re-Buff (`rebuff`), Rest Up (`eat`), Revive at Corpse (`reclaim`), Revive via Spell or Item (`revive party`), Release Spirit (`release`) |
-| 8 Quests | Sync Quests (`qsync`), Wipe Quests (`qhard`), Interact with Target (`qnpc`), Use Quest Item on Target (`qitem`), Choose Quest Item (window) |
+| 7 Prep and Recover | Combat Setup (not built yet) (`combat setup`), Re-Buff (`rebuff`), Rest Up (`eat`), Revive at Corpse (`reclaim`), Revive via Spell or Item (`revive party`), Release Spirit (`release`) |
+| 8 Quests | Interact with Target (`qnpc`), Use Quest Item on Target (`qitem`), Choose Quest Item (window) |
 | 9 Vehicle | Get On Vehicle (`ride`), Leave Vehicle (`leave vehicle`), Repeat Vehicle Spells (`vcast ?`), Vehicle Spells Window (window), Vehicle Spell 1 (`vcast 1`), Vehicle Spell 2 (`vcast 2`), Vehicle Spell 3 (`vcast 3`), Vehicle Spell 4 (`vcast 4`), Vehicle Spell 5 (`vcast 5`), Vehicle Spell 6 (`vcast 6`) |
-| 10 Profession | Stop Action (`stop`), Profession (window), Check Skills (`skills`), Purchase Gathering Tools (`buy tools`) |
+| 10 Profession | Stop Action (`stop`), Profession (window), Purchase Gathering Tools (`buy tools`) |
 | 11 Gear Up | Manage Inventory (window), Manage Auto-Behaviors (window), Sell and Restock (`sell and restock`), Deposit to Guild Bank (`deposit guild bank`), Sync Hearthstone (`sync hearthstone`), Learn from Trainer (`trainer learn`), Train Riding (`train riding`), Loot Nearby (`add all loot`), Self Buffs (not built yet) (`self buffs`), Initialize ClassBots (`.playerbot bot init=auto *`) |
 | 12 Behavior | Strategy Editor (window), Cast Spells (window), Manage Talent Points (not built yet) |
 | 13 Formation | Single Follow (`formation single close`), Phalanx (`formation line close`), Horizontal Line (`formation row close`), Half Circle (`formation near close`), Circle (`formation circle close`), Single File (`formation queue close`), Arrow (`formation arrow close`), Ranks (`formation ranks close`), Split (`formation split close`), Distance (`formation close` or `formation wide`; every formation button sends the distance with its name) |
 | 14 Mount | Auto Mount (`set mount auto`), Ground Mount (`set mount ground`), Flying Mount (`set mount flying`), Travel Form (`set mount form`), On Foot (`set mount foot`) |
-| 15 Grouping | Group Roles (`role all`), Set Group Online (`.playerbot bot add *`), Set Group Offline (`.playerbot bot remove *`), Invite ClassBots (window), Invite Altbots (window) |
-| 16 Admin | Teleport to Player (GM) (`.appear`), Reset Talents (GM) (`.reset talents`), Inspect Behavior (GM) (`.autoalt bot`), Show All Icons (window) |
+| 15 Grouping | Set Group Online (`.playerbot bot add *`), Set Group Offline (`.playerbot bot remove *`), Invite ClassBots (window), Invite Altbots (window) |
+| 16 Check and Sync | Sync Quests (`qsync`), Check Skills (`skills`), Group Roles (`role all`), Check Cooldowns (not built yet) (`cooldowns`), Inspect Behavior (`.autoalt bot`), Wipe Quests (`qhard`) |
 
 ## The windows
 
