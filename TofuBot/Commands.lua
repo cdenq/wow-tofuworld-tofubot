@@ -43,6 +43,7 @@ local ONE_MOUNT = "Only one mount setting can be selected at a time.";
 local MOUNT_NOTE = " They get off to loot, rest up, heal, cure, work, and fight.";
 local ONE_FORMATION = "Only one formation can be selected at a time.";
 local SHAPE_NOTE = ONE_FORMATION.." Takes shape when you stop moving, out of combat only.";
+local OWN_TARGETS = " Any level and rank, elites and bosses too, within 40 yards of you; on Stay and Guard, near their spot.";
 local OVERRIDE_NOTE = "Runs over the stance until the target is dead, then the stance returns. Follow, Pacifist, and Passive call it off, and so does moving more than 100 yards away. Bots on Stay fight only what is in reach; bots on Guard stay within 10 yards of their spot.";
 local TARGET_ENEMY = "Target an enemy first. Sent to the whole group.";
 
@@ -103,13 +104,25 @@ TofuBotCommands = {
 
 	-- S2 Stance
 	{id = 120, slot = "stance", icon = 22, type = 5, family = "Setting: Stance", title = "Defensive",
-		help = "Target bot(s) fight back when anyone in the group is attacked.",
-		detail = ONE_STANCE.." This is the default. Healers heal, and every bot that can cures curses, poisons, diseases, and magic.",
+		help = "Target bot(s) fight once anyone in the group near them attacks, gets hit, or has a spell cast on them.",
+		detail = ONE_STANCE.." This is the default. An enemy that only chases someone does not count until it hits.",
 		send = {"co -passive,-pacifist", "nc -passive,-pacifist,-grind"}},
+	{id = 209, slot = "stance", icon = 463, type = 5, family = "Setting: Stance", title = "Reactive",
+		help = "Target bot(s) fight only once they themselves attack, get hit, or have a spell cast on them.",
+		detail = ONE_STANCE.." They ignore the group's fights, and heal no one who is in one.",
+		send = "set stance reactive"},
 	{id = 121, slot = "stance", icon = 326, type = 5, family = "Setting: Stance", title = "Aggressive",
-		help = "Target bot(s) also attack nearby enemies on their own.",
-		detail = ONE_STANCE.." They skip mobs more than 4 levels above them and most elites. On Stay they start no fights. Bots on Dailies go only for mobs their quests need.",
+		help = "Target bot(s) also attack every hostile enemy near you.",
+		detail = ONE_STANCE..OWN_TARGETS.." Hostile town guards count.",
 		send = {"co -passive,-pacifist", "nc -passive,-pacifist,+grind"}},
+	{id = 210, slot = "stance", icon = 435, type = 5, family = "Setting: Stance", title = "Belligerent",
+		help = "Target bot(s) also attack everything near you they can, neutral or hostile.",
+		detail = ONE_STANCE..OWN_TARGETS.." They leave neutral town guards alone.",
+		send = "set stance belligerent"},
+	{id = 211, slot = "stance", icon = 921, type = 5, family = "Setting: Stance", title = "Driven",
+		help = "Target bot(s) also attack every mob near you that they or you still need for a quest.",
+		detail = ONE_STANCE..OWN_TARGETS.." Neutral mobs count too. Mind quests where a mob must stay alive.",
+		send = "set stance driven"},
 
 	-- S3 Pacifist and Passive
 	{id = 156, slot = "passive", icon = 380, type = 5, family = "Setting: Stance", title = "Pacifist",
@@ -150,6 +163,11 @@ TofuBotCommands = {
 		help = "One bot in your group pulls your target without damaging it.",
 		detail = "A tank's taunt goes first, then a debuff such as Faerie Fire, then another taunt. The bot then stops attacking and its stance decides. If none can, the Playerbots channel says why.",
 		send = "tag"},
+
+	{id = 212, slot = "attack", icon = 99, type = 5, family = "Order", title = "Round Up",
+		help = "Target bot(s) pull a pack of mobs, kill it, and go for the next.",
+		detail = "Only on Follow, and not on Passive or Pacifist. They skip elites, stay within 80 yards of you, and rest when they are low. Bots on Gathering take skinnable mobs first. Ends with Stop Action, a movement button, or another order.",
+		send = "round up"},
 
 	-- S7 Prep and Recover (before and after fights); the flyout shows the last button at the top
 	{id = 166, slot = "prep", icon = 5423, type = 5, todo = true, family = "Order", title = "Combat Setup",
@@ -229,7 +247,7 @@ TofuBotCommands = {
 	-- S10 Profession: the flyout (the first button is the lowest, next to the slot)
 	{id = 170, slot = "profession", icon = 5912, type = 5, family = "Control", title = "Stop Action",
 		help = "Target bot(s) drop everything: their target, cast, and any task, such as training, fishing, gathering, reviving, or resting.",
-		detail = "Also gets a stuck bot going again. They return to their stance and movement, so an Aggressive bot may attack again.",
+		detail = "Also gets a stuck bot going again. They return to their stance and movement, so a bot on a stance that attacks may do so again.",
 		send = "stop"},
 	{id = 191, slot = "profession", icon = 330, type = 5, realize = "CommandShowProfession", family = "Order", title = "Profession",
 		targeting = "Its buttons go to the target bot only, or to the whole group if no target.",

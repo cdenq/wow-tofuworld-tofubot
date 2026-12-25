@@ -26,8 +26,8 @@ local CLASSES = {
 
 local JOBS = {
 	{key = "n", word = "normal", title = "Normal", help = "Follows, loots, buffs, and fights with its usual rotation."},
-	{key = "d", word = "dailies", title = "Dailies", help = "On Aggressive and Furious it goes only after mobs your daily quests need. Frost and Unholy death knights use a rotation made for dailies."},
-	{key = "g", word = "gathering", title = "Gathering", help = "Stays mounted. On Aggressive and Furious it rounds up mobs that can be skinned.", none = "Paladins only."},
+	{key = "d", word = "dailies", title = "Dailies", help = "Adds an opener and fight rules for quest mobs. Frost and Unholy death knights use a rotation made for dailies. For quest mobs, set the stance Driven."},
+	{key = "g", word = "gathering", title = "Gathering", help = "Stays mounted and rides on through fights unless you fight on foot. On Round Up it takes mobs that can be skinned first.", none = "Paladins only."},
 };
 local ROLES = {
 	{key = "a", word = "auto", title = "Auto", help = "Follows each bot's talents."},
