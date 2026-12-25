@@ -193,7 +193,7 @@ TofuBotCommands = {
 		send = "rebuff"},
 	{id = 167, slot = "prep", icon = 1722, type = 5, family = "Order", title = "Rest Up",
 		help = "Target bot(s) sit down until their health and mana are full.",
-		detail = "Out of combat only. A fight, Stop Action, or any movement ends it. Manage Auto-Behaviors has a switch that does this for them at half health or mana.",
+		detail = "Out of combat only. Undead bots eat a corpse within 15 yards instead when Cannibalize is ready, which is faster. A fight, Stop Action, or any movement ends it. Manage Auto-Behaviors has a switch that does this for them at half health or mana.",
 		send = "eat"},
 	{id = 163, slot = "prep", icon = 5650, type = 5, family = "Order", title = "Revive at Corpse",
 		help = "Ghosts among the target bot(s) revive at their body if their death timer is done.",
@@ -372,7 +372,7 @@ TofuBotCommands = {
 
 	-- S13 Formation (shape: the line sent ends in the distance the Distance button shows, "close" or "wide")
 	{id = 155, slot = "formation", icon = 163, type = 4, family = "Setting: Formation", shape = true, title = "Single Follow", help = "Every bot stands on one spot straight behind you, like a pet.", detail = ONE_FORMATION.." This is the default. On Wide the bots hang back for scouting: they stand still until you are 25 yards ahead, then trail about 20 yards behind. Out of combat only.", send = "formation single"},
-	{id = 42, slot = "formation", icon = 474, type = 4, family = "Setting: Formation", shape = true, title = "Phalanx", help = "Your bots line up in rows of five, with you in the middle of the front row.", detail = SHAPE_NOTE, send = "formation line"},
+	{id = 42, slot = "formation", icon = 474, type = 4, family = "Setting: Formation", shape = true, title = "Phalanx", help = "Your bots stand in a tight block around you, tanks in front and healers at the back.", detail = SHAPE_NOTE.." You stand in the front row of your own role, in the middle. Off-tanks stand right behind the tanks.", send = "formation line"},
 	{id = 152, slot = "formation", icon = 4666, type = 4, family = "Setting: Formation", shape = true, title = "Horizontal Line", help = "Your bots stand in one row, with you in the middle.", detail = SHAPE_NOTE.." With more bots the row gets tighter, not longer.", send = "formation row"},
 	{id = 40, slot = "formation", icon = 5587, type = 4, family = "Setting: Formation", shape = true, title = "Half Circle", help = "Your bots stand in a half circle behind you.", detail = SHAPE_NOTE.." Tanks stand at the ends.", send = "formation near"},
 	{id = 43, slot = "formation", icon = 5571, type = 4, family = "Setting: Formation", shape = true, title = "Circle", help = "Your bots stand in one closed circle around you.", detail = SHAPE_NOTE.." Tanks stand in front, melee at the sides, ranged and healers behind.", send = "formation circle"},
