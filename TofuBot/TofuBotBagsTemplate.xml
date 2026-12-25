@@ -57,11 +57,7 @@
 			<OnEvent>
 				if (event == "CHAT_MSG_WHISPER") then
 					if (TofuBotCanFlushInfo(self) == true and arg2 == self.target) then
-						if (TofuBotIsItemBags(self.bagsType)) then
-							RecvOnceItemToBags(self, arg1);
-						elseif (TofuBotIsSpellBags(self.bagsType)) then
-							RecvMuchSpellToBags(self, arg1);
-						end
+						RecvOnceItemToBags(self, arg1);
 					end
 				end
 			</OnEvent>

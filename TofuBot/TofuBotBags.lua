@@ -1,13 +1,4 @@
-﻿-- The inventory window is Inventory.lua. Window types: 2 bot spells ("spells"), 3 vehicle spells ("vcast ?", Tofu), 4 quest items ("qitem ?", Tofu).
-function TofuBotIsItemBags(bagsType)
-	return bagsType == 4;
-end
-
-function TofuBotIsSpellBags(bagsType)
-	return bagsType == 3;
-end
-
-
+﻿-- The inventory window is Inventory.lua. This one shows a bot's usable quest items ("qitem ?"), window type 4.
 function TofuBotTick(bagsFrame, tick)
 	if (bagsFrame.lastFlushTick > 0) then
 		if  ((tick - bagsFrame.lastFlushTick) > bagsFrame.waitFlushTime) then
@@ -85,28 +76,6 @@ local function CreateIconGroupByParent(fromParent,hheadGap,vheadGap,hnum,vnum,hg
 	return iconsGroup;
 end
 
-function TofuBotGetCostEnergyText(costType, costValue)
-	if (costValue <= 0) then
-		return " ";
-	end
-	if (costType == 0) then
-		return "Costs "..tostring(costValue).." Mana";
-	elseif (costType == 1) then
-		return "Costs "..tostring(costValue).." Rage";
-	elseif (costType == 3) then
-		return "Costs "..tostring(costValue).." Energy";
-	else
-		return "Costs "..tostring(costValue).." Resource";
-	end
-end
-	--item [2] = spellID
-	--item [3] = name
-	--item [4] = texture
-	--item [6] = rankLV
-	--item [7] = costType = 0,1,3
-	--item [8] = costMana
-	--item [9] = castTime
-	--item [10] = distance
 function TofuBotShowButtonTips(newFrame, fromParent)
 	if (newFrame.bagsIcon ~= nil) then
 		GameTooltip:SetOwner(newFrame, "ANCHOR_TOPRIGHT");
@@ -114,55 +83,18 @@ function TofuBotShowButtonTips(newFrame, fromParent)
 		if (itemID ~= nil and itemID > 0) then
 			local needQuery = fromParent.dataGroup[newFrame.dataIndex][5];
 			if (needQuery == false) then
-				if (TofuBotIsItemBags(fromParent.bagsType)) then
-					GameTooltip:SetHyperlink("item:"..itemID..":0:0:0:0:0:0:0");
-					if (fromParent.dataGroup[newFrame.dataIndex][7] ~= nil and fromParent.dataGroup[newFrame.dataIndex][7] > 1) then
-						GameTooltip:AddLine(" ",1,1,1,1);
-						GameTooltip:AddDoubleLine("Quantity:",tostring(fromParent.dataGroup[newFrame.dataIndex][7]),0,0.8,0.8,0.8,0.8,0);
-					end
-				elseif (TofuBotIsSpellBags(fromParent.bagsType)) then
-					local spellLink = GetSpellLink(itemID);
-					if (spellLink ~= nil) then
-						GameTooltip:SetHyperlink(spellLink);
-					else
-						local spellData = fromParent.dataGroup[newFrame.dataIndex];
-						GameTooltip:AddLine(spellData[3],1,0,0,1);
-						GameTooltip:AddDoubleLine(TofuBotGetCostEnergyText(spellData[7],spellData[8]),tostring(spellData[6]),1,1,1,0.5,0.5,0.5);
-						local castDis = "";
-						if (spellData[10] <= 0) then
-							castDis = "Self Cast";
-						else
-							castDis = tostring(spellData[10]).." yards range";
-						end
-						if (spellData[9] <= 0) then
-							GameTooltip:AddDoubleLine("Instant Cast",castDis,0.65,0.55,0,0,0.8,0.8);
-						else
-							GameTooltip:AddDoubleLine(tostring(spellData[9]/1000).." sec cast",castDis,0.65,0.55,0,0,0.8,0.8);
-						end
-					end
+				GameTooltip:SetHyperlink("item:"..itemID..":0:0:0:0:0:0:0");
+				if (fromParent.dataGroup[newFrame.dataIndex][7] ~= nil and fromParent.dataGroup[newFrame.dataIndex][7] > 1) then
+					GameTooltip:AddLine(" ",1,1,1,1);
+					GameTooltip:AddDoubleLine("Quantity:",tostring(fromParent.dataGroup[newFrame.dataIndex][7]),0,0.8,0.8,0.8,0.8,0);
 				end
 			else
 				GameTooltip:AddLine(fromParent.dataGroup[newFrame.dataIndex][3],1,0,0,1);
 				GameTooltip:AddLine("This item has not appeared in your inventory before, server query required. Click the refresh button below to redisplay",1,0,0,1);
 			end
 			GameTooltip:AddLine(" ",1,1,1,1);
-			if (fromParent.bagsType == 3) then
-				GameTooltip:AddLine("Left Click: "..fromParent.target.."'s vehicle casts this on your current target (target the enemy first).",0.65,0.55,0,1);
-			elseif (fromParent.bagsType == 4) then
-				GameTooltip:AddLine("Left Click: "..fromParent.target.." uses this on your current target (target the mob or NPC first).",0.65,0.55,0,1);
-			elseif (fromParent.command ~= nil and fromParent.command ~= "") then
-				GameTooltip:AddLine("Left Click: Make "..fromParent.target.." "..fromParent.activeText,0.65,0.55,0,1);
-			end
-			if (TofuBotIsItemBags(fromParent.bagsType)) then
-				GameTooltip:AddLine("Right Click: Hide this item",0.65,0.55,0,1);
-			elseif (TofuBotIsSpellBags(fromParent.bagsType)) then
-				GameTooltip:AddLine("Right Click: Hide this spell",0.65,0.55,0,1);
-			else
-				GameTooltip:AddLine("Right Click: Hide this icon",0.65,0.55,0,1);
-			end
-			if (TofuBotIsSpellBags(fromParent.bagsType)) then
-				GameTooltip:AddDoubleLine("Spell ID:",tostring(itemID),0,0.8,0.8,0.8,0,0);
-			end
+			GameTooltip:AddLine("Left Click: "..fromParent.target.." uses this on your current target (target the mob or NPC first).",0.65,0.55,0,1);
+			GameTooltip:AddLine("Right Click: Hide this item",0.65,0.55,0,1);
 		else
 			GameTooltip:AddLine(newFrame.bagsIcon);
 		end
@@ -327,7 +259,7 @@ function UpdateTofuBotBagsFramePage(bagsFrame)
 			bagsFrame.bgIconsGroup[groupIndex].Icon:SetTexture(icon);
 			bagsFrame.bgIconsGroup[groupIndex].bagsIcon = name;
 			bagsFrame.bgIconsGroup[groupIndex].iconIndex = bagsFrame.dataGroup[i][1];
-			if (TofuBotIsItemBags(bagsFrame.bagsType) and bagsFrame.dataGroup[i][7] ~= nil and bagsFrame.dataGroup[i][7] > 1) then
+			if (bagsFrame.dataGroup[i][7] ~= nil and bagsFrame.dataGroup[i][7] > 1) then
 				bagsFrame.bgIconsGroup[groupIndex].countLabel:SetText(tostring(bagsFrame.dataGroup[i][7]));
 			else
 				bagsFrame.bgIconsGroup[groupIndex].countLabel:SetText(" ");
@@ -348,16 +280,9 @@ function ExecuteCommandByBagsItem(bagsFrame,index)
 		return false;
 	end
 	if (bagsFrame.command ~= nil and bagsFrame.command ~= "") then
-		if (TofuBotIsItemBags(bagsFrame.bagsType)) then
-			local itemID = bagsFrame.dataGroup[index][2];
-			-- local itemName = bagsFrame.dataGroup[index][3];
-			local itemLink
-			_,itemLink,_,_,_,_,_,_,_,_ = GetItemInfo(tostring(itemID));
-			SendChatMessage(bagsFrame.command..itemLink, "WHISPER", nil, bagsFrame.target);
-		elseif (TofuBotIsSpellBags(bagsFrame.bagsType)) then
-			local itemID = bagsFrame.dataGroup[index][2];
-			SendChatMessage(bagsFrame.command..tostring(itemID), "WHISPER", nil, bagsFrame.target);
-		end
+		local itemID = bagsFrame.dataGroup[index][2];
+		local _, itemLink = GetItemInfo(tostring(itemID));
+		SendChatMessage(bagsFrame.command..itemLink, "WHISPER", nil, bagsFrame.target);
 	end
 	return true;
 end
@@ -383,18 +308,8 @@ function FlushItemsToBags(bagsFrame,command)
 		bagsFrame.command = "";
 	end
 	UpdateTofuBotBagsFramePage(bagsFrame);
-	if (bagsFrame.bagsType == 3) then
-		SendChatMessage("vcast ?", "WHISPER", nil, bagsFrame.target);
-	elseif (bagsFrame.bagsType == 4) then
-		SendChatMessage("qitem ?", "WHISPER", nil, bagsFrame.target);
-	end
+	SendChatMessage("qitem ?", "WHISPER", nil, bagsFrame.target);
 	bagsFrame.lastFlushTick = GetTime();
-end
-
-function GetIconFunc(bagsFrame, index)
-	local icon = GetIconPathByIndex(bagsFrame.dataGroup[index][1]);
-	local name = GetIconPathByIndex(bagsFrame.dataGroup[index][1]);
-	return icon, name;
 end
 
 function GetItemFunc(bagsFrame, index)
@@ -480,52 +395,6 @@ function RecvOnceItemToBags(bagsFrame,info)
 	table.insert(bagsFrame.dataGroup, item);
 	item[1] = #(bagsFrame.dataGroup);
 	--DisplayInfomation("Recv itemIndex "..tostring(item[1])..",item "..tostring(item[2])..",name "..tostring(item[3])..",icon "..tostring(item[4])..",itemLink "..tostring(itemLink)..",itemQuality "..tostring(itemQuality));
-	
-	UpdateTofuBotBagsFramePage(bagsFrame);
-end
-
-function RecvMuchSpellToBags(bagsFrame,info)
-	if (bagsFrame == nil) then
-		return;
-	end
-	--item [2] = spellID
-	--item [3] = name
-	--item [4] = texture
-	--item [6] = rankLV
-	--item [7] = costType = 0,1,3
-	--item [8] = costMana
-	--item [9] = castTime
-	--item [10] = distance
-	--if (TofuBotFrame.currentRecvLinkFrame == nil or TofuBotFrame.currentRecvLinkFrame ~= bagsFrame:GetName()) then
-	--	return;
-	--end
-	local i1,i2 = string.find(info,"Hspell:");
-	if (i1 == nil or i2 == nil) then
-		return;
-	end
-
-	local textList = TofuBotSplit(string.sub(info, i2), "Hspell:");
-	local ids = {};
-	for i=1, #textList do
-		local idText = tonumber(string.match(textList[i],"%d+"));
-		if (idText ~= nil) then
-			table.insert(ids, tonumber(idText));
-		end
-	end
-	for i=1, #ids do
-		local spellID = ids[i];
-		local name,rankLV,texture,costMana,un3,costType,castTime,un6,distance = GetSpellInfo(spellID);
-		if (name ~= nil) then
-			if (texture == nil) then
-				texture = bagsFrame.normalIcon;
-			end
-			local spell = {[1] = 0, [2] = spellID, [3] = name, [4] = texture, [5] = false, [6] = rankLV, [7] = tonumber(costType), [8] = tonumber(costMana), [9] = tonumber(castTime), [10] = tonumber(distance)};
-			table.insert(bagsFrame.dataGroup, spell);
-			spell[1] = #(bagsFrame.dataGroup);
-		else
-			DisplayInfomation("Recv spell id "..tostring(spellID).." error.");
-		end
-	end
 	
 	UpdateTofuBotBagsFramePage(bagsFrame);
 end
