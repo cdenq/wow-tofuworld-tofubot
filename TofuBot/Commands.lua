@@ -131,7 +131,7 @@ TofuBotCommands = {
 		send = {"co +pacifist,-passive", "nc +pacifist,-passive,-grind"}},
 	{id = 122, slot = "passive", icon = 5796, type = 5, family = "Setting: Stance", title = "Passive",
 		help = "Target bot(s) do nothing on their own.",
-		detail = ONE_STANCE.." No fighting, healing, buffs, food, or drink. They still move, mount, and loot. An attack command still works: they fight that target, then return to this stance.",
+		detail = ONE_STANCE.." No fighting, healing, buffs, food, or drink. They still move and mount, and loot only when told. An attack command still works: they fight that target, then return to this stance.",
 		send = {"co +passive,-pacifist", "nc +passive,-pacifist,-grind"}},
 
 	-- S4 Follow, S5 Stay
@@ -215,7 +215,7 @@ TofuBotCommands = {
 		send = "qnpc"},
 	{id = 92, slot = "quests", icon = 1967, type = 4, family = "Order", title = "Use Quest Item on Target", targeting = "Target the mob or NPC first, or stand next to it with no target. Sent to the whole group.",
 		help = "Your bots use their matching quest item on your target.",
-		detail = "With no target, the bots look within 8 yards of you. To pick the item yourself, use Choose Quest Item.",
+		detail = "With no target, the bots look within 8 yards of you. To pick the item yourself, use Choose Quest Item. A bot finishes using the item before it follows you or joins a fight. Stop, or any other order, ends it.",
 		send = "qitem"},
 	{id = 103, slot = "quests", icon = 4437, type = 2, realize = "CommandTofuQuestItems", family = "Order", title = "Choose Quest Item",
 		help = "Opens a window with the quest items one bot can use.",
