@@ -36,7 +36,7 @@ Every slot and button is defined once, in `TofuBot/Commands.lua` (`TofuBotSlots`
 | 13 Formation | Single Follow (`formation single close`), Phalanx (`formation line close`), Horizontal Line (`formation row close`), Half Circle (`formation near close`), Circle (`formation circle close`), Single File (`formation queue close`), Arrow (`formation arrow close`), Ranks (`formation ranks close`), Split (`formation split close`), Distance (`formation close` or `formation wide`; every formation button sends the distance with its name) |
 | 14 Mount | Auto Mount (`set mount auto`), Ground Mount (`set mount ground`), Flying Mount (`set mount flying`), Travel Form (`set mount form`), On Foot (`set mount foot`) |
 | 15 Grouping | Set Group Online (`.playerbot bot add *`), Set Group Offline (`.playerbot bot remove *`), Invite ClassBots (window), Invite Altbots (window) |
-| 16 Check and Sync | Sync Quests (`qsync`), Check Skills (`skills`), Group Roles (`role all`), Check Cooldowns (not built yet) (`cooldowns`), Inspect Behavior (`.autoalt bot`), Wipe Quests (`qhard`) |
+| 16 Check and Sync | Sync Quests (`qsync`), Check Skills (`skills`), Group Roles (`role all`), Check Cooldowns (not built yet) (`cooldowns`), Check Mailbox (`check mail`), Collect Mail (`collect mail`), Inspect Behavior (`.autoalt bot`), Wipe Quests (`qhard`) |
 
 ## The windows
 
