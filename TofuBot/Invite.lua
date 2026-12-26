@@ -6,10 +6,12 @@
 local CMD_PREFIX = "AzerothCore";
 local INVITE_PREFIX = "TofuInvite";
 local ROW_HEIGHT = 22;
+local ICON_SIZE = 18;
 local STATE_DELAY = 1;       -- seconds after a roster change before the state is asked again
 local FONT = "Fonts\\FRIZQT__.TTF";
 
 local GOLD = {1, 0.82, 0};
+local HEADER = {1, 0.85, 0.62};
 local WHITE = {0.95, 0.94, 0.90};
 local SOFT = {0.73, 0.71, 0.67};
 local GREEN = {0.37, 0.88, 0.37};
@@ -43,22 +45,25 @@ local RACES = {
 	[11] = {side = "a", icon = "Draenei", name = "Draenei"},
 };
 local SIDES = {
-	a = {name = "Alliance", icon = "Interface\\Icons\\INV_BannerPVP_02"},
-	h = {name = "Horde", icon = "Interface\\Icons\\INV_BannerPVP_01"},
+	a = {name = "Alliance", crest = "Interface\\TargetingFrame\\UI-PVP-Alliance"},
+	h = {name = "Horde", crest = "Interface\\TargetingFrame\\UI-PVP-Horde"},
 };
+local CREST_PART = 0.62;     -- the crest fills the top left of its picture
+local GROUP_TINT = {0.16, 0.45, 0.18, 0.55};
+local JOIN_TINT = {0.50, 0.46, 0.10, 0.50};
 local ROLES = {t = "Tank", h = "Healer", m = "mDPS", r = "rDPS", o = "Other", n = "None"};
 local ROLE_ORDER = {t = 1, h = 2, m = 3, r = 4, o = 5, n = 6};
--- What the server can roll per class and role (BotInvite.cpp, ROLE_SPECS).
+-- What the server can roll per class and role (BotInvite.cpp, ROLE_SPECS, those with a chance above 0 in the live playerbots.conf: no Subtlety).
 local CLASS_ROLES = {
-	{1, "t", "Protection"}, {1, "m", "Arms or Fury"},
+	{1, "t", "Protection"}, {1, "m", "Arms, Fury"},
 	{2, "t", "Protection"}, {2, "h", "Holy"}, {2, "m", "Retribution"},
-	{3, "r", "Beast Mastery, Marksmanship, or Survival"},
-	{4, "m", "Assassination or Combat"},
-	{5, "h", "Discipline or Holy"}, {5, "r", "Shadow"},
-	{6, "t", "Blood"}, {6, "m", "Frost or Unholy"},
+	{3, "r", "Beast Mastery, Marksmanship, Survival"},
+	{4, "m", "Assassination, Combat"},
+	{5, "h", "Discipline, Holy"}, {5, "r", "Shadow"},
+	{6, "t", "Blood"}, {6, "m", "Frost, Unholy"},
 	{7, "h", "Restoration"}, {7, "m", "Enhancement"}, {7, "r", "Elemental"},
-	{8, "r", "Arcane, Fire, or Frost"},
-	{9, "r", "Affliction, Demonology, or Destruction"},
+	{8, "r", "Arcane, Fire, Frost"},
+	{9, "r", "Affliction, Demonology, Destruction"},
 	{11, "t", "Feral (bear)"}, {11, "h", "Restoration"}, {11, "m", "Feral (cat)"}, {11, "r", "Balance"},
 };
 
@@ -286,13 +291,18 @@ local function PaintRows(window)
 		if (entry) then
 			for c, column in ipairs(window.columns) do
 				local cell = row.cells[c];
-				if (column.icon) then
-					column.paint(cell, entry);
-				else
-					local text, color = column.paint(entry);
-					cell:SetText(text);
-					cell:SetTextColor(color[1], color[2], color[3]);
+				local text, color = column.paint(entry, cell.icons);
+				if (cell.text) then
+					cell.text:SetText(text);
+					cell.text:SetTextColor(color[1], color[2], color[3]);
 				end
+			end
+			local tint = window.tint(entry);
+			if (tint) then
+				row.tint:SetTexture(tint[1], tint[2], tint[3], tint[4]);
+				row.tint:Show();
+			else
+				row.tint:Hide();
 			end
 			row:Show();
 			if (GameTooltip:IsOwned(row)) then
@@ -304,13 +314,14 @@ local function PaintRows(window)
 	end
 end
 
--- columns: { {title, width, value = sort value, paint = ..., icon = true for a picture}, ... }
+-- columns: { {title, width, value = sort value, paint = ..., icons = how many pictures (none), text = false for pictures alone, center = true}, ... }
+-- paint(entry, icons) draws the pictures and returns the text and its color. window.tint(entry) gives the row's background, or nil.
 local function BuildTable(window, top, bottom, width, height)
 	local box = CreateFrame("Frame", nil, window);
 	box:SetPoint("TOPLEFT", window, "TOPLEFT", 16, -top);
 	box:SetWidth(width - 32);
 	box:SetHeight(height - top - bottom);
-	Flat(box, 0.04, 0.04, 0.07, {0.29, 0.28, 0.25});
+	Flat(box, 0.01, 0.01, 0.02, {0.29, 0.28, 0.25});
 
 	window.empty = NewText(box, 12, SOFT, "CENTER");
 	window.empty:SetPoint("TOP", box, "TOP", 0, -40);
@@ -325,10 +336,11 @@ local function BuildTable(window, top, bottom, width, height)
 		header:SetWidth(column.width);
 		header:SetHeight(24);
 		local back = header:CreateTexture(nil, "BACKGROUND");
-		back:SetTexture(0.14, 0.13, 0.19, 1);
+		back:SetTexture(0.05, 0.05, 0.07, 1);
 		back:SetAllPoints(header);
-		header.text = NewText(header, 12, GOLD);
-		header.text:SetPoint("LEFT", header, "LEFT", 6, 0);
+		header.text = NewText(header, 12, HEADER, column.center and "CENTER" or "LEFT");
+		header.text:SetPoint("LEFT", header, "LEFT", column.center and 0 or 6, 0);
+		header.text:SetWidth(column.width - (column.center and 0 or 6));
 		header:SetScript("OnClick", function()
 			if (window.sortColumn == i) then
 				window.sortDown = not window.sortDown;
@@ -362,21 +374,40 @@ local function BuildTable(window, top, bottom, width, height)
 		local light = row:CreateTexture(nil, "HIGHLIGHT");
 		light:SetTexture(0.35, 0.33, 0.46, 0.4);
 		light:SetAllPoints(row);
+		row.tint = row:CreateTexture(nil, "BACKGROUND");
+		row.tint:SetAllPoints(row);
+		row.tint:Hide();
 		row.cells = {};
 		for c, column in ipairs(window.columns) do
-			if (column.icon) then
+			local cell = {icons = {}};
+			local left = column.x + 5;
+			for n = 1, column.icons or 0 do
 				local icon = row:CreateTexture(nil, "ARTWORK");
-				icon:SetWidth(18);
-				icon:SetHeight(18);
-				icon:SetPoint("LEFT", row, "LEFT", column.x + 5, 0);
-				row.cells[c] = icon;
-			else
-				local text = NewText(row, 12, WHITE);
-				text:SetPoint("LEFT", row, "LEFT", column.x + 5, 0);
-				text:SetWidth(column.width - 8);
-				text:SetHeight(ROW_HEIGHT);
-				row.cells[c] = text;
+				icon:SetWidth(ICON_SIZE);
+				icon:SetHeight(ICON_SIZE);
+				if (column.center) then
+					icon:SetPoint("CENTER", row, "LEFT", column.x + column.width / 2, 0);
+				else
+					icon:SetPoint("LEFT", row, "LEFT", left, 0);
+					left = left + ICON_SIZE + 3;
+				end
+				cell.icons[n] = icon;
 			end
+			if (column.text ~= false) then
+				cell.text = NewText(row, 12, WHITE, column.center and "CENTER" or "LEFT");
+				if (column.center) then
+					cell.text:SetPoint("LEFT", row, "LEFT", column.x, 0);
+					cell.text:SetWidth(column.width);
+				else
+					if (#cell.icons > 0) then
+						left = left + 3;
+					end
+					cell.text:SetPoint("LEFT", row, "LEFT", left, 0);
+					cell.text:SetWidth(column.x + column.width - 3 - left);
+				end
+				cell.text:SetHeight(ROW_HEIGHT);
+			end
+			row.cells[c] = cell;
 		end
 		row:SetScript("OnClick", function(self, button)
 			if (self.entry) then
@@ -441,6 +472,15 @@ local function SetClassIcon(texture, classId)
 	end
 end
 
+local function SetCrest(texture, side)
+	texture:SetTexture(SIDES[side].crest);
+	texture:SetTexCoord(0, CREST_PART, 0, CREST_PART);
+end
+
+local function SetRaceIcon(texture, race, gender)
+	SetIcon(texture, "Interface\\Icons\\Achievement_Character_" .. RACES[race].icon .. (gender == 1 and "_Female" or "_Male"));
+end
+
 local function ClassChoices()
 	local choices = {};
 	for _, id in ipairs(CLASS_ORDER) do
@@ -467,34 +507,30 @@ local function BuildAltWindow()
 
 	local legend = NewText(window, 12, WHITE, "RIGHT");
 	legend:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -18, 14);
-	legend:SetText("|cff5fe05fIn group|r   |cffffff66Joining|r   Offline or free");
+	legend:SetText("Row color:   |cff5fe05fIn your group|r   |cffffff66Joining|r");
 
 	window.columns = {
-		{title = "Side", width = 48, icon = true, value = function(e) return e.side; end, paint = function(cell, e) SetIcon(cell, SIDES[e.side].icon); end},
-		{title = "From", width = 136, value = function(e) return e.fromText; end, paint = function(e) return e.fromText, SOFT; end},
-		{title = "Name", width = 130, value = function(e) return e.name; end, paint = function(e)
-			if (inGroup[e.name]) then
-				return e.name, GREEN;
-			elseif (joining[e.name]) then
-				return e.name, YELLOW;
-			end
-			return e.name, WHITE;
+		{title = "Class", width = 56, icons = 2, text = false, value = function(e) return e.className .. " " .. e.raceName; end, paint = function(e, icons)
+			SetRaceIcon(icons[1], e.race, e.gender);
+			SetClassIcon(icons[2], e.classId);
 		end},
-		{title = "Race", width = 54, icon = true, value = function(e) return e.raceName; end, paint = function(cell, e)
-			if (RACES[e.race]) then
-				SetIcon(cell, "Interface\\Icons\\Achievement_Character_" .. RACES[e.race].icon .. (e.gender == 1 and "_Female" or "_Male"));
-			else
-				cell:SetTexture(nil);
-			end
-		end},
-		{title = "Class", width = 56, icon = true, value = function(e) return e.className; end, paint = function(cell, e) SetClassIcon(cell, e.classId); end},
-		{title = "Level", width = 58, value = function(e) return e.level; end, paint = function(e) return e.level, WHITE; end},
-		{title = "iLvl", width = 54, value = function(e) return e.itemLevel; end, paint = function(e) return e.itemLevel, WHITE; end},
-		{title = "Main", width = 66, value = function(e) return ROLE_ORDER[e.main]; end, paint = function(e) return ROLES[e.main], WHITE; end},
-		{title = "Off", width = 66, value = function(e) return ROLE_ORDER[e.off]; end, paint = function(e) return ROLES[e.off], SOFT; end},
-		{title = "Zone", width = 172, value = function(e) return e.zone; end, paint = function(e) return e.zone, SOFT; end},
+		{title = "Character", width = 140, value = function(e) return e.name; end, paint = function(e) return e.name, ClassColor(e.classId); end},
+		{title = "Faction", width = 66, center = true, icons = 1, text = false, value = function(e) return e.side; end, paint = function(e, icons) SetCrest(icons[1], e.side); end},
+		{title = "Level", width = 56, center = true, value = function(e) return e.level; end, paint = function(e) return e.level, WHITE; end},
+		{title = "iLevel", width = 62, center = true, value = function(e) return e.itemLevel; end, paint = function(e) return e.itemLevel, WHITE; end},
+		{title = "Main", width = 66, center = true, value = function(e) return ROLE_ORDER[e.main]; end, paint = function(e) return ROLES[e.main], WHITE; end},
+		{title = "Off", width = 66, center = true, value = function(e) return ROLE_ORDER[e.off]; end, paint = function(e) return e.off ~= "n" and ROLES[e.off] or "", SOFT; end},
+		{title = "From", width = 140, value = function(e) return e.fromText; end, paint = function(e) return e.fromText, SOFT; end},
+		{title = "Zone", width = 188, value = function(e) return e.zone; end, paint = function(e) return e.zone, SOFT; end},
 	};
-	window.sortColumn = 3;
+	window.tint = function(e)
+		if (inGroup[e.name]) then
+			return GROUP_TINT;
+		elseif (joining[e.name]) then
+			return JOIN_TINT;
+		end
+	end;
+	window.sortColumn = 2;
 	window.sortDown = false;
 	window.shown = {};
 
@@ -575,16 +611,20 @@ local function BuildClassWindow()
 		return classCounts[e.side .. "^" .. e.classId .. "^" .. e.role] or 0;
 	end
 	window.columns = {
-		{title = "Side", width = 48, icon = true, value = function(e) return e.side; end, paint = function(cell, e) SetIcon(cell, SIDES[e.side].icon); end},
-		{title = "Class", width = 120, value = function(e) return e.className; end, paint = function(e) return e.className, ClassColor(e.classId); end},
-		{title = "Role", width = 70, value = function(e) return ROLE_ORDER[e.role]; end, paint = function(e) return ROLES[e.role], WHITE; end},
-		{title = "Spec it can roll", width = 260, value = function(e) return e.specs; end, paint = function(e) return e.specs, SOFT; end},
-		{title = "In group", width = 80, value = Count, paint = function(e)
+		{title = "Class", width = 140, icons = 1, value = function(e) return e.className; end, paint = function(e, icons)
+			SetClassIcon(icons[1], e.classId);
+			return e.className, ClassColor(e.classId);
+		end},
+		{title = "Faction", width = 66, center = true, icons = 1, text = false, value = function(e) return e.side; end, paint = function(e, icons) SetCrest(icons[1], e.side); end},
+		{title = "Role", width = 64, center = true, value = function(e) return ROLE_ORDER[e.role]; end, paint = function(e) return ROLES[e.role], WHITE; end},
+		{title = "Spec it can roll", width = 240, value = function(e) return e.specs; end, paint = function(e) return e.specs, SOFT; end},
+		{title = "In group", width = 70, center = true, value = Count, paint = function(e)
 			local count = Count(e);
 			return count > 0 and count or "", GREEN;
 		end},
 	};
-	window.sortColumn = 2;
+	window.tint = function(e) return Count(e) > 0 and GROUP_TINT or nil; end;
+	window.sortColumn = 1;
 	window.sortDown = false;
 	window.shown = {};
 	window.entries = {};
