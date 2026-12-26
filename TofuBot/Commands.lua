@@ -24,7 +24,7 @@ TofuBotSlots = {
 	{key = "stay", name = "Stay"},
 	{key = "attack", name = "Attack"},
 	{key = "prep", name = "Prep and Recover", default = 165},
-	{key = "quests", name = "Quests"},
+	{key = "quests", name = "Quests", default = 92},
 	{key = "vehicle", name = "Vehicle"},
 	{key = "profession", name = "Profession", default = 191},
 	{key = "gearup", name = "Gear Up"},
