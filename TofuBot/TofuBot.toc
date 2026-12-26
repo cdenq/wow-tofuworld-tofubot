@@ -2,7 +2,7 @@
 ## Title: |cff00ccccTofuBot|r
 ## Notes: Tofu Worldview: controls your playerbots from one bar, with windows for gear, spells, jobs, roles, and invites.
 ## Dependencies: YssBossLoot
-## Version: 2.1
+## Version: 2.2
 ## Author: Tofu Worldview
 ## SavedVariables: TofuBotCommandBarConfig, TofuBotLogInfo
 ## SavedVariablesPerCharacter: TofuBotCharConfig

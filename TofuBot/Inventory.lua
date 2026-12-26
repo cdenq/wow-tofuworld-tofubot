@@ -6,7 +6,8 @@ local CMD_PREFIX = "AzerothCore";
 local BAG_PREFIX = "TofuBag";
 local CELL = 32;
 local PITCH = 34;
-local ROWS = 12;             -- rows shown at once; the mouse wheel and the bar show the rest
+local HEAD_ICON = 26;        -- a bag's icon in the line over its slots
+local ROWS = 14;             -- rows shown at once; the mouse wheel and the bar show the rest
 local BAG_COLUMNS = 8;
 local BANK_COLUMNS = 10;
 local TOP = 122;             -- where the cells start
@@ -23,10 +24,11 @@ local EDGE = {0.25, 0.25, 0.23};
 
 local FLAG_MARKED, FLAG_CANNOT_WEAR, FLAG_GEAR, FLAG_OPENS, FLAG_USE, FLAG_LOCKED, FLAG_BINDS, FLAG_NO_SALE = 1, 2, 4, 8, 16, 32, 64, 128;
 
-local LEFT_CLICKS = "Left-click or drag: pick an item up, then drop it on a gear slot, the bags, or the bank.";
+local EMPTY_BAG_SLOT = "Empty bag slot";
+local LEFT_CLICKS = "Left-click or drag: pick an item up, then drop it on a gear slot or on any slot in the bags or the bank. Equal items stack, others swap places. On a bag's icon it goes to the first free slot of that bag.";
 local LINK_CLICK = "Shift-left-click: link it in chat.";
 local MODES = {
-	{key = "normal", title = "Normal", hint = "Right-click equips, opens, or uses. Drag to a gear slot, the bags, or the bank.", tip = {
+	{key = "normal", title = "Normal", hint = "Right-click equips, opens, or uses. Drag to a gear slot, or to any slot in the bags or bank.", tip = {
 		"Right-click an item in the bags: the bot equips it if it can wear it, opens it, or uses it.",
 		"Right-click worn gear: the bot takes it off.",
 		"Right-click an item in the bank: it goes to the bags.",
@@ -48,7 +50,7 @@ local GEAR_BOTTOM = {{15, "MainHandSlot"}, {16, "SecondaryHandSlot"}, {17, "Rang
 local window;
 local scope;                 -- the bot's name
 local mode = MODES[1];       -- kept until logout or /reload
-local state;                 -- {level, class, copper, size = {b, k}, g = {[slot] = item}, b = {}, k = {}}
+local state;                 -- {level, class, copper, size = {b, k}, bags = {b, k}, g = {[slot] = item}, b = {}, k = {}}
 local incoming;
 local counter = 0;
 local askedAt, statusUntil, unknownAt;
@@ -162,15 +164,19 @@ local function EquipIt(item, slot)
 	end
 end
 
--- target: a cell, or the box around a pane's cells.
+-- target: a cell, the line of a bag, or the box around a pane's cells.
 local function DropOn(target)
 	local from, item = carried.where, carried.item;
 	local to, slot = target and target.where, target and target.slot;
 	DropCarried();
-	if (not to or (to == "g" and (not slot or (from == "g" and target.item == item)))) then
+	if (not to or (to == "g" and (not slot or (from == "g" and target.item and target.item.guid == item.guid)))) then
 		return;
 	elseif (to == "g") then
 		EquipIt(item, slot);
+	elseif (target.place) then
+		if (not target.item or target.item.guid ~= item.guid) then
+			Order("place", item, target.place);
+		end
 	elseif (to == "b" and from == "g") then
 		Order("takeoff", item);
 	elseif (to ~= from) then
@@ -259,6 +265,34 @@ end
 
 local function HideTip()
 	GameTooltip:Hide();
+end
+
+local function EnterBag(head)
+	local bag = head.bag;
+	if (carried or not bag) then
+		return;
+	end
+	GameTooltip:SetOwner(head, "ANCHOR_RIGHT");
+	if (bag.item) then
+		GameTooltip:SetHyperlink(LinkString(bag.item));
+	else
+		GameTooltip:SetText(bag.title, 1, 1, 1);
+	end
+	GameTooltip:AddLine(bag.used .. " of " .. bag.size .. " slots in use", 0.73, 0.71, 0.67);
+	GameTooltip:AddLine(head.pane.folded[bag.place] and "Click to show its slots" or "Click to hide its slots", 0.65, 0.55, 0);
+	GameTooltip:Show();
+end
+
+local function ClickBag(head, button)
+	if (carried and button == "LeftButton") then
+		DropOn(head);
+	elseif (carried) then
+		DropCarried();
+	elseif (head.bag) then
+		head.pane.folded[head.bag.place] = not head.pane.folded[head.bag.place] or nil;
+		PlaySound("igMainMenuOptionCheckBoxOn");
+		head.pane.layout();
+	end
 end
 
 local function ClickCell(cell, button)
@@ -351,7 +385,9 @@ local function PaintCell(cell, item)
 	return link ~= nil;
 end
 
--- A box of cells with a scroll bar. pane.paint(items, size): items by index from 0, size the number of slots; returns false while an item is not known yet.
+-- A box of cells with a scroll bar. The slots lie in bags, each with a line of its own (its icon, how many slots are in use, and + or -) over its slots; a click on that line folds the bag away. Bag slots without a bag share the last line.
+-- pane.paint(items, bags): items by index from 0, running through all bags in order. bags: a list of {place, size, item or texture and title}; place names the bag for the server, item is the bag itself. Without place, title, and item the slots have no line over them. Returns false while an item is not known yet.
+-- handlers.enterBag(head) and handlers.clickBag(head, button) are for the line of a bag (optional without such lines).
 local function NewPane(name, parent, where, columns, rows, handlers)
 	local pane = CreateFrame("Frame", name, parent);
 	pane.where = where;
@@ -360,42 +396,135 @@ local function NewPane(name, parent, where, columns, rows, handlers)
 	TofuBotWindowParts.Flat(pane, 0.05, 0.05, 0.07, EDGE);
 	pane:EnableMouse(true);
 	pane:SetScript("OnMouseUp", handlers.box);
-	pane.cells = {};
-	pane.items, pane.size = {}, 0;
+	pane.cells, pane.heads = {}, {};
+	pane.items, pane.bags, pane.lines, pane.folded = {}, {}, {}, {};
 	pane.scroll = CreateFrame("ScrollFrame", name .. "Scroll", pane, "FauxScrollFrameTemplate");
 	pane.scroll:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, -2);
 	pane.scroll:SetPoint("BOTTOMRIGHT", pane, "BOTTOMRIGHT", 0, 2);
+	local function Wheel(self, delta)
+		ScrollFrameTemplate_OnMouseWheel(pane.scroll, delta);
+	end
 	for i = 1, columns * rows do
 		local cell = NewCell(pane, handlers);
 		cell.where = where;
 		cell:SetPoint("TOPLEFT", pane, "TOPLEFT", 2 + ((i - 1) % columns) * PITCH, -2 - math.floor((i - 1) / columns) * PITCH);
 		cell:SetFrameLevel(pane.scroll:GetFrameLevel() + 2);
 		cell:EnableMouseWheel(true);
-		cell:SetScript("OnMouseWheel", function(self, delta) ScrollFrameTemplate_OnMouseWheel(pane.scroll, delta); end);
+		cell:SetScript("OnMouseWheel", Wheel);
 		pane.cells[i] = cell;
 	end
+	for i = 1, rows do
+		local head = CreateFrame("Button", nil, pane);
+		head.where, head.pane = where, pane;
+		head:SetPoint("TOPLEFT", pane, "TOPLEFT", 2, -2 - (i - 1) * PITCH);
+		head:SetWidth(columns * PITCH - 2);
+		head:SetHeight(CELL);
+		head:SetFrameLevel(pane.scroll:GetFrameLevel() + 2);
+		head:RegisterForClicks("LeftButtonUp", "RightButtonUp");
+		head:EnableMouseWheel(true);
+		head:SetScript("OnMouseWheel", Wheel);
+		head:SetScript("OnClick", handlers.clickBag);
+		head:SetScript("OnEnter", handlers.enterBag);
+		head:SetScript("OnLeave", HideTip);
+		head.icon = head:CreateTexture(nil, "ARTWORK");
+		head.icon:SetWidth(HEAD_ICON);
+		head.icon:SetHeight(HEAD_ICON);
+		head.icon:SetPoint("LEFT", head, "LEFT", 3, 0);
+		head.used = TofuBotWindowParts.Text(head, 12, SOFT);
+		head.used:SetPoint("LEFT", head, "LEFT", HEAD_ICON + 11, 0);
+		head.fold = head:CreateTexture(nil, "ARTWORK");
+		head.fold:SetWidth(16);
+		head.fold:SetHeight(16);
+		head.fold:SetPoint("RIGHT", head, "RIGHT", -4, 0);
+		local light = head:CreateTexture(nil, "HIGHLIGHT");
+		light:SetTexture(1, 1, 1, 0.08);
+		light:SetAllPoints(head);
+		pane.heads[i] = head;
+	end
+
+	local function PaintHead(head, bag)
+		head.bag, head.place = bag, bag.place;
+		head.icon:SetTexture(bag.item and GetItemIcon(bag.item.entry) or bag.texture or "Interface\\Icons\\INV_Misc_Bag_08");
+		head.used:SetText(bag.used .. " of " .. bag.size);
+		head.fold:SetTexture(pane.folded[bag.place] and "Interface\\Buttons\\UI-PlusButton-Up" or "Interface\\Buttons\\UI-MinusButton-Up");
+		head:Show();
+		if (GameTooltip:IsOwned(head)) then
+			handlers.enterBag(head);
+		end
+		return not bag.item or KnownLink(bag.item) ~= nil;
+	end
+
+	-- One cell of a line: slot counts from 0 in the line's bag. Past the bag's end there is no cell.
+	local function PaintSlot(cell, line, column)
+		cell.place, cell.slotTitle, cell.emptyTexture = nil, nil, nil;
+		if (line and line.empty and column < line.empty) then
+			cell.slotTitle, cell.emptyTexture = EMPTY_BAG_SLOT, "Interface\\PaperDoll\\UI-PaperDoll-Slot-Bag";
+			PaintCell(cell, nil);
+			cell:Show();
+			return true;
+		end
+		local bag, slot = line and line.bag, line and line.first and line.first + column;
+		if (not bag or slot >= bag.size) then
+			cell.item = nil;
+			cell:Hide();
+			return true;
+		end
+		cell.place = bag.place and (bag.place .. "." .. slot);
+		local known = PaintCell(cell, pane.items[bag.start + slot]);
+		cell:Show();
+		if (GameTooltip:IsOwned(cell)) then
+			handlers.enter(cell);
+		end
+		return known;
+	end
+
 	pane.repaint = function()
-		local offset = FauxScrollFrame_GetOffset(pane.scroll) * columns;
+		local offset = math.max(0, math.min(FauxScrollFrame_GetOffset(pane.scroll), #pane.lines - rows));
 		local known = true;
-		for i, cell in ipairs(pane.cells) do
-			local index = offset + i - 1;
-			if (index < pane.size) then
-				known = PaintCell(cell, pane.items[index]) and known;
-				cell:Show();
-				if (GameTooltip:IsOwned(cell)) then
-					handlers.enter(cell);
-				end
+		for row = 1, rows do
+			local line = pane.lines[offset + row];
+			local head = pane.heads[row];
+			if (line and line.head) then
+				known = PaintHead(head, line.head) and known;
 			else
-				cell.item = nil;
-				cell:Hide();
+				head.bag, head.place = nil, nil;
+				head:Hide();
+			end
+			for column = 0, columns - 1 do
+				known = PaintSlot(pane.cells[(row - 1) * columns + column + 1], line, column) and known;
 			end
 		end
 		return known;
 	end;
-	pane.paint = function(items, size)
-		pane.items, pane.size = items, size;
-		FauxScrollFrame_Update(pane.scroll, math.ceil(size / columns), rows, PITCH);
+	pane.layout = function()
+		local lines, start, empty = {}, 0, 0;
+		for _, bag in ipairs(pane.bags) do
+			bag.start, bag.used = start, 0;
+			for index = start, start + bag.size - 1 do
+				bag.used = bag.used + (pane.items[index] and 1 or 0);
+			end
+			start = start + bag.size;
+			if (bag.size == 0) then
+				empty = empty + 1;
+			else
+				if (bag.place) then
+					table.insert(lines, {head = bag});
+				end
+				for first = 0, (bag.place and pane.folded[bag.place]) and -1 or bag.size - 1, columns do
+					table.insert(lines, {bag = bag, first = first});
+				end
+			end
+		end
+		if (empty > 0) then
+			table.insert(lines, {empty = empty});
+		end
+		pane.lines = lines;
+		FauxScrollFrame_Update(pane.scroll, #lines, rows, PITCH);
 		return pane.repaint();
+	end;
+	pane.paint = function(items, bags)
+		pane.items, pane.bags = items, bags;
+		return pane.layout();
 	end;
 	pane.scroll:SetScript("OnVerticalScroll", function(self, offset)
 		FauxScrollFrame_OnVerticalScroll(self, offset, PITCH, pane.repaint);
@@ -437,10 +566,18 @@ local function FetchUnknown()
 			end
 		end
 	end
+	for _, bags in pairs(state.bags) do
+		for _, bag in ipairs(bags) do
+			if (bag.item and not KnownLink(bag.item)) then
+				window.fetcher:SetOwner(UIParent, "ANCHOR_NONE");
+				window.fetcher:SetHyperlink("item:" .. bag.item.entry);
+			end
+		end
+	end
 end
 
 local function Refresh()
-	local shown = state or {level = 0, copper = 0, size = {b = 0, k = 0}, g = {}, b = {}, k = {}};
+	local shown = state or {level = 0, copper = 0, size = {b = 0, k = 0}, bags = {b = {}, k = {}}, g = {}, b = {}, k = {}};
 	local known = true;
 	for _, cell in ipairs(window.gear) do
 		known = PaintCell(cell, shown.g[cell.slot]) and known;
@@ -448,8 +585,8 @@ local function Refresh()
 			EnterCell(cell);
 		end
 	end
-	known = window.bags.paint(shown.b, shown.size.b) and known;
-	known = window.bank.paint(shown.k, shown.size.k) and known;
+	known = window.bags.paint(shown.b, shown.bags.b) and known;
+	known = window.bank.paint(shown.k, shown.bags.k) and known;
 	if (state) then
 		window.who:SetText(scope .. ", level " .. state.level .. ", " .. GetCoinTextureString(state.copper));
 		window.bagsCount:SetText(Count(state.b) .. " of " .. state.size.b);
@@ -520,6 +657,8 @@ local function Build()
 	local handlers = {
 		click = ClickCell,
 		enter = EnterCell,
+		clickBag = ClickBag,
+		enterBag = EnterBag,
 		pick = PickUp,
 		drop = function()
 			if (carried) then
@@ -605,12 +744,32 @@ local function ReadItem(text)
 	incoming[where][tonumber(index)] = {guid = v[1], entry = v[2], count = v[3], flags = v[4], enchant = v[5] or 0, gem1 = v[6] or 0, gem2 = v[7] or 0, gem3 = v[8] or 0, random = v[9] or 0, factor = v[10] or 0};
 end
 
+-- The backpack and the bank's own slots are no items: they have the container number 255.
+local function ReadBag(text)
+	local where, container, entry, size = string.match(text, "^([bk])(%d+),(%d+),(%d+)$");
+	if (not where) then
+		return;
+	end
+	local bag = {place = where .. container, size = tonumber(size)};
+	if (container == "255") then
+		bag.title = where == "b" and (BACKPACK_TOOLTIP or "Backpack") or "Bank";
+		bag.texture = where == "b" and "Interface\\Buttons\\Button-Backpack-Up" or "Interface\\Icons\\INV_Box_02";
+	elseif (entry ~= "0") then
+		bag.item = {guid = 0, entry = tonumber(entry), count = 1, flags = 0, enchant = 0, gem1 = 0, gem2 = 0, gem3 = 0, random = 0, factor = 0};
+	end
+	table.insert(incoming.bags[where], bag);
+end
+
 local function OnServerMessage(message)
 	local kind, body = string.sub(message, 1, 1), string.sub(message, 2);
 	if (kind == "B") then
 		local name, level, class, copper, bags, bank = string.match(body, "^([^%^]+)%^(%d+)%^(%d+)%^(%d+)%^(%d+)%^(%d+)$");
 		-- An answer for a bot the window showed before.
-		incoming = name == scope and {level = tonumber(level), class = tonumber(class), copper = tonumber(copper), size = {b = tonumber(bags), k = tonumber(bank)}, g = {}, b = {}, k = {}} or nil;
+		incoming = name == scope and {level = tonumber(level), class = tonumber(class), copper = tonumber(copper), size = {b = tonumber(bags), k = tonumber(bank)}, bags = {b = {}, k = {}}, g = {}, b = {}, k = {}} or nil;
+	elseif (kind == "C" and incoming) then
+		for text in string.gmatch(body, "[^~]+") do
+			ReadBag(text);
+		end
 	elseif (kind == "I" and incoming) then
 		for text in string.gmatch(body, "[^~]+") do
 			ReadItem(text);
