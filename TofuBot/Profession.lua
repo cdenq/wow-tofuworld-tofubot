@@ -1,4 +1,4 @@
--- The Profession window (Tofu Worldview): one button per profession, and a switch between Train (level it) and Ply (use it). What each button sends is its command in Commands.lua (window = true there); this file only lays them out.
+-- The Profession window (Tofu Worldview): one button per profession, and a switch between Ply (use it) and Train (level it). What each button sends is its command in Commands.lua (window = true there); this file only lays them out.
 -- A row: title, icon (index into TofuBotCommandIconsPath), train = the command id under Train (none: the row is grey there), ply = the command ids under Ply, each a small button: the first column crafts, the second gathers, processes, or opens (false: none in that column).
 
 local WIDTH = 520;
@@ -49,7 +49,7 @@ local GROUPS = {
 };
 
 local window;
-local mode = "train";        -- "train" or "ply"; kept until logout or /reload
+local mode = "ply";          -- "ply" or "train"; kept until logout or /reload
 
 local function HideTip()
 	GameTooltip:Hide();
@@ -232,7 +232,7 @@ local function Build()
 	window = parts.Window("TofuBotProfession", "Profession", WIDTH, bottom + 30, "");
 	window.who = parts.Text(window, 12, WHITE);
 	window.who:SetPoint("TOPLEFT", window, "TOPLEFT", 18, -40);
-	window.toggles = {BuildToggle(parts, 1, "train", "Train"), BuildToggle(parts, 2, "ply", "Ply")};
+	window.toggles = {BuildToggle(parts, 1, "ply", "Ply"), BuildToggle(parts, 2, "train", "Train")};
 	window.rows = {};
 	for i, group in ipairs(GROUPS) do
 		local x = 12 + ((i - 1) % 2) * (COLUMN_WIDTH + COLUMN_GAP);
