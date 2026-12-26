@@ -31,12 +31,12 @@ Every slot and button is defined once, in `TofuBot/Commands.lua` (`TofuBotSlots`
 | 8 Quests | Interact with Target (`qnpc`), Use Quest Item on Target (`qitem`), Choose Quest Item (window) |
 | 9 Vehicle | Get On Vehicle (`ride`), Leave Vehicle (`leave vehicle`), Repeat Vehicle Spells (`vcast ?`), Vehicle Spell 1 (`vcast 1`), Vehicle Spell 2 (`vcast 2`), Vehicle Spell 3 (`vcast 3`), Vehicle Spell 4 (`vcast 4`), Vehicle Spell 5 (`vcast 5`), Vehicle Spell 6 (`vcast 6`) |
 | 10 Profession | Stop Action (`stop`), Profession (window), Purchase Gathering Tools (`buy tools`) |
-| 11 Gear Up | Manage Inventory (window), Manage Auto-Behaviors (window), Sell and Restock (`sell and restock`), Deposit to Guild Bank (`deposit guild bank`), Sync Hearthstone (`sync hearthstone`), Learn from Trainer (`trainer learn`), Train Riding (`train riding`), Loot Nearby (`add all loot`), Self Buffs (not built yet) (`self buffs`), Initialize ClassBots (`.playerbot bot init=auto *`) |
-| 12 Behavior | Strategy Editor (window), Cast Spells (window), Manage Talent Points (not built yet) |
+| 11 Gear Up | Manage Inventory (window), Manage Auto-Behaviors (window), Sell and Restock (`sell and restock`), Deposit to Guild Bank (`deposit guild bank`), Collect Mail (`collect mail`), Sync Hearthstone (`sync hearthstone`), Loot Nearby (`add all loot`), Initialize ClassBots (`.playerbot bot init=auto *`) |
+| 12 Behavior | Cast Spells (window), Strategy Editor (window), Reception On (`reception on`), Reception Off (`reception off`), Manage Talent Points (not built yet), Learn Class Spells (`trainer learn`), Train Riding (`train riding`), Self Buffs (not built yet) (`self buffs`) |
 | 13 Formation | Single Follow (`formation single close`), Phalanx (`formation line close`), Horizontal Line (`formation row close`), Half Circle (`formation near close`), Circle (`formation circle close`), Single File (`formation queue close`), Arrow (`formation arrow close`), Ranks (`formation ranks close`), Split (`formation split close`), Distance (`formation close` or `formation wide`; every formation button sends the distance with its name) |
 | 14 Mount | Auto Mount (`set mount auto`), Ground Mount (`set mount ground`), Flying Mount (`set mount flying`), Travel Form (`set mount form`), On Foot (`set mount foot`) |
 | 15 Grouping | Set Group Online (`.playerbot bot add *`), Set Group Offline (`.playerbot bot remove *`), Invite ClassBots (window), Invite Altbots (window) |
-| 16 Check and Sync | Sync Quests (`qsync`), Check Skills (`skills`), Group Roles (`role all`), Check Cooldowns (not built yet) (`cooldowns`), Check Mailbox (`check mail`), Collect Mail (`collect mail`), Inspect Behavior (`.autoalt bot`), Wipe Quests (`qhard`) |
+| 16 Check and Sync | Sync Quests (`qsync`), Wipe Quests (`qhard`), Check Skills (`skills`), Check Group Roles (`role all`), Check Cooldowns (not built yet) (`cooldowns`), Check Mailbox (`check mail`), Check Behavior (`.autoalt bot`) |
 
 ## The windows
 
