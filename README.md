@@ -11,7 +11,7 @@ One bar to control your playerbots on the Tofu Worldview server (World of Warcra
 
 ## The bar
 
-The short bar shows slots 1 to 9, Travel to Vehicle. The small arrow at the far right shows slots 10 to 16 and hides them again. The red X closes every bot window with a left click and the bar itself with a right click. Per character, the bar stays short or full, and shown or closed, as you left it (saved variable `TofuBotCharConfig`); drag it by its edge to move it. Key bindings of hidden slots keep working.
+The short bar shows slots 1 to 9, Travel to Vehicle. The small arrow at the far right shows slots 10 to 16 and hides them again. The red X closes every bot window with a left click and the bar itself with a right click. Per character, the bar stays short or full, and shown or closed, as you left it (saved variable `TofuBotCharConfig`); drag it by its edge to move it. It hides with the rest of the interface (a new character's intro, a full-screen map, Alt-Z) and comes back with it. Key bindings of hidden slots keep working.
 
 Every button's tooltip has, top to bottom: its name, its kind (Setting, Order, or Control), how to target, what it does, details in grey, and the clicks.
 

@@ -274,6 +274,26 @@ local function BuildExpandButton()
 	button:Show();
 end
 
+-- The bar has no parent, so its size does not follow the UI scale; the client hides only UIParent for a race intro, other full-screen views, and Alt-Z. A child of UIParent takes the bar along. The player's own choice (TofuBotCharConfig.hidden) is not touched.
+local function FollowInterfaceVisibility()
+	local hiddenWithInterface = false;
+	local watcher = CreateFrame("Frame", nil, UIParent);
+	watcher:SetScript("OnHide", function()
+		if (TofuBotFrame:IsShown()) then
+			hiddenWithInterface = true;
+			TofuBotFrame:Hide();
+		end
+	end);
+	watcher:SetScript("OnShow", function()
+		if (hiddenWithInterface) then
+			hiddenWithInterface = false;
+			if (not TofuBotCharConfig.hidden) then
+				TofuBotFrame:Show();
+			end
+		end
+	end);
+end
+
 function InitializeTofuBotFrame()
 	if (TofuBotFrame.Inited == true) then
 		return;
@@ -301,6 +321,7 @@ function InitializeTofuBotFrame()
 	TofuBotFrame:SetHeight(6 + BUTTON_SIZE + 6);
 	TofuBotLayoutBar();
 	TofuBotUpdateHotkeys();
+	FollowInterfaceVisibility();
 end
 
 -- kind 1: a slot on the bar (or the close button); kind 2: a button in a flyout; kind 3: a button in the Profession window.
